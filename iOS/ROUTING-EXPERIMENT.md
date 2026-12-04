@@ -34,8 +34,7 @@ any product integration, obtain written Apple guidance on same-device effects
 and the container app's permitted purpose. If that gate is resolved in the
 future, the separate device prerequisites are:
 
-1. Xcode 27.2 with the iOS 27 SDK. It is installed on this Mac, but its
-   first-use license has not been accepted, so builds cannot run yet.
+1. Xcode 27.2 with the iOS 27.2 SDK is available on this Mac. The general SDK/build blocker is cleared; the Media Device experiment remains out of the product build because its same-device behavior and permitted container-app purpose are unresolved.
 2. Sarah's iPhone 11, UDID `00008030-000359A13688802E`, connected, trusted,
    and running iOS 27. Verify its actual OS before testing; do not upgrade it
    or change its data as an assumed prerequisite.

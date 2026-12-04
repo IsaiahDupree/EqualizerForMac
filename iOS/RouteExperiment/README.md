@@ -89,12 +89,9 @@ real-time performance and the applicable Apple terms all remain to be tested.
 On 2026-11-21, the filter, link and audio-ring checks passed on the Mac.
 XcodeGen generated the project, Swift sources passed syntax parsing,
 property lists validated, and the localhost and atomic C sources passed an
-iOS 26 SDK syntax check. Xcode 27.2 was installed on 2026-11-22, but its
-first-use license has not been accepted, so the iOS 27 target has not been
-built. None of these checks validates device routing.
+iOS 26 SDK syntax check. The Xcode 27.2 / iOS 27.2 SDK is now available, but the iOS 27 target has not been built as part of the utility portfolio. None of the Mac checks validates device routing or resolves the product-purpose gate.
 
-After Xcode 27.2 first-use setup is complete and the route's purpose gate is
-resolved, generate the debug project and run a bounded local build:
+If Apple's written guidance resolves the route's purpose gate, generate the debug project and run a bounded local build:
 
 ```sh
 xcodegen generate --spec iOS/RouteExperiment/project.yml --project iOS/RouteExperiment

@@ -30,6 +30,7 @@ SonanceEQ.xcodeproj|SonanceEQiOS|project.yml
 Utilities/ScreenshotScout/ScreenshotScout.xcodeproj|ScreenshotScout|Utilities/ScreenshotScout/project.yml
 Utilities/TrackStudy/TrackStudy.xcodeproj|TrackStudy|Utilities/TrackStudy/project.yml
 Utilities/MeetingNotes/MeetingNotes.xcodeproj|MeetingNotes|Utilities/MeetingNotes/project.yml
+Utilities/ReceiptVault/ReceiptVault.xcodeproj|ReceiptVault|Utilities/ReceiptVault/project.yml
 PROJECTS
 
 printf '\nAll local utility targets built successfully. No tests or device installs were run.\n'

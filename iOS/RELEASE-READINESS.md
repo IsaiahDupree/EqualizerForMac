@@ -9,9 +9,9 @@ active portfolio goal.
 
 - Xcode 27.2 (build 27B52) is installed and SDK discovery succeeds. The active
   iOS and Simulator SDKs are both 27.2.
-- `bash iOS/build-utilities.sh` regenerated all four XcodeGen projects and
-  built Sonance EQ, Screenshot Scout, Track Study, and Clear Record for the
-  generic iOS Simulator with code signing disabled. The script completed with
+- `bash iOS/build-utilities.sh` regenerated all five XcodeGen projects and
+  built Sonance EQ, Screenshot Scout, Track Study, Clear Record, and Receipt
+  Vault for the generic iOS Simulator with code signing disabled. The script completed with
   exit code 0. No tests, simulator launches, or device installs were run.
 - The first pass exposed a Track Study Swift type-checking timeout and an
   App Intents metadata extraction error in Clear Record. The search expression
@@ -21,6 +21,20 @@ active portfolio goal.
 - These builds verify compilation against iOS 27.2 SDK only. They do not verify
   runtime behavior, model availability/output, device-specific audio, Siri
   behavior, signing, or App Store acceptance.
+
+## Receipt Vault addition — 2026-12-04
+
+- Added a standalone iOS 17+ Receipt Vault app with Photos selection and camera
+  capture, locally downsampled JPEG copies, on-device Vision OCR, an editable
+  review form, optional iOS 27 Foundation Models field suggestions, local
+  search, warranty-end status, confirmed deletion, and explicit metadata-only
+  CSV/text export.
+- Receipt metadata is stored in an atomic JSON index under Application Support;
+  image copies remain in the app's private directory. The app makes no network
+  calls. Device-backup behavior follows the user's iOS backup settings.
+- XcodeGen generated the new target and the full five-target generic Simulator
+  build completed with exit code 0. No tests, simulator launches, camera/picker
+  interactions, or iPhone installs were run.
 
 ## Historical portfolio notes — 2026-11-23
 

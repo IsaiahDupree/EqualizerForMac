@@ -1,6 +1,6 @@
 # iOS utility app opportunities
 
-Updated 2026-12-04. Apple's release page currently lists iOS 27.2.1 as the newest public release, iOS 27.3 beta 3 as the newest iOS beta, and Xcode 27.2 as stable. The local Xcode 27.2 build pass compiles Sonance EQ, Screenshot Scout, Track Study, and Clear Record for the generic iOS Simulator. It did not launch a simulator or install an app on a phone.
+Updated 2026-12-04. Apple's release page currently lists iOS 27.2.1 as the newest public release, iOS 27.3 beta 3 as the newest iOS beta, and Xcode 27.2 as stable. The local Xcode 27.2 build pass compiles Sonance EQ, Screenshot Scout, Track Study, Clear Record, and Receipt Vault for the generic iOS Simulator. It did not launch a simulator or install an app on a phone.
 
 These are product hypotheses, not validated demand, revenue forecasts, or blanket compatibility claims. iOS 27 adds useful building blocks, but several app ideas are better features inside the products we already have.
 
@@ -26,7 +26,7 @@ These are product hypotheses, not validated demand, revenue forecasts, or blanke
 | 4 | Consented meeting/interview notes | **Clear Record**: foreground recording, local transcription, searchable sessions, bookmarks, editable summary drafts, and App Shortcuts | Existing prototype; local build passes. No call capture or arbitrary background recording. |
 | 5 | Music practice and file library | **Track Study**: analyze user-provided tracks, find practice points by musical descriptors, mark passages, and slow playback | Existing prototype; local build passes. Music Understanding is beta and runtime results still need review. |
 | 6 | Speech and headphone sound profiles | **Sonance Voice / Headphone Coach / Sleep / Focus** modes for dialogue clarity, listening preferences, timer, and speaker profiles | Start as Sonance EQ features because they share the same playback and DSP. Split only if a separate audience and workflow emerge. The preference assistant does not measure a headphone. |
-| 7 | Receipt and warranty organizer | Capture/select a receipt, extract merchant/date/amount/item fields for review, attach a warranty date, and search locally | Good next standalone candidate for Foundation Models + Vision + camera APIs. Require user correction and explicit save; do not invent OCR results. |
+| 7 | Receipt and warranty organizer | Capture/select a receipt, extract merchant/date/amount/item fields for review, attach a warranty date, and search locally | Receipt Vault is now implemented as a locally buildable iOS 17+ prototype using Vision OCR and optional iOS 27 on-device text extraction. Its image, OCR, and editable fields remain user-selected/reviewed; camera, picker, OCR accuracy, and model behavior need supported-runtime review. |
 | 8 | Creator capture and shot list | Fast camera launch, shot-list/checklist, voice/text notes, selected-media review queue, and handoff into Screenshot Scout | Candidate standalone camera utility. Camera improvements help capture speed/quality; they do not grant background library access. |
 | 9 | Personal inventory catalog | Capture/select images of equipment, instruments, or collectibles; suggest editable names/categories/serial text; export an inventory | Candidate for a narrow offline custom-model/vision workflow. Avoid automatic appraisal or price claims. |
 | 10 | Music file discovery | Search user-supplied files by key, pace, structure, instrument activity, and energy/loudness descriptors | Could grow from Track Study. Define a specific playlist/practice use case first; do not assume Apple Music or protected-stream analysis access. |
@@ -42,9 +42,9 @@ These are product hypotheses, not validated demand, revenue forecasts, or blanke
 3. Compile EverReach's separate native extension and App Group targets, then inspect the share handoff.
 4. Review Clear Record playback, consent, speech locales, and long-summary behavior.
 5. Review Track Study's Music Understanding results on supported user-provided files.
-6. Scope one new utility from the receipt, creator capture, or inventory group only after selecting the smallest complete workflow.
+6. Receipt Vault now has a complete first local workflow and an Xcode 27.2 simulator-target compile. Next scope the Creator Capture and Shot List utility or a narrow Personal Inventory Catalog.
 
-Current command: `bash iOS/build-utilities.sh` from this `iOS/` directory. It builds four targets for the generic iOS Simulator with signing disabled; it does not run tests, launch a simulator, install to a phone, publish, deploy, or start cloud builds.
+Current command: `bash iOS/build-utilities.sh` from this `iOS/` directory. It builds five targets for the generic iOS Simulator with signing disabled; it does not run tests, launch a simulator, install to a phone, publish, deploy, or start cloud builds.
 
 ## Apple references
 
