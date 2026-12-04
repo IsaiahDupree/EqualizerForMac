@@ -3,6 +3,7 @@ import CryptoKit
 import Foundation
 import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 
 @MainActor
 final class ScreenshotLibrary: ObservableObject {
@@ -144,6 +145,190 @@ final class ScreenshotLibrary: ObservableObject {
         imageCancelRequested = false
         let summary = "\(added) added · \(duplicates) exact duplicate\(duplicates == 1 ? "" : "s") skipped"
         statusMessage = cancelled ? "\(summary) · stopped early" : summary
+    }
+
+    func importSharedFile(at sourceURL: URL) async {
+        guard sourceURL.isFileURL,
+              let type = UTType(filenameExtension: sourceURL.pathExtension) else {
+            errorMessage = "Screenshot Scout can import shared image and movie files only."
+            return
+        }
+        guard !isImporting, !isImportingVideos else {
+            errorMessage = "Wait for the current media import to finish, then share the file again."
+            return
+        }
+
+        if type.conforms(to: .image) {
+            await importSharedImage(at: sourceURL)
+        } else if type.conforms(to: .movie) || type.conforms(to: .video) {
+            await importSharedVideo(at: sourceURL)
+        } else {
+            errorMessage = "Screenshot Scout can import shared image and movie files only."
+        }
+    }
+
+    private func importSharedImage(at sourceURL: URL) async {
+        let didStartAccess = sourceURL.startAccessingSecurityScopedResource()
+        defer { if didStartAccess { sourceURL.stopAccessingSecurityScopedResource() } }
+        isImporting = true
+        errorMessage = nil
+        statusMessage = nil
+        var storedImageURL: URL?
+        var insertedID: UUID?
+        var insertedDigest: String?
+
+        do {
+            let data = try await Task.detached(priority: .userInitiated) {
+                try Data(contentsOf: sourceURL)
+            }.value
+            guard !data.isEmpty else { throw LibraryError.unreadableImage }
+            let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+            guard !imageDigests.contains(digest) else {
+                statusMessage = "That exact image is already in Screenshot Scout."
+                isImporting = false
+                return
+            }
+
+            let processed = try await Task.detached(priority: .userInitiated) {
+                try LocalImageAnalyzer.process(data)
+            }.value
+            try prepareLocalLibrary()
+            let id = UUID()
+            let fileName = "\(id.uuidString).jpg"
+            let destination = libraryDirectory.appendingPathComponent(fileName)
+            try processed.jpegData.write(to: destination, options: .atomic)
+            storedImageURL = destination
+            try markExcludedFromBackup(at: destination)
+            let record = IndexedImage(
+                id: id,
+                fileName: fileName,
+                importedAt: Date(),
+                recognizedText: processed.recognizedText,
+                labels: processed.labels,
+                sha256: digest
+            )
+            images.insert(record, at: 0)
+            imageDigests.insert(digest)
+            insertedID = id
+            insertedDigest = digest
+            searchRevision &+= 1
+            try saveIndex()
+            storedImageURL = nil
+            statusMessage = "Shared image indexed in Screenshot Scout."
+        } catch {
+            if let insertedID {
+                images.removeAll { $0.id == insertedID }
+                if let insertedDigest { imageDigests.remove(insertedDigest) }
+                searchRevision &+= 1
+                try? saveIndex()
+            }
+            if let storedImageURL { try? FileManager.default.removeItem(at: storedImageURL) }
+            errorMessage = error.localizedDescription
+        }
+        isImporting = false
+    }
+
+    private func importSharedVideo(at sourceURL: URL) async {
+        let didStartAccess = sourceURL.startAccessingSecurityScopedResource()
+        defer { if didStartAccess { sourceURL.stopAccessingSecurityScopedResource() } }
+        isImportingVideos = true
+        videoCancelRequested = false
+        errorMessage = nil
+        statusMessage = nil
+        var storedVideoURL: URL?
+        var storedFrameURLs: [URL] = []
+        var insertedID: UUID?
+        var insertedDigest: String?
+
+        do {
+            try prepareLocalLibrary()
+            try FileManager.default.createDirectory(at: videosDirectory, withIntermediateDirectories: true)
+            try FileManager.default.createDirectory(at: videoFramesDirectory, withIntermediateDirectories: true)
+            try markExcludedFromBackup(at: videosDirectory)
+            try markExcludedFromBackup(at: videoFramesDirectory)
+
+            let hashTask = Task.detached(priority: .utility) {
+                try LocalVideoAnalyzer.sha256(url: sourceURL)
+            }
+            videoHashTask = hashTask
+            let digest = try await hashTask.value
+            videoHashTask = nil
+            guard !videoCancelRequested else { throw CancellationError() }
+            guard !videoDigests.contains(digest) else {
+                statusMessage = "That exact video is already in Screenshot Scout."
+                isImportingVideos = false
+                return
+            }
+
+            let id = UUID()
+            let suffix = sourceURL.pathExtension.isEmpty ? "mov" : sourceURL.pathExtension.lowercased()
+            let destination = videosDirectory.appendingPathComponent(id.uuidString).appendingPathExtension(suffix)
+            try await Task.detached(priority: .utility) {
+                try FileManager.default.copyItem(at: sourceURL, to: destination)
+            }.value
+            storedVideoURL = destination
+            try markExcludedFromBackup(at: destination)
+            guard !videoCancelRequested else { throw CancellationError() }
+
+            let analysisTask = Task.detached(priority: .utility) {
+                try await LocalVideoAnalyzer.process(url: destination)
+            }
+            videoAnalysisTask = analysisTask
+            let processed = try await analysisTask.value
+            videoAnalysisTask = nil
+            var indexedFrames: [IndexedVideoFrame] = []
+            for (index, frame) in processed.frames.enumerated() {
+                guard !videoCancelRequested else { throw CancellationError() }
+                let fileName = "\(id.uuidString)-\(index).jpg"
+                let frameURL = videoFramesDirectory.appendingPathComponent(fileName)
+                try frame.jpegData.write(to: frameURL, options: .atomic)
+                storedFrameURLs.append(frameURL)
+                try markExcludedFromBackup(at: frameURL)
+                indexedFrames.append(IndexedVideoFrame(
+                    index: index,
+                    fileName: fileName,
+                    timeSeconds: frame.timeSeconds,
+                    recognizedText: frame.recognizedText,
+                    labels: frame.labels
+                ))
+            }
+
+            let attributes = try FileManager.default.attributesOfItem(atPath: destination.path)
+            let byteCount = (attributes[.size] as? NSNumber)?.int64Value ?? 0
+            videos.insert(IndexedVideo(
+                id: id,
+                fileName: destination.lastPathComponent,
+                importedAt: Date(),
+                durationSeconds: processed.durationSeconds,
+                byteCount: byteCount,
+                sha256: digest,
+                frames: indexedFrames
+            ), at: 0)
+            videoDigests.insert(digest)
+            searchRevision &+= 1
+            insertedID = id
+            insertedDigest = digest
+            try saveIndex()
+            storedVideoURL = nil
+            storedFrameURLs = []
+            statusMessage = "Shared video indexed · \(indexedFrames.count) frames analyzed."
+        } catch {
+            if let insertedID {
+                videos.removeAll { $0.id == insertedID }
+                if let insertedDigest { videoDigests.remove(insertedDigest) }
+                searchRevision &+= 1
+                try? saveIndex()
+            }
+            for url in storedFrameURLs { try? FileManager.default.removeItem(at: url) }
+            if let storedVideoURL { try? FileManager.default.removeItem(at: storedVideoURL) }
+            errorMessage = error is CancellationError
+                ? "Shared video import was cancelled."
+                : error.localizedDescription
+        }
+        videoHashTask = nil
+        videoAnalysisTask = nil
+        isImportingVideos = false
+        videoCancelRequested = false
     }
 
     func cancelImageImport() {

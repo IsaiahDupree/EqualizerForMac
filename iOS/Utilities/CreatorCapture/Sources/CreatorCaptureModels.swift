@@ -1,4 +1,5 @@
 import Combine
+import AVFoundation
 import Foundation
 import ImageIO
 
@@ -19,11 +20,98 @@ struct CaptureShot: Codable, Identifiable, Hashable {
     var id: UUID
     var title: String
     var notes: String
-    var imageFilename: String?
+    var mediaAssets: [CaptureMediaAsset]
     var createdAt: Date
     var updatedAt: Date
 
-    var isCaptured: Bool { imageFilename != nil }
+    var isCaptured: Bool { !mediaAssets.isEmpty }
+    var imageFilename: String? { mediaAssets.first(where: { $0.kind == .image })?.filename }
+
+    init(
+        id: UUID,
+        title: String,
+        notes: String,
+        mediaAssets: [CaptureMediaAsset],
+        createdAt: Date,
+        updatedAt: Date
+    ) {
+        self.id = id
+        self.title = title
+        self.notes = notes
+        self.mediaAssets = mediaAssets
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, title, notes, mediaAssets, imageFilename, createdAt, updatedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        title = try values.decode(String.self, forKey: .title)
+        notes = try values.decode(String.self, forKey: .notes)
+        createdAt = try values.decode(Date.self, forKey: .createdAt)
+        updatedAt = try values.decode(Date.self, forKey: .updatedAt)
+        if let savedAssets = try values.decodeIfPresent([CaptureMediaAsset].self, forKey: .mediaAssets) {
+            mediaAssets = savedAssets
+        } else if let legacyImage = try values.decodeIfPresent(String.self, forKey: .imageFilename), !legacyImage.isEmpty {
+            mediaAssets = [CaptureMediaAsset(
+                filename: legacyImage,
+                kind: .image,
+                displayName: "Captured photo",
+                byteCount: 0,
+                durationSeconds: nil,
+                addedAt: updatedAt
+            )]
+        } else {
+            mediaAssets = []
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(id, forKey: .id)
+        try values.encode(title, forKey: .title)
+        try values.encode(notes, forKey: .notes)
+        try values.encode(mediaAssets, forKey: .mediaAssets)
+        try values.encode(createdAt, forKey: .createdAt)
+        try values.encode(updatedAt, forKey: .updatedAt)
+    }
+}
+
+enum CaptureMediaKind: String, Codable, Hashable, Sendable {
+    case image
+    case video
+}
+
+struct CaptureMediaAsset: Codable, Identifiable, Hashable, Sendable {
+    var id: UUID
+    var filename: String
+    var kind: CaptureMediaKind
+    var displayName: String
+    var byteCount: Int64
+    var durationSeconds: Double?
+    var addedAt: Date
+
+    init(
+        id: UUID = UUID(),
+        filename: String,
+        kind: CaptureMediaKind,
+        displayName: String,
+        byteCount: Int64,
+        durationSeconds: Double?,
+        addedAt: Date = .now
+    ) {
+        self.id = id
+        self.filename = filename
+        self.kind = kind
+        self.displayName = displayName
+        self.byteCount = byteCount
+        self.durationSeconds = durationSeconds
+        self.addedAt = addedAt
+    }
 }
 
 struct PreparedCaptureImage: Sendable {
@@ -32,6 +120,7 @@ struct PreparedCaptureImage: Sendable {
 
 enum CreatorCaptureError: LocalizedError {
     case invalidImage
+    case invalidVideo
     case imageEncodingFailed
     case missingProject
     case missingShot
@@ -42,6 +131,8 @@ enum CreatorCaptureError: LocalizedError {
         switch self {
         case .invalidImage:
             return "Creator Capture couldn't read that image. Choose another image or take a new photo."
+        case .invalidVideo:
+            return "Creator Capture couldn't read that video. Choose another clip or record a new one."
         case .imageEncodingFailed:
             return "Creator Capture couldn't prepare a local image copy."
         case .missingProject:
@@ -171,6 +262,7 @@ final class CreatorCaptureStore: ObservableObject {
     private let fileManager = FileManager.default
     private let rootDirectory: URL
     private let imagesDirectory: URL
+    private let videosDirectory: URL
     private let indexURL: URL
     private var canWriteIndex = true
 
@@ -178,9 +270,11 @@ final class CreatorCaptureStore: ObservableObject {
         rootDirectory = URL.applicationSupportDirectory
             .appending(path: "CreatorCapture", directoryHint: .isDirectory)
         imagesDirectory = rootDirectory.appending(path: "Images", directoryHint: .isDirectory)
+        videosDirectory = rootDirectory.appending(path: "Videos", directoryHint: .isDirectory)
         indexURL = rootDirectory.appending(path: "projects.json")
         do {
             try fileManager.createDirectory(at: imagesDirectory, withIntermediateDirectories: true)
+            try fileManager.createDirectory(at: videosDirectory, withIntermediateDirectories: true)
             try loadIndex()
         } catch {
             canWriteIndex = false
@@ -197,13 +291,20 @@ final class CreatorCaptureStore: ObservableObject {
     }
 
     func imageURL(for shot: CaptureShot) -> URL? {
-        guard let filename = shot.imageFilename,
-              !filename.isEmpty,
-              URL(fileURLWithPath: filename).lastPathComponent == filename else {
-            return nil
-        }
-        let url = imagesDirectory.appending(path: filename)
+        guard let image = shot.mediaAssets.first(where: { $0.kind == .image }) else { return nil }
+        return assetURL(for: image)
+    }
+
+    func assetURL(for asset: CaptureMediaAsset) -> URL? {
+        guard !asset.filename.isEmpty,
+              URL(fileURLWithPath: asset.filename).lastPathComponent == asset.filename else { return nil }
+        let folder = asset.kind == .image ? imagesDirectory : videosDirectory
+        let url = folder.appending(path: asset.filename)
         return fileManager.fileExists(atPath: url.path) ? url : nil
+    }
+
+    func mediaURLs(for shot: CaptureShot) -> [URL] {
+        shot.mediaAssets.compactMap(assetURL(for:))
     }
 
     func createProject(name: String, brief: String) throws -> UUID {
@@ -242,7 +343,7 @@ final class CreatorCaptureStore: ObservableObject {
             id: UUID(),
             title: clean(title).isEmpty ? "Shot \(project.shots.count + 1)" : clean(title),
             notes: clean(notes),
-            imageFilename: nil,
+            mediaAssets: [],
             createdAt: now,
             updatedAt: now
         )
@@ -265,36 +366,83 @@ final class CreatorCaptureStore: ObservableObject {
         try replace(project)
     }
 
-    func saveCapture(projectID: UUID, shotID: UUID, jpegData: Data) throws {
+    func addPhotoCapture(
+        projectID: UUID,
+        shotID: UUID,
+        jpegData: Data,
+        displayName: String = "Captured photo"
+    ) throws {
         guard canWriteIndex else { throw CreatorCaptureError.damagedLibrary }
         guard var project = project(id: projectID) else { throw CreatorCaptureError.missingProject }
         guard let shotIndex = project.shots.firstIndex(where: { $0.id == shotID }) else {
             throw CreatorCaptureError.missingShot
         }
 
-        let oldFilename = project.shots[shotIndex].imageFilename
         let newFilename = "\(UUID().uuidString).jpg"
         let newURL = imagesDirectory.appending(path: newFilename)
         try jpegData.write(to: newURL, options: .atomic)
-        project.shots[shotIndex].imageFilename = newFilename
+        let asset = CaptureMediaAsset(
+            filename: newFilename,
+            kind: .image,
+            displayName: displayName,
+            byteCount: Int64(jpegData.count),
+            durationSeconds: nil
+        )
+        project.shots[shotIndex].mediaAssets.append(asset)
         project.shots[shotIndex].updatedAt = .now
         project.updatedAt = .now
-        do {
-            try replace(project)
-        } catch {
+        do { try replace(project) }
+        catch {
             try? fileManager.removeItem(at: newURL)
             throw error
         }
+        errorMessage = nil
+    }
 
-        var cleanupError: String?
-        if let oldURL = imageURL(for: oldFilename), oldFilename != newFilename {
-            do {
-                try fileManager.removeItem(at: oldURL)
-            } catch {
-                cleanupError = "The shot was updated, but its previous private image copy remains: \(error.localizedDescription)"
+    func addVideoCapture(
+        projectID: UUID,
+        shotID: UUID,
+        sourceURL: URL,
+        displayName: String
+    ) async throws {
+        guard canWriteIndex else { throw CreatorCaptureError.damagedLibrary }
+        guard project(id: projectID) != nil else { throw CreatorCaptureError.missingProject }
+        guard shot(projectID: projectID, shotID: shotID) != nil else { throw CreatorCaptureError.missingShot }
+
+        let didStartAccess = sourceURL.startAccessingSecurityScopedResource()
+        defer { if didStartAccess { sourceURL.stopAccessingSecurityScopedResource() } }
+        try fileManager.createDirectory(at: videosDirectory, withIntermediateDirectories: true)
+        let suffix = sourceURL.pathExtension.isEmpty ? "mov" : sourceURL.pathExtension.lowercased()
+        let destination = videosDirectory.appending(path: "\(UUID().uuidString).\(suffix)")
+        try await Task.detached(priority: .utility) {
+            try FileManager.default.copyItem(at: sourceURL, to: destination)
+        }.value
+
+        do {
+            let assetFile = AVURLAsset(url: destination)
+            let duration = try await assetFile.load(.duration).seconds
+            let tracks = try await assetFile.load(.tracks)
+            guard duration.isFinite, duration > 0,
+                  tracks.contains(where: { $0.mediaType == .video }) else {
+                throw CreatorCaptureError.invalidVideo
             }
+            let attributes = try fileManager.attributesOfItem(atPath: destination.path)
+            let byteCount = (attributes[.size] as? NSNumber)?.int64Value ?? 0
+            try appendAsset(
+                CaptureMediaAsset(
+                    filename: destination.lastPathComponent,
+                    kind: .video,
+                    displayName: displayName,
+                    byteCount: byteCount,
+                    durationSeconds: duration
+                ),
+                projectID: projectID,
+                shotID: shotID
+            )
+        } catch {
+            try? fileManager.removeItem(at: destination)
+            throw error
         }
-        errorMessage = cleanupError
     }
 
     func removeCapture(projectID: UUID, shotID: UUID) throws {
@@ -303,15 +451,26 @@ final class CreatorCaptureStore: ObservableObject {
         guard let shotIndex = project.shots.firstIndex(where: { $0.id == shotID }) else {
             throw CreatorCaptureError.missingShot
         }
-        let oldFilename = project.shots[shotIndex].imageFilename
-        project.shots[shotIndex].imageFilename = nil
+        let oldAssets = project.shots[shotIndex].mediaAssets
+        project.shots[shotIndex].mediaAssets = []
         project.shots[shotIndex].updatedAt = .now
         project.updatedAt = .now
         try replace(project)
-        errorMessage = removePrivateImage(
-            named: oldFilename,
-            prefix: "The capture was removed from this shot, but its private image copy remains:"
-        )
+        errorMessage = removePrivateAssets(oldAssets, prefix: "The shot was updated, but private media copies remain:")
+    }
+
+    func removeCapture(projectID: UUID, shotID: UUID, assetID: UUID) throws {
+        guard canWriteIndex else { throw CreatorCaptureError.damagedLibrary }
+        guard var project = project(id: projectID) else { throw CreatorCaptureError.missingProject }
+        guard let shotIndex = project.shots.firstIndex(where: { $0.id == shotID }),
+              let asset = project.shots[shotIndex].mediaAssets.first(where: { $0.id == assetID }) else {
+            throw CreatorCaptureError.missingShot
+        }
+        project.shots[shotIndex].mediaAssets.removeAll { $0.id == assetID }
+        project.shots[shotIndex].updatedAt = .now
+        project.updatedAt = .now
+        try replace(project)
+        errorMessage = removePrivateAssets([asset], prefix: "The media left the shot, but its private copy remains:")
     }
 
     func removeShot(projectID: UUID, shotID: UUID) throws {
@@ -323,34 +482,29 @@ final class CreatorCaptureStore: ObservableObject {
         project.shots.removeAll { $0.id == shotID }
         project.updatedAt = .now
         try replace(project)
-        errorMessage = removePrivateImage(
-            named: shot.imageFilename,
-            prefix: "The shot was removed, but its private image copy remains:"
-        )
+        errorMessage = removePrivateAssets(shot.mediaAssets, prefix: "The shot was removed, but private media copies remain:")
     }
 
     func removeProject(id: UUID) throws {
         guard canWriteIndex else { throw CreatorCaptureError.damagedLibrary }
         guard let project = project(id: id) else { throw CreatorCaptureError.missingProject }
         try save(projects.filter { $0.id != id })
-        let cleanupErrors = project.shots.compactMap { shot in
-            removePrivateImage(
-                named: shot.imageFilename,
-                prefix: "The project was removed, but a private image copy remains:"
-            )
+        let cleanupErrors = project.shots.flatMap(\.mediaAssets).compactMap {
+            removePrivateAssets([$0], prefix: "The project was removed, but a private media copy remains:")
         }
         errorMessage = cleanupErrors.isEmpty ? nil : cleanupErrors.joined(separator: "\n")
     }
 
     func csvExport(projectID: UUID) -> String? {
         guard let project = project(id: projectID) else { return nil }
-        let headings = ["Project", "Shot", "Notes", "Capture status", "Created"]
+        let headings = ["Project", "Shot", "Notes", "Media count", "Media types", "Created"]
         let rows = project.shots.map { shot in
             [
                 project.name,
                 shot.title,
                 shot.notes,
-                shot.isCaptured ? "Captured" : "Planned",
+                String(shot.mediaAssets.count),
+                Array(Set(shot.mediaAssets.map { $0.kind.rawValue })).sorted().joined(separator: "; "),
                 ISO8601DateFormatter().string(from: shot.createdAt)
             ]
         }
@@ -387,24 +541,29 @@ final class CreatorCaptureStore: ObservableObject {
         projects = newProjects.sorted { $0.updatedAt > $1.updatedAt }
     }
 
-    private func removePrivateImage(named filename: String?, prefix: String) -> String? {
-        guard let url = imageURL(for: filename) else { return nil }
-        do {
-            try fileManager.removeItem(at: url)
-            return nil
-        } catch {
-            return "\(prefix) \(error.localizedDescription)"
+    private func appendAsset(_ asset: CaptureMediaAsset, projectID: UUID, shotID: UUID) throws {
+        guard var project = project(id: projectID) else { throw CreatorCaptureError.missingProject }
+        guard let shotIndex = project.shots.firstIndex(where: { $0.id == shotID }) else {
+            throw CreatorCaptureError.missingShot
         }
+        project.shots[shotIndex].mediaAssets.append(asset)
+        project.shots[shotIndex].updatedAt = .now
+        project.updatedAt = .now
+        try replace(project)
+        errorMessage = nil
     }
 
-    private func imageURL(for filename: String?) -> URL? {
-        guard let filename,
-              !filename.isEmpty,
-              URL(fileURLWithPath: filename).lastPathComponent == filename else {
-            return nil
+    private func removePrivateAssets(_ assets: [CaptureMediaAsset], prefix: String) -> String? {
+        let failures = assets.compactMap { asset -> String? in
+            guard let url = assetURL(for: asset) else { return nil }
+            do {
+                try fileManager.removeItem(at: url)
+                return nil
+            } catch {
+                return "\(url.lastPathComponent): \(error.localizedDescription)"
+            }
         }
-        let url = imagesDirectory.appending(path: filename)
-        return fileManager.fileExists(atPath: url.path) ? url : nil
+        return failures.isEmpty ? nil : "\(prefix) \(failures.joined(separator: "; "))"
     }
 
     private func clean(_ value: String) -> String {

@@ -94,6 +94,25 @@ active portfolio goal.
   and code signing disabled. No tests, simulator launches, audio interactions,
   or iPhone installs were run.
 
+## Creator Capture multi-media expansion — 2026-12-04
+
+- Expanded each shot to hold multiple private photos and videos. The camera
+  supports still capture and clips up to 60 seconds; Photos can provide up to
+  20 mixed image/movie selections at once. Old JSON projects with one
+  `imageFilename` remain readable and convert to the new media asset model.
+- Added individual previews, remove confirmations, and file-based Share Sheet
+  exports. Screenshot Scout declares image/movie document types and indexes a
+  shared file into its own private catalog using on-device Vision and video
+  frame sampling. The transfer is user initiated and copies data between app
+  containers; the apps do not share a library or access each other's private
+  indexes.
+- Added the required microphone usage description for video capture. Updated
+  project and app-ideas roadmaps. The full nine-target generic Simulator build
+  passed with Xcode 27.2 / iOS Simulator SDK 27.2 after adding explicit
+  `SharePreview` values for file-backed ShareLinks. The compiled Screenshot
+  Scout Info.plist declares both image and movie document types. No tests,
+  simulator launches, camera/share interactions, or iPhone installs are run.
+
 ## Historical portfolio notes — 2026-11-23
 
 The entries below describe what was implemented and verified at that time. Any

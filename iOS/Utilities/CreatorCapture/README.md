@@ -1,19 +1,27 @@
 # Creator Capture
 
-Creator Capture is a local project-and-shot-list utility. A person creates a
-shoot project, writes a brief, adds individual shot reminders, then captures a
-photo with the system camera or attaches one image selected from Photos. Each
-shot has editable notes, a capture status, a private JPEG copy, and an explicit
-share action. The shot list can be shared as CSV. An optional iOS 27 action
-suggests a short, editable scene note with the available vision-capable
-Foundation Model.
+Creator Capture is a local shoot-planning utility. A person creates a project
+and brief, adds shot reminders, then attaches multiple photos and video clips to
+each shot. They can take a still, record a clip up to 60 seconds, or select up
+to 20 mixed images and videos from Photos in one import. Every item has an
+individual preview, share action, and confirmed removal action. Projects can
+be exported as a metadata-only CSV.
 
-Project metadata is stored in an atomic JSON index under Application Support.
-Image copies are resized to at most 3072 pixels on the longest side and stored
-in the app's private Images directory. The app makes no network calls and does
-not write to Photos. Removing a shot or project requires an explicit action
-and removes only Creator Capture's private copies; the source Photos item stays
-unchanged. Device backup behavior follows the person's iOS backup settings.
+Photos are resized to at most 3072 pixels on the longest side and stored as
+private JPEG copies. Video clips are kept as private local copies in their
+original format. The app stores project metadata in an atomic JSON index under
+Application Support. Existing project files that contain the earlier single
+`imageFilename` field are migrated when decoded. Creator Capture makes no
+network calls and does not write to Photos. Removing an item or project only
+removes Creator Capture's private copies.
+
+The app offers an optional iOS 27 on-device scene-note suggestion for the first
+attached image. It requires an available vision-capable Foundation Model and
+always remains editable. Sharing a media file opens the system share sheet;
+Screenshot Scout can accept shared image and movie files, add them to its own
+local library, and run its own local indexing. Each app keeps its own copy and
+index. File handoff, camera, Photos picker, and model availability still need
+supported-runtime review.
 
 ## Build
 
@@ -30,8 +38,8 @@ Or build the utility portfolio with:
 bash iOS/build-utilities.sh
 ```
 
-The core project, shot list, camera/photo import, local storage, and sharing
-target iOS 17. On-device image suggestions are gated to iOS 27 and an available
-vision-capable system language model. A Mac build confirms compilation only;
-camera behavior, Photo picker behavior, device-specific capture quality, model
-availability, and suggestion quality still need supported-runtime review.
+The project, shot list, multi-media import, previews, local storage, transfer,
+and CSV export target iOS 17. On-device scene suggestions are gated to iOS 27.
+A Mac build confirms compilation only; it does not verify device-specific
+camera behavior, share-sheet discovery, import completion, Foundation Models
+availability, or suggestion quality.

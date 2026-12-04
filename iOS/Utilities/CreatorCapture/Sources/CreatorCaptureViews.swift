@@ -1,3 +1,5 @@
+import AVKit
+import CoreTransferable
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
@@ -181,7 +183,7 @@ private struct CreatorProjectDetailView: View {
                     } header: {
                         Text("Shot list")
                     } footer: {
-                        Text("Capture a new photo or choose one image for each shot. Photos stay in this app until you share them.")
+                        Text("Each shot can hold multiple photos and short clips. Media stays in this app until you share it.")
                     }
                 }
                 .listStyle(.insetGrouped)
@@ -341,14 +343,15 @@ private struct CreatorShotDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var title: String
     @State private var notes: String
-    @State private var selectedPhoto: PhotosPickerItem?
+    @State private var selectedMedia: [PhotosPickerItem] = []
     @State private var isCameraPresented = false
+    @State private var cameraMode: CreatorCameraMode = .photo
     @State private var isPreparingImage = false
     @State private var isSuggesting = false
     @State private var suggestedNote: String?
     @State private var suggestionRequestID = UUID()
     @State private var activeImportID = UUID()
-    @State private var confirmsCaptureRemoval = false
+    @State private var mediaToRemove: CaptureMediaAsset?
     @State private var confirmsShotRemoval = false
 
     let projectID: UUID
@@ -381,52 +384,58 @@ private struct CreatorShotDetailView: View {
                             .accessibilityHint("Describe framing, subject, lighting, or the intended moment.")
                     }
 
-                    Section("Capture") {
-                        if let imageURL = currentImageURL,
-                           let imageData = try? Data(contentsOf: imageURL),
-                           let image = UIImage(data: imageData) {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Image(uiImage: image)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(maxHeight: 360)
-                                    .frame(maxWidth: .infinity)
-                                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                                    .accessibilityLabel("Captured photo for \(shot.title)")
-                                ShareLink(item: imageURL) {
-                                    Label("Share captured photo", systemImage: "square.and.arrow.up")
-                                }
-                            }
-                        } else {
+                    Section("Take or add media") {
+                        if shot.mediaAssets.isEmpty {
                             ContentUnavailableView(
-                                "No photo attached",
-                                systemImage: "camera",
-                                description: Text("Capture this shot with the camera or select an existing photo.")
+                                "No media attached",
+                                systemImage: "camera.macro",
+                                description: Text("Capture a photo or clip, or select multiple items from Photos.")
                             )
                             .listRowBackground(Color.clear)
+                        } else {
+                            ForEach(shot.mediaAssets) { media in
+                                if let url = store.assetURL(for: media) {
+                                    mediaCard(media, url: url, shotTitle: shot.title)
+                                } else {
+                                    Label("\(media.displayName) is missing. Remove this entry and import it again.", systemImage: "exclamationmark.triangle")
+                                        .font(.footnote)
+                                        .foregroundStyle(.orange)
+                                }
+                            }
                         }
 
                         Button {
+                            cameraMode = .photo
                             isCameraPresented = true
                         } label: {
-                            Label(shot.isCaptured ? "Retake Photo" : "Take Photo", systemImage: "camera")
+                            Label("Take Photo", systemImage: "camera")
                         }
                         .disabled(isPreparingImage || isSuggesting || !UIImagePickerController.isSourceTypeAvailable(.camera))
 
-                        PhotosPicker(selection: $selectedPhoto, matching: .images) {
-                            Label(shot.isCaptured ? "Replace with Photo" : "Choose Photo", systemImage: "photo.on.rectangle")
+                        Button {
+                            cameraMode = .video
+                            isCameraPresented = true
+                        } label: {
+                            Label("Record a Clip · up to 60 seconds", systemImage: "video.badge.plus")
+                        }
+                        .disabled(isPreparingImage || isSuggesting || !UIImagePickerController.isSourceTypeAvailable(.camera))
+
+                        PhotosPicker(
+                            selection: $selectedMedia,
+                            maxSelectionCount: 20,
+                            matching: .any(of: [.images, .videos])
+                        ) {
+                            Label("Add Photos or Videos", systemImage: "photo.stack")
                         }
                         .disabled(isPreparingImage || isSuggesting)
 
                         if isPreparingImage {
-                            ProgressView("Preparing local photo…")
-                        }
-
-                        if shot.isCaptured {
-                            Button("Remove Photo", role: .destructive) {
-                                confirmsCaptureRemoval = true
+                            HStack {
+                                ProgressView("Adding selected media…")
+                                Spacer()
+                                Button("Stop") { cancelImport() }
+                                    .disabled(isSuggesting)
                             }
-                            .disabled(isPreparingImage || isSuggesting)
                         }
                     }
 
@@ -481,33 +490,41 @@ private struct CreatorShotDetailView: View {
                             .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }
-                .onChange(of: selectedPhoto) { _, item in
-                    guard let item else { return }
-                    Task { await importPhoto(item) }
+                .onChange(of: selectedMedia) { _, items in
+                    guard !items.isEmpty else { return }
+                    Task {
+                        await importSelectedMedia(items)
+                        selectedMedia = []
+                    }
                 }
                 .sheet(isPresented: $isCameraPresented) {
-                    CreatorCameraPicker { data in
+                    CreatorCameraPicker(mode: cameraMode) { media in
                         isCameraPresented = false
-                        guard let data else { return }
-                        Task { await importImage(data) }
+                        guard let media else { return }
+                        Task { await importCapturedMedia(media) }
                     }
                     .ignoresSafeArea()
                 }
                 .confirmationDialog(
-                    "Remove the private copy of this photo?",
-                    isPresented: $confirmsCaptureRemoval,
+                    "Remove this private media copy?",
+                    isPresented: Binding(
+                        get: { mediaToRemove != nil },
+                        set: { if !$0 { mediaToRemove = nil } }
+                    ),
                     titleVisibility: .visible
                 ) {
-                    Button("Remove Photo", role: .destructive) {
+                    Button("Remove Media", role: .destructive) {
+                        guard let mediaToRemove else { return }
                         do {
-                            try store.removeCapture(projectID: projectID, shotID: shotID)
+                            try store.removeCapture(projectID: projectID, shotID: shotID, assetID: mediaToRemove.id)
                         } catch {
                             store.errorMessage = error.localizedDescription
                         }
+                        self.mediaToRemove = nil
                     }
-                    Button("Cancel", role: .cancel) {}
+                    Button("Cancel", role: .cancel) { mediaToRemove = nil }
                 } message: {
-                    Text("The original in Photos, if there is one, stays unchanged.")
+                    Text("The source in Photos or Files stays unchanged.")
                 }
                 .confirmationDialog(
                     "Delete this shot?",
@@ -524,7 +541,7 @@ private struct CreatorShotDetailView: View {
                     }
                     Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text("This removes the shot and its private image copy from Creator Capture.")
+                    Text("This removes the shot and its private media copies from Creator Capture.")
                 }
                 .onDisappear {
                     activeImportID = UUID()
@@ -544,30 +561,125 @@ private struct CreatorShotDetailView: View {
         }
     }
 
-    private func importPhoto(_ item: PhotosPickerItem) async {
+    private func mediaCard(_ media: CaptureMediaAsset, url: URL, shotTitle: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if media.kind == .image,
+               let data = try? Data(contentsOf: url),
+               let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxHeight: 360)
+                    .frame(maxWidth: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .accessibilityLabel("Photo attached to \(shotTitle)")
+            } else if media.kind == .video {
+                CreatorVideoPreview(url: url)
+                    .frame(height: 250)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .accessibilityLabel("Video clip attached to \(shotTitle)")
+            }
+            HStack(alignment: .firstTextBaseline) {
+                Label(media.kind == .image ? "Photo" : "Video clip", systemImage: media.kind == .image ? "photo" : "video")
+                Spacer()
+                Text(ByteCountFormatter.string(fromByteCount: media.byteCount, countStyle: .file))
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            Text(media.displayName)
+                .font(.footnote.weight(.medium))
+                .lineLimit(2)
+            HStack {
+                if media.kind == .image {
+                    ShareLink(
+                        item: SharedCreatorImage(url: url),
+                        preview: SharePreview(media.displayName)
+                    ) {
+                        Label("Share to another app", systemImage: "square.and.arrow.up")
+                    }
+                } else {
+                    ShareLink(
+                        item: SharedCreatorVideo(url: url),
+                        preview: SharePreview(media.displayName)
+                    ) {
+                        Label("Share to another app", systemImage: "square.and.arrow.up")
+                    }
+                }
+                Spacer()
+                Button("Remove", role: .destructive) { mediaToRemove = media }
+            }
+            .font(.footnote)
+        }
+        .padding(.vertical, 6)
+    }
+
+    private func importSelectedMedia(_ items: [PhotosPickerItem]) async {
         let importID = beginImport()
         defer {
             if activeImportID == importID { isPreparingImage = false }
         }
-        do {
-            guard let data = try await item.loadTransferable(type: Data.self) else {
-                throw CreatorCaptureError.invalidImage
+        var added = 0
+        var failures: [String] = []
+        for item in items {
+            guard activeImportID == importID else { break }
+            do {
+                let isVideo = item.supportedContentTypes.contains {
+                    $0.conforms(to: .movie) || $0.conforms(to: .video)
+                }
+                if isVideo {
+                    guard let movie = try await item.loadTransferable(type: ImportedCreatorMovie.self) else {
+                        throw CreatorCaptureError.invalidVideo
+                    }
+                    defer { try? FileManager.default.removeItem(at: movie.url) }
+                    guard activeImportID == importID else { break }
+                    try await store.addVideoCapture(
+                        projectID: projectID,
+                        shotID: shotID,
+                        sourceURL: movie.url,
+                        displayName: movie.originalName
+                    )
+                } else {
+                    guard let data = try await item.loadTransferable(type: Data.self), !data.isEmpty else {
+                        throw CreatorCaptureError.invalidImage
+                    }
+                    guard activeImportID == importID else { break }
+                    let prepared = try await CaptureImageProcessor.prepare(data)
+                    guard activeImportID == importID else { break }
+                    try store.addPhotoCapture(
+                        projectID: projectID,
+                        shotID: shotID,
+                        jpegData: prepared.jpegData,
+                        displayName: "Selected photo"
+                    )
+                }
+                added += 1
+            } catch {
+                failures.append(error.localizedDescription)
             }
-            guard activeImportID == importID else { return }
-            try await prepareAndSave(data, importID: importID)
-        } catch {
-            guard activeImportID == importID else { return }
-            store.errorMessage = error.localizedDescription
+        }
+        if !failures.isEmpty {
+            store.errorMessage = "\(added) item\(added == 1 ? "" : "s") added. Some selected media could not be imported: " + failures.prefix(3).joined(separator: " · ")
         }
     }
 
-    private func importImage(_ data: Data) async {
+    private func importCapturedMedia(_ media: CapturedMedia) async {
         let importID = beginImport()
         defer {
             if activeImportID == importID { isPreparingImage = false }
         }
         do {
-            try await prepareAndSave(data, importID: importID)
+            switch media {
+            case .photo(let data):
+                try await appendPhoto(data, importID: importID, displayName: "Camera photo")
+            case .video(let url):
+                defer { try? FileManager.default.removeItem(at: url) }
+                try await store.addVideoCapture(
+                    projectID: projectID,
+                    shotID: shotID,
+                    sourceURL: url,
+                    displayName: "Camera clip"
+                )
+            }
         } catch {
             guard activeImportID == importID else { return }
             store.errorMessage = error.localizedDescription
@@ -583,10 +695,22 @@ private struct CreatorShotDetailView: View {
         return importID
     }
 
-    private func prepareAndSave(_ data: Data, importID: UUID) async throws {
+    private func cancelImport() {
+        activeImportID = UUID()
+        suggestionRequestID = UUID()
+        suggestedNote = nil
+        isPreparingImage = false
+    }
+
+    private func appendPhoto(_ data: Data, importID: UUID, displayName: String) async throws {
         let prepared = try await CaptureImageProcessor.prepare(data)
         guard activeImportID == importID else { return }
-        try store.saveCapture(projectID: projectID, shotID: shotID, jpegData: prepared.jpegData)
+        try store.addPhotoCapture(
+            projectID: projectID,
+            shotID: shotID,
+            jpegData: prepared.jpegData,
+            displayName: displayName
+        )
     }
 
     private func suggestNote() async {
@@ -607,15 +731,88 @@ private struct CreatorShotDetailView: View {
     }
 }
 
+private enum CreatorCameraMode: Equatable {
+    case photo
+    case video
+}
+
+private enum CapturedMedia {
+    case photo(Data)
+    case video(URL)
+}
+
+private struct ImportedCreatorMovie: Transferable, Sendable {
+    let url: URL
+    let originalName: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(importedContentType: .movie) { received in
+            let suffix = received.file.pathExtension.isEmpty ? "mov" : received.file.pathExtension
+            let destination = FileManager.default.temporaryDirectory
+                .appending(path: UUID().uuidString)
+                .appendingPathExtension(suffix)
+            try FileManager.default.copyItem(at: received.file, to: destination)
+            return ImportedCreatorMovie(url: destination, originalName: received.file.lastPathComponent)
+        }
+    }
+}
+
+private struct SharedCreatorImage: Transferable {
+    let url: URL
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .jpeg) { image in
+            SentTransferredFile(image.url)
+        }
+    }
+}
+
+private struct SharedCreatorVideo: Transferable {
+    let url: URL
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .movie) { video in
+            SentTransferredFile(video.url)
+        }
+    }
+}
+
+private struct CreatorVideoPreview: View {
+    let url: URL
+    @State private var player: AVPlayer?
+
+    var body: some View {
+        Group {
+            if let player {
+                VideoPlayer(player: player)
+            } else {
+                ProgressView("Loading clip…")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .onAppear { player = AVPlayer(url: url) }
+        .onDisappear { player?.pause() }
+        .onChange(of: url) { _, newURL in
+            player?.pause()
+            player = AVPlayer(url: newURL)
+        }
+    }
+}
+
 private struct CreatorCameraPicker: UIViewControllerRepresentable {
-    let onCapture: (Data?) -> Void
+    let mode: CreatorCameraMode
+    let onCapture: (CapturedMedia?) -> Void
 
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let picker = UIImagePickerController()
         picker.sourceType = .camera
-        picker.mediaTypes = [UTType.image.identifier]
-        picker.cameraCaptureMode = .photo
+        picker.mediaTypes = [mode == .photo ? UTType.image.identifier : UTType.movie.identifier]
+        picker.cameraCaptureMode = mode == .photo ? .photo : .video
         picker.allowsEditing = false
+        if mode == .video {
+            picker.videoQuality = .typeMedium
+            picker.videoMaximumDuration = 60
+        }
         picker.delegate = context.coordinator
         return picker
     }
@@ -623,13 +820,15 @@ private struct CreatorCameraPicker: UIViewControllerRepresentable {
     func updateUIViewController(_ picker: UIImagePickerController, context: Context) {}
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(onCapture: onCapture)
+        Coordinator(mode: mode, onCapture: onCapture)
     }
 
     final class Coordinator: NSObject, UINavigationControllerDelegate, UIImagePickerControllerDelegate {
-        let onCapture: (Data?) -> Void
+        let mode: CreatorCameraMode
+        let onCapture: (CapturedMedia?) -> Void
 
-        init(onCapture: @escaping (Data?) -> Void) {
+        init(mode: CreatorCameraMode, onCapture: @escaping (CapturedMedia?) -> Void) {
+            self.mode = mode
             self.onCapture = onCapture
         }
 
@@ -637,8 +836,23 @@ private struct CreatorCameraPicker: UIViewControllerRepresentable {
             _ picker: UIImagePickerController,
             didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
         ) {
-            let image = info[.originalImage] as? UIImage
-            onCapture(image?.jpegData(compressionQuality: 0.92))
+            if mode == .photo {
+                let image = info[.originalImage] as? UIImage
+                onCapture(image?.jpegData(compressionQuality: 0.92).map(CapturedMedia.photo))
+            } else if let sourceURL = info[.mediaURL] as? URL {
+                do {
+                    let suffix = sourceURL.pathExtension.isEmpty ? "mov" : sourceURL.pathExtension
+                    let retainedURL = FileManager.default.temporaryDirectory
+                        .appending(path: UUID().uuidString)
+                        .appendingPathExtension(suffix)
+                    try FileManager.default.copyItem(at: sourceURL, to: retainedURL)
+                    onCapture(.video(retainedURL))
+                } catch {
+                    onCapture(nil)
+                }
+            } else {
+                onCapture(nil)
+            }
         }
 
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
