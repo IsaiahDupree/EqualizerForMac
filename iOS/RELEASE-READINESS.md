@@ -9,9 +9,9 @@ active portfolio goal.
 
 - Xcode 27.2 (build 27B52) is installed and SDK discovery succeeds. The active
   iOS and Simulator SDKs are both 27.2.
-- `bash iOS/build-utilities.sh` regenerated all six XcodeGen projects and
+- `bash iOS/build-utilities.sh` regenerated all seven XcodeGen projects and
   built Sonance EQ, Screenshot Scout, Track Study, Clear Record, Receipt
-  Vault, and Creator Capture for the generic iOS Simulator with code signing disabled. The script completed with
+  Vault, Creator Capture, and Personal Inventory for the generic iOS Simulator with code signing disabled. The script completed with
   exit code 0. No tests, simulator launches, or device installs were run.
 - The first pass exposed a Track Study Swift type-checking timeout and an
   App Intents metadata extraction error in Clear Record. The search expression
@@ -49,6 +49,21 @@ active portfolio goal.
 - XcodeGen generated the new target and the full six-target generic Simulator
   build completed with exit code 0. No tests, simulator launch, camera/photo
   interactions, or iPhone installs were run.
+
+## Personal Inventory addition — 2026-12-04
+
+- Added a standalone iOS 17+ local catalog for equipment and belongings. It
+  supports manual entry, camera/photo import, on-device Vision label OCR,
+  editable name/category/brand/model/serial/location/notes, multi-term local
+  search, metadata-only CSV export, and confirmed deletion of app-owned photo
+  copies.
+- An optional iOS 27 Foundation Models path analyzes a selected image and OCR
+  text to suggest editable fields. The prompt disallows price, authenticity,
+  and condition claims; users choose whether to apply suggestions to empty
+  fields. The app makes no network calls.
+- The new target compiled with Xcode 27.2, and the full seven-target generic
+  Simulator build completed with exit code 0. No tests, simulator launch,
+  camera/photo interactions, or iPhone installs were run.
 
 ## Historical portfolio notes — 2026-11-23
 

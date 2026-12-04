@@ -1,6 +1,6 @@
 # iOS utility app opportunities
 
-Updated 2026-12-04. Apple's release page currently lists iOS 27.2.1 as the newest public release, iOS 27.3 beta 3 as the newest iOS beta, and Xcode 27.2 as stable. The local Xcode 27.2 build pass compiles Sonance EQ, Screenshot Scout, Track Study, Clear Record, Receipt Vault, and Creator Capture for the generic iOS Simulator. It did not launch a simulator or install an app on a phone.
+Updated 2026-12-04. Apple's release page currently lists iOS 27.2.1 as the newest public release, iOS 27.3 beta 3 as the newest iOS beta, and Xcode 27.2 as stable. The local Xcode 27.2 build pass compiles Sonance EQ, Screenshot Scout, Track Study, Clear Record, Receipt Vault, Creator Capture, and Personal Inventory for the generic iOS Simulator. It did not launch a simulator or install an app on a phone.
 
 These are product hypotheses, not validated demand, revenue forecasts, or blanket compatibility claims. iOS 27 adds useful building blocks, but several app ideas are better features inside the products we already have.
 
@@ -28,7 +28,7 @@ These are product hypotheses, not validated demand, revenue forecasts, or blanke
 | 6 | Speech and headphone sound profiles | **Sonance Voice / Headphone Coach / Sleep / Focus** modes for dialogue clarity, listening preferences, timer, and speaker profiles | Start as Sonance EQ features because they share the same playback and DSP. Split only if a separate audience and workflow emerge. The preference assistant does not measure a headphone. |
 | 7 | Receipt and warranty organizer | Capture/select a receipt, extract merchant/date/amount/item fields for review, attach a warranty date, and search locally | Receipt Vault is now implemented as a locally buildable iOS 17+ prototype using Vision OCR and optional iOS 27 on-device text extraction. Its image, OCR, and editable fields remain user-selected/reviewed; camera, picker, OCR accuracy, and model behavior need supported-runtime review. |
 | 8 | Creator capture and shot list | Projects and briefs, shot checklist, notes, camera/photo selection, private image copies, editable on-device scene-note suggestions, and CSV shot-list export | Creator Capture is now a locally buildable iOS 17+ app. Camera, picker, and Foundation Models runtime behavior still need review. |
-| 9 | Personal inventory catalog | Capture/select images of equipment, instruments, or collectibles; suggest editable names/categories/serial text; export an inventory | Candidate for a narrow offline custom-model/vision workflow. Avoid automatic appraisal or price claims. |
+| 9 | Personal inventory catalog | Capture/select images; OCR visible labels; suggest editable item/category/brand/model/serial details; search locally; export metadata | Personal Inventory is now a locally buildable iOS 17+ app with optional iOS 27 on-device image suggestions. It makes no price, authenticity, or condition claims. |
 | 10 | Music file discovery | Search user-supplied files by key, pace, structure, instrument activity, and energy/loudness descriptors | Could grow from Track Study. Define a specific playlist/practice use case first; do not assume Apple Music or protected-stream analysis access. |
 | 11 | Spoken-content study player | A focused player for user-owned podcast/audiobook files with transcript search, bookmarks, speed controls, and NowPlaying surfaces | Candidate only if it serves a distinct job from Clear Record and Sonance. Do not imply it can change playback in other apps. |
 | 12 | Siri/Spotlight utility layer | Find an EverReach contact, open a saved track, mark a practice point, or prepare a transcript summary using app entities/actions | Build into the apps above rather than making a generic standalone “Siri app.” Keep the action scoped and user-confirmed. |
@@ -42,9 +42,9 @@ These are product hypotheses, not validated demand, revenue forecasts, or blanke
 3. Compile EverReach's separate native extension and App Group targets, then inspect the share handoff.
 4. Review Clear Record playback, consent, speech locales, and long-summary behavior.
 5. Review Track Study's Music Understanding results on supported user-provided files.
-6. Receipt Vault has a complete first local workflow and an Xcode 27.2 simulator-target compile. Creator Capture and Shot List now has a complete local project-to-photo workflow and an Xcode 27.2 compile. Next scope a narrow Personal Inventory Catalog.
+6. Receipt Vault has a complete first local workflow and an Xcode 27.2 simulator-target compile. Creator Capture has a complete local project-to-photo workflow. Personal Inventory now has an editable local item catalog with OCR and optional on-device suggestions. Next scope Music File Discovery.
 
-Current command: `bash iOS/build-utilities.sh` from this `iOS/` directory. It builds six targets for the generic iOS Simulator with signing disabled; it does not run tests, launch a simulator, install to a phone, publish, deploy, or start cloud builds.
+Current command: `bash iOS/build-utilities.sh` from this `iOS/` directory. It builds seven targets for the generic iOS Simulator with signing disabled; it does not run tests, launch a simulator, install to a phone, publish, deploy, or start cloud builds.
 
 ## Apple references
 
