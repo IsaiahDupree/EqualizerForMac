@@ -132,6 +132,8 @@ These are backlog candidates, not demand forecasts. The next items are capabilit
 - [App Intent supported modes](https://developer.apple.com/documentation/appintents/appintent/supportedmodes)
 - [App Shortcuts provider](https://developer.apple.com/documentation/appintents/appshortcutsprovider)
 - [Siri AI Developer Preview](https://developer.apple.com/news/?id=gdk2umrf)
+- [HealthKit workout zones WWDC26](https://developer.apple.com/videos/play/wwdc2026/207/)
+- [HealthKit menopause categories](https://developer.apple.com/documentation/healthkit/hkcategorytypeidentifier)
 - [Expo Router deep links](https://docs.expo.dev/router/basics/navigation/)
 - [Vision](https://developer.apple.com/documentation/vision)
 - [Music Understanding](https://developer.apple.com/documentation/musicunderstanding)

@@ -63,5 +63,8 @@ Current command: `bash iOS/build-utilities.sh` from this `iOS/` directory. It bu
 - [App Intents](https://developer.apple.com/documentation/appintents)
 - [Music Understanding](https://developer.apple.com/documentation/musicunderstanding)
 - [NowPlaying](https://developer.apple.com/documentation/nowplaying)
+- [HealthKit data types](https://developer.apple.com/documentation/healthkit/data-types)
+- [HealthKit workout zones WWDC26](https://developer.apple.com/videos/play/wwdc2026/207/)
+- [HealthKit menopause categories](https://developer.apple.com/documentation/healthkit/hkcategorytypeidentifier)
 - [Routing and streaming media to remote devices](https://developer.apple.com/documentation/avsystemrouting/routing-and-streaming-media-to-remote-devices)
 - [Apple Developer Program License Agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/)
