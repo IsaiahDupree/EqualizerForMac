@@ -65,6 +65,21 @@ active portfolio goal.
   Simulator build completed with exit code 0. No tests, simulator launch,
   camera/photo interactions, or iPhone installs were run.
 
+## Music File Discovery addition — 2026-12-04
+
+- Added a standalone iOS 17+ local audio catalog. Users import selected audio
+  files, search/sort/filter by title and analyzed descriptors, mark favorites,
+  inspect each track's key/rhythm/structure/pace/instrument/loudness details,
+  cancel import or analysis, and export the visible metadata as CSV.
+- Audio copies and the atomic JSON library index live in Application Support
+  and receive backup-exclusion hints. There are no network calls. The app
+  analyzes user-selected audio only; it does not read from Apple Music,
+  Spotify, YouTube, or any other app, and is not a player or cross-app DSP.
+- The Music Understanding path is gated to an iOS 27 SDK and runtime. The
+  target and full eight-target generic Simulator build completed with Xcode
+  27.2 and code signing disabled. No tests, simulator launch, audio-file
+  interaction, model analysis, or iPhone installation were run.
+
 ## Historical portfolio notes — 2026-11-23
 
 The entries below describe what was implemented and verified at that time. Any

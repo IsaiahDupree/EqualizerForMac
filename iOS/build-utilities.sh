@@ -33,6 +33,7 @@ Utilities/MeetingNotes/MeetingNotes.xcodeproj|MeetingNotes|Utilities/MeetingNote
 Utilities/ReceiptVault/ReceiptVault.xcodeproj|ReceiptVault|Utilities/ReceiptVault/project.yml
 Utilities/CreatorCapture/CreatorCapture.xcodeproj|CreatorCapture|Utilities/CreatorCapture/project.yml
 Utilities/PersonalInventory/PersonalInventory.xcodeproj|PersonalInventory|Utilities/PersonalInventory/project.yml
+Utilities/MusicFileDiscovery/MusicFileDiscovery.xcodeproj|MusicFileDiscovery|Utilities/MusicFileDiscovery/project.yml
 PROJECTS
 
 printf '\nAll local utility targets built successfully. No tests or device installs were run.\n'
