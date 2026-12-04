@@ -80,6 +80,20 @@ active portfolio goal.
   27.2 and code signing disabled. No tests, simulator launch, audio-file
   interaction, model analysis, or iPhone installation were run.
 
+## Spoken Study addition — 2026-12-04
+
+- Added a standalone iOS 27 spoken-content study player for user-selected audio.
+  It supports resumable playback, pitch-preserving speed choices, transcript
+  import/search/cue jumps, bookmarks, notes, favorites, and text-only export.
+- The app uses the iOS 27 NowPlaying framework for its own media session and
+  uses iOS 27 audio-session deactivation notifications. Local audio and its
+  index are kept in app storage and marked for backup exclusion; no network
+  path or access to other apps' audio is implemented.
+- The target compiled successfully with Xcode 27.2 for generic iOS Simulator.
+  The full nine-target portfolio build completed successfully with Xcode 27.2
+  and code signing disabled. No tests, simulator launches, audio interactions,
+  or iPhone installs were run.
+
 ## Historical portfolio notes — 2026-11-23
 
 The entries below describe what was implemented and verified at that time. Any

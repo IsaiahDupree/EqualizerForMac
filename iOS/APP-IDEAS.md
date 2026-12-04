@@ -1,6 +1,6 @@
 # iOS utility app opportunities
 
-Updated 2026-12-04. Apple's release page currently lists iOS 27.2.1 as the newest public release, iOS 27.3 beta 3 as the newest iOS beta, and Xcode 27.2 as stable. The portfolio now has eight locally buildable targets; the full build script does not launch a simulator or install an app on a phone.
+Updated 2026-12-04. Apple's release page currently lists iOS 27.2.1 as the newest public release, iOS 27.3 beta 3 as the newest iOS beta, and Xcode 27.2 as stable. The portfolio now has nine locally buildable targets; the full build script does not launch a simulator or install an app on a phone.
 
 These are product hypotheses, not validated demand, revenue forecasts, or blanket compatibility claims. iOS 27 adds useful building blocks, but several app ideas are better features inside the products we already have.
 
@@ -30,10 +30,15 @@ These are product hypotheses, not validated demand, revenue forecasts, or blanke
 | 8 | Creator capture and shot list | Projects and briefs, shot checklist, notes, camera/photo selection, private image copies, editable on-device scene-note suggestions, and CSV shot-list export | Creator Capture is now a locally buildable iOS 17+ app. Camera, picker, and Foundation Models runtime behavior still need review. |
 | 9 | Personal inventory catalog | Capture/select images; OCR visible labels; suggest editable item/category/brand/model/serial details; search locally; export metadata | Personal Inventory is now a locally buildable iOS 17+ app with optional iOS 27 on-device image suggestions. It makes no price, authenticity, or condition claims. |
 | 10 | Music file discovery | Search user-supplied files by key, pace, structure, instrument activity, and energy/loudness descriptors | Implemented as a standalone local catalog/search prototype. It is distinct from Track Study's practice-player workflow. Music Understanding is iOS 27-only and beta; no protected-stream or other-app audio access is assumed. |
-| 11 | Spoken-content study player | A focused player for user-owned podcast/audiobook files with transcript search, bookmarks, speed controls, and NowPlaying surfaces | Candidate only if it serves a distinct job from Clear Record and Sonance. Do not imply it can change playback in other apps. |
+| 11 | Spoken-content study player | A focused player for user-owned podcast/audiobook files with transcript search, bookmarks, speed controls, and NowPlaying surfaces | Implemented as Spoken Study; its iOS 27 generic Simulator target builds. Runtime playback and system-control behavior remain unverified. |
 | 12 | Siri/Spotlight utility layer | Find an EverReach contact, open a saved track, mark a practice point, or prepare a transcript summary using app entities/actions | Build into the apps above rather than making a generic standalone “Siri app.” Keep the action scoped and user-confirmed. |
 | 13 | Custom offline AI assistant | A specialized inventory, media, or document utility using an on-device Core AI model | Exploratory until a user problem, model, hardware floor, memory budget, and performance target are chosen. |
 | 14 | Remote media-device sender | A dedicated iPhone-to-remote-hardware media sender | Technically and contractually constrained; not recommended as a Sonance EQ extension without written Apple guidance. |
+| 15 | Document and research workbench | A local-first notebook that catalogs user-selected documents, extracts searchable metadata, and exports explicit summaries | SwiftUI's new document and large-list support can improve the workflow; document-picker access and user review still define the boundary. |
+| 16 | Widget companion | A Home Screen/Lock Screen glance view for a saved Sonance preset, Track Study practice point, or EverReach follow-up | Treat widgets and App Intent configuration as a feature of an existing app, with the main app remaining the full workflow. |
+| 17 | Heart-rate and cycling-zone coach | A personal training log that charts workouts against authorized heart-rate or cycling-power zones | HealthKit permission, device-source coverage, and availability of zone data need validation before promising automatic tracking. |
+| 18 | RAW capture and review utility | A creator capture workflow with high-resolution capture, improved RAW rendering, review, and library handoff | Camera, format, and device support need runtime checks; photo access remains permission- or selection-based. |
+| 19 | Controller companion or game | A controller practice utility or original iOS game built for expanded controller support | Possible with new controller/tooling support, but outside the current utility-app build order. |
 
 ## Current build order
 
@@ -44,7 +49,7 @@ These are product hypotheses, not validated demand, revenue forecasts, or blanke
 5. Review Track Study's Music Understanding results on supported user-provided files.
 6. Receipt Vault has a complete first local workflow and an Xcode 27.2 simulator-target compile. Creator Capture has a complete local project-to-photo workflow. Personal Inventory has an editable local item catalog. Music File Discovery now has a searchable local audio catalog with six Music Understanding descriptors, favorites, cancellation, and CSV export.
 
-Current command: `bash iOS/build-utilities.sh` from this `iOS/` directory. It builds eight targets for the generic iOS Simulator with signing disabled; it does not run tests, launch a simulator, install to a phone, publish, deploy, or start cloud builds.
+Current command: `bash iOS/build-utilities.sh` from this `iOS/` directory. It builds nine targets for the generic iOS Simulator with signing disabled; it does not run tests, launch a simulator, install to a phone, publish, deploy, or start cloud builds.
 
 ## Apple references
 
