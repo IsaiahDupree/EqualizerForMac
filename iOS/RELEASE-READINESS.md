@@ -9,9 +9,9 @@ active portfolio goal.
 
 - Xcode 27.2 (build 27B52) is installed and SDK discovery succeeds. The active
   iOS and Simulator SDKs are both 27.2.
-- `bash iOS/build-utilities.sh` regenerated all five XcodeGen projects and
-  built Sonance EQ, Screenshot Scout, Track Study, Clear Record, and Receipt
-  Vault for the generic iOS Simulator with code signing disabled. The script completed with
+- `bash iOS/build-utilities.sh` regenerated all six XcodeGen projects and
+  built Sonance EQ, Screenshot Scout, Track Study, Clear Record, Receipt
+  Vault, and Creator Capture for the generic iOS Simulator with code signing disabled. The script completed with
   exit code 0. No tests, simulator launches, or device installs were run.
 - The first pass exposed a Track Study Swift type-checking timeout and an
   App Intents metadata extraction error in Clear Record. The search expression
@@ -34,6 +34,20 @@ active portfolio goal.
   calls. Device-backup behavior follows the user's iOS backup settings.
 - XcodeGen generated the new target and the full five-target generic Simulator
   build completed with exit code 0. No tests, simulator launches, camera/picker
+  interactions, or iPhone installs were run.
+
+## Creator Capture addition — 2026-12-04
+
+- Added a standalone iOS 17+ project-and-shot-list app. A user creates a
+  project brief, adds shot reminders and notes, captures a still with the
+  system camera or selects a photo, reviews and shares the private JPEG copy,
+  and exports shot-list metadata as CSV.
+- The app stores its local JSON index and resized image copies under Application
+  Support, makes no network calls, and never writes to or deletes Photos items.
+  An optional iOS 27 image-to-note suggestion uses an available vision-capable
+  on-device Foundation Model after a user action; the suggestion stays editable.
+- XcodeGen generated the new target and the full six-target generic Simulator
+  build completed with exit code 0. No tests, simulator launch, camera/photo
   interactions, or iPhone installs were run.
 
 ## Historical portfolio notes — 2026-11-23
