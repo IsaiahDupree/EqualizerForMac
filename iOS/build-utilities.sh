@@ -36,6 +36,7 @@ Utilities/PersonalInventory/PersonalInventory.xcodeproj|PersonalInventory|Utilit
 Utilities/MusicFileDiscovery/MusicFileDiscovery.xcodeproj|MusicFileDiscovery|Utilities/MusicFileDiscovery/project.yml
 Utilities/SpokenStudy/SpokenStudy.xcodeproj|SpokenStudy|Utilities/SpokenStudy/project.yml
 Utilities/ZoneCoach/ZoneCoach.xcodeproj|ZoneCoach|Utilities/ZoneCoach/project.yml
+Utilities/LifeStageJournal/LifeStageJournal.xcodeproj|LifeStageJournal|Utilities/LifeStageJournal/project.yml
 PROJECTS
 
 printf '\nAll local utility targets built successfully. No tests or device installs were run.\n'

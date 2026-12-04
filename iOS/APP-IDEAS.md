@@ -1,6 +1,6 @@
 # iOS utility app opportunities
 
-Updated 2026-12-04. Apple's release page currently lists iOS 27.2.1 as the newest public release, iOS 27.3 beta 3 as the newest iOS beta, and Xcode 27.2 as stable. The portfolio now has ten locally buildable targets; the full build script does not launch a simulator or install an app on a phone.
+Updated 2026-12-04. Apple's release page currently lists iOS 27.2.1 as the newest public release, iOS 27.3 beta 3 as the newest iOS beta, and Xcode 27.2 as stable. The portfolio now has eleven locally buildable targets; the full build script does not launch a simulator or install an app on a phone.
 
 These are product hypotheses, not validated demand, revenue forecasts, or blanket compatibility claims. iOS 27 adds useful building blocks, but several app ideas are better features inside the products we already have.
 
@@ -39,18 +39,19 @@ These are product hypotheses, not validated demand, revenue forecasts, or blanke
 | 17 | Heart-rate and cycling-zone coach | A personal training log that charts workouts against authorized heart-rate or cycling-power zones | Implemented as Zone Coach using iOS 27 `HKWorkoutZoneGroup` data and preferred thresholds, plus separate one-to-ten-zone manual entries. HealthKit permission, device-source coverage, and data availability need runtime validation. |
 | 18 | RAW capture and review utility | A creator capture workflow with high-resolution capture, improved RAW rendering, review, and library handoff | Camera, format, and device support need runtime checks; photo access remains permission- or selection-based. |
 | 19 | Controller companion or game | A controller practice utility or original iOS game built for expanded controller support | Possible with new controller/tooling support, but outside the current utility-app build order. |
-| 20 | Menopause and life-stage health journal | A private journal that organizes user-entered notes and optionally reads or writes the new HealthKit menopausal-state and post-menopause-bleeding samples | Research-stage idea. It needs a clearly health-focused purpose, explicit consent, strong privacy, and clinical/App Review scope; no diagnosis, risk scoring, or treatment advice. |
+| 20 | Menopause and life-stage health journal | A private journal for user-entered notes with optional read-only HealthKit menopausal-state and bleeding-after-menopause records | Implemented as LifeStage Journal, a local iOS 27 prototype. Journal files use complete file protection and are excluded from backups; Health records are not copied or changed. No diagnosis, risk scoring, treatment advice, cloud sync, or analytics. HealthKit runtime access remains unverified. |
 
 ## Current build order
 
 1. Keep improving Sonance EQ's standalone file player and AUv3; reserve route claims for verified supported paths.
 2. Finish Screenshot Scout's runtime review items when device testing is in scope.
-3. Compile EverReach's separate native extension and App Group targets, then inspect the share handoff.
+3. EverReach's Xcode 27.2 native host and embedded share extension compile passed with signing disabled. The Debug build skips standalone JavaScript bundling; runtime share handoff and model availability remain unverified.
 4. Review Clear Record playback, consent, speech locales, and long-summary behavior.
 5. Review Track Study's Music Understanding results on supported user-provided files.
 6. Receipt Vault has a complete first local workflow and an Xcode 27.2 simulator-target compile. Creator Capture has a local multi-media project workflow and Screenshot Scout handoff. Personal Inventory has a multi-photo item catalog, browse filters, and label matching. Music File Discovery has a searchable local audio catalog with six Music Understanding descriptors, favorites, cancellation, and CSV export. Zone Coach now reads iOS 27 HealthKit workout-zone summaries and has a separate local manual log.
+7. LifeStage Journal has a local dated-note workflow and optional read-only HealthKit category records, with complete file protection and backup exclusion. Its Xcode 27.2 target compiles; HealthKit runtime authorization and data coverage remain open.
 
-Current command: `bash iOS/build-utilities.sh` from this `iOS/` directory. It builds ten targets for the generic iOS Simulator with signing disabled; it does not run tests, launch a simulator, install to a phone, publish, deploy, or start cloud builds.
+Current command: `bash iOS/build-utilities.sh` from this `iOS/` directory. It builds eleven targets for the generic iOS Simulator with signing disabled; it does not run tests, launch a simulator, install to a phone, publish, deploy, or start cloud builds.
 
 ## Apple references
 
