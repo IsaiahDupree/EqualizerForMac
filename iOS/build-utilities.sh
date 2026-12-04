@@ -37,6 +37,7 @@ Utilities/MusicFileDiscovery/MusicFileDiscovery.xcodeproj|MusicFileDiscovery|Uti
 Utilities/SpokenStudy/SpokenStudy.xcodeproj|SpokenStudy|Utilities/SpokenStudy/project.yml
 Utilities/ZoneCoach/ZoneCoach.xcodeproj|ZoneCoach|Utilities/ZoneCoach/project.yml
 Utilities/LifeStageJournal/LifeStageJournal.xcodeproj|LifeStageJournal|Utilities/LifeStageJournal/project.yml
+Utilities/VideoStudy/VideoStudy.xcodeproj|VideoStudy|Utilities/VideoStudy/project.yml
 PROJECTS
 
-printf '\nAll local utility targets built successfully. No tests or device installs were run.\n'
+printf '\nAll twelve local utility targets built successfully. No tests, simulator launches, or device installs were run.\n'
