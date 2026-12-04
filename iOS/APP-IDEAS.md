@@ -1,6 +1,6 @@
 # iOS utility app opportunities
 
-Updated 2026-12-04. Apple's release page currently lists iOS 27.2.1 as the newest public release, iOS 27.3 beta 3 as the newest iOS beta, and Xcode 27.2 as stable. The portfolio now has nine locally buildable targets; the full build script does not launch a simulator or install an app on a phone.
+Updated 2026-12-04. Apple's release page currently lists iOS 27.2.1 as the newest public release, iOS 27.3 beta 3 as the newest iOS beta, and Xcode 27.2 as stable. The portfolio now has ten locally buildable targets; the full build script does not launch a simulator or install an app on a phone.
 
 These are product hypotheses, not validated demand, revenue forecasts, or blanket compatibility claims. iOS 27 adds useful building blocks, but several app ideas are better features inside the products we already have.
 
@@ -36,7 +36,7 @@ These are product hypotheses, not validated demand, revenue forecasts, or blanke
 | 14 | Remote media-device sender | A dedicated iPhone-to-remote-hardware media sender | Technically and contractually constrained; not recommended as a Sonance EQ extension without written Apple guidance. |
 | 15 | Document and research workbench | A local-first notebook that catalogs user-selected documents, extracts searchable metadata, and exports explicit summaries | SwiftUI's new document and large-list support can improve the workflow; document-picker access and user review still define the boundary. |
 | 16 | Widget companion | A Home Screen/Lock Screen glance view for a saved Sonance preset, Track Study practice point, or EverReach follow-up | Treat widgets and App Intent configuration as a feature of an existing app, with the main app remaining the full workflow. |
-| 17 | Heart-rate and cycling-zone coach | A personal training log that charts workouts against authorized heart-rate or cycling-power zones | HealthKit permission, device-source coverage, and availability of zone data need validation before promising automatic tracking. |
+| 17 | Heart-rate and cycling-zone coach | A personal training log that charts workouts against authorized heart-rate or cycling-power zones | Implemented as Zone Coach using iOS 27 `HKWorkoutZoneGroup` data and preferred thresholds, plus separate one-to-ten-zone manual entries. HealthKit permission, device-source coverage, and data availability need runtime validation. |
 | 18 | RAW capture and review utility | A creator capture workflow with high-resolution capture, improved RAW rendering, review, and library handoff | Camera, format, and device support need runtime checks; photo access remains permission- or selection-based. |
 | 19 | Controller companion or game | A controller practice utility or original iOS game built for expanded controller support | Possible with new controller/tooling support, but outside the current utility-app build order. |
 
@@ -47,9 +47,9 @@ These are product hypotheses, not validated demand, revenue forecasts, or blanke
 3. Compile EverReach's separate native extension and App Group targets, then inspect the share handoff.
 4. Review Clear Record playback, consent, speech locales, and long-summary behavior.
 5. Review Track Study's Music Understanding results on supported user-provided files.
-6. Receipt Vault has a complete first local workflow and an Xcode 27.2 simulator-target compile. Creator Capture has a local multi-media project workflow and Screenshot Scout handoff. Personal Inventory has a multi-photo item catalog, browse filters, and label matching. Music File Discovery has a searchable local audio catalog with six Music Understanding descriptors, favorites, cancellation, and CSV export.
+6. Receipt Vault has a complete first local workflow and an Xcode 27.2 simulator-target compile. Creator Capture has a local multi-media project workflow and Screenshot Scout handoff. Personal Inventory has a multi-photo item catalog, browse filters, and label matching. Music File Discovery has a searchable local audio catalog with six Music Understanding descriptors, favorites, cancellation, and CSV export. Zone Coach now reads iOS 27 HealthKit workout-zone summaries and has a separate local manual log.
 
-Current command: `bash iOS/build-utilities.sh` from this `iOS/` directory. It builds nine targets for the generic iOS Simulator with signing disabled; it does not run tests, launch a simulator, install to a phone, publish, deploy, or start cloud builds.
+Current command: `bash iOS/build-utilities.sh` from this `iOS/` directory. It builds ten targets for the generic iOS Simulator with signing disabled; it does not run tests, launch a simulator, install to a phone, publish, deploy, or start cloud builds.
 
 ## Apple references
 

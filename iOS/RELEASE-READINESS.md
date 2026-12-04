@@ -9,10 +9,12 @@ active portfolio goal.
 
 - Xcode 27.2 (build 27B52) is installed and SDK discovery succeeds. The active
   iOS and Simulator SDKs are both 27.2.
-- `bash iOS/build-utilities.sh` regenerated all nine XcodeGen projects and
+- `bash iOS/build-utilities.sh` regenerated all ten XcodeGen projects and
   built Sonance EQ, Screenshot Scout, Track Study, Clear Record, Receipt
-  Vault, Creator Capture, and Personal Inventory for the generic iOS Simulator with code signing disabled. The script completed with
-  exit code 0. No tests, simulator launches, or device installs were run.
+  Vault, Creator Capture, Personal Inventory, Music File Discovery, Spoken
+  Study, and Zone Coach for the generic iOS Simulator with code signing
+  disabled. The script completed with exit code 0. No tests, simulator
+  launches, or device installs were run.
 - The first pass exposed a Track Study Swift type-checking timeout and an
   App Intents metadata extraction error in Clear Record. The search expression
   is now split into typed intermediate values, and shortcuts are declared
@@ -21,6 +23,24 @@ active portfolio goal.
 - These builds verify compilation against iOS 27.2 SDK only. They do not verify
   runtime behavior, model availability/output, device-specific audio, Siri
   behavior, signing, or App Store acceptance.
+
+## Zone Coach addition — 2026-12-04
+
+- Added a standalone iOS 27+ training log for the new HealthKit heart-rate and
+  cycling-power workout-zone APIs. It requests read access only, presents up
+  to 100 recent workouts for the selected metric, displays preferred zone
+  thresholds and completed-workout zone durations when HealthKit supplies
+  them, and labels missing zone groups without calculating replacements.
+- Added a separate local manual-entry flow for an activity, date, workout
+  duration, one to ten user-entered zone durations, and a note. Input validation
+  rejects malformed values and zone time greater than the workout duration.
+  Manual records use a locally protected JSON file; imported HealthKit results
+  are held in memory and are not copied to that log.
+- The Zone Coach target and the full ten-target portfolio compiled with Xcode
+  27.2 for generic iOS Simulator, with code signing disabled. No tests,
+  simulator launches, HealthKit permission prompts, device installs, or
+  runtime data checks were performed. Physical runtime validation remains an
+  open item under the current no-device-install scope.
 
 ## Receipt Vault addition — 2026-12-04
 
