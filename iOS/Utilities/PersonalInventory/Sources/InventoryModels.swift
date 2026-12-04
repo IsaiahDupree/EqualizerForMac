@@ -18,14 +18,96 @@ struct InventoryItem: Codable, Identifiable, Hashable {
     var location: String
     var notes: String
     var recognizedText: String
-    var imageFilename: String?
+    var imageFilenames: [String]
     var createdAt: Date
     var updatedAt: Date
+
+    var imageFilename: String? { imageFilenames.first }
 
     var searchableText: String {
         [name, category, brand, model, serialNumber, location, notes, recognizedText]
             .joined(separator: "\n")
     }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, category, brand, model, serialNumber, location, notes
+        case recognizedText, imageFilenames, imageFilename, createdAt, updatedAt
+    }
+
+    init(
+        id: UUID,
+        name: String,
+        category: String,
+        brand: String,
+        model: String,
+        serialNumber: String,
+        location: String,
+        notes: String,
+        recognizedText: String,
+        imageFilenames: [String],
+        createdAt: Date,
+        updatedAt: Date
+    ) {
+        self.id = id
+        self.name = name
+        self.category = category
+        self.brand = brand
+        self.model = model
+        self.serialNumber = serialNumber
+        self.location = location
+        self.notes = notes
+        self.recognizedText = recognizedText
+        self.imageFilenames = imageFilenames
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        name = try values.decode(String.self, forKey: .name)
+        category = try values.decode(String.self, forKey: .category)
+        brand = try values.decode(String.self, forKey: .brand)
+        model = try values.decode(String.self, forKey: .model)
+        serialNumber = try values.decode(String.self, forKey: .serialNumber)
+        location = try values.decode(String.self, forKey: .location)
+        notes = try values.decode(String.self, forKey: .notes)
+        recognizedText = try values.decode(String.self, forKey: .recognizedText)
+        createdAt = try values.decode(Date.self, forKey: .createdAt)
+        updatedAt = try values.decode(Date.self, forKey: .updatedAt)
+        if let stored = try values.decodeIfPresent([String].self, forKey: .imageFilenames) {
+            imageFilenames = stored
+        } else if let legacy = try values.decodeIfPresent(String.self, forKey: .imageFilename), !legacy.isEmpty {
+            imageFilenames = [legacy]
+        } else {
+            imageFilenames = []
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(id, forKey: .id)
+        try values.encode(name, forKey: .name)
+        try values.encode(category, forKey: .category)
+        try values.encode(brand, forKey: .brand)
+        try values.encode(model, forKey: .model)
+        try values.encode(serialNumber, forKey: .serialNumber)
+        try values.encode(location, forKey: .location)
+        try values.encode(notes, forKey: .notes)
+        try values.encode(recognizedText, forKey: .recognizedText)
+        try values.encode(imageFilenames, forKey: .imageFilenames)
+        try values.encode(createdAt, forKey: .createdAt)
+        try values.encode(updatedAt, forKey: .updatedAt)
+    }
+}
+
+struct InventoryItemMatch: Identifiable {
+    let item: InventoryItem
+    let matchedTerms: [String]
+    let matchedFields: [String]
+    let score: Int
+
+    var id: UUID { item.id }
 }
 
 struct InventoryDraft: Equatable {
@@ -77,6 +159,11 @@ struct InventoryFieldSuggestion: Decodable {
 struct PreparedInventoryImage: Sendable {
     let jpegData: Data
     let recognizedText: String
+}
+
+struct PendingInventoryPhoto: Identifiable {
+    let id = UUID()
+    let data: Data
 }
 
 enum InventoryError: LocalizedError {
@@ -264,10 +351,11 @@ final class InventoryStore: ObservableObject {
     }
 
     func imageURL(for item: InventoryItem) -> URL? {
-        guard let url = imageURL(for: item.imageFilename), fileManager.fileExists(atPath: url.path) else {
-            return nil
-        }
-        return url
+        item.imageFilenames.first(where: { imageURL(for: $0) != nil }).flatMap(imageURL(for:))
+    }
+
+    func imageURLs(for item: InventoryItem) -> [URL] {
+        item.imageFilenames.compactMap(imageURL(for:))
     }
 
     func imageData(for item: InventoryItem) -> Data? {
@@ -275,17 +363,43 @@ final class InventoryStore: ObservableObject {
         return try? Data(contentsOf: url)
     }
 
-    func save(draft: InventoryDraft, replacing id: UUID? = nil, imageData: Data? = nil) throws {
+    func imageURL(for filename: String) -> URL? {
+        guard !filename.isEmpty,
+              URL(fileURLWithPath: filename).lastPathComponent == filename else { return nil }
+        let url = imagesDirectory.appending(path: filename)
+        return fileManager.fileExists(atPath: url.path) ? url : nil
+    }
+
+    func imageData(for filename: String) -> Data? {
+        guard let url = imageURL(for: filename) else { return nil }
+        return try? Data(contentsOf: url)
+    }
+
+    func save(
+        draft: InventoryDraft,
+        replacing id: UUID? = nil,
+        addingImages: [Data] = [],
+        removingImageFilenames: Set<String> = []
+    ) throws {
         guard canWriteIndex else { throw InventoryError.damagedLibrary }
         guard draft.hasName else { throw InventoryError.missingName }
         let existing = id.flatMap(item(id:))
         let oldItems = items
-        let newFilename = imageData.map { _ in "\(UUID().uuidString).jpg" }
-        if let imageData, let newFilename {
-            try imageData.write(to: imagesDirectory.appending(path: newFilename), options: .atomic)
+        let newFilenames = addingImages.map { _ in "\(UUID().uuidString).jpg" }
+        var writtenImageURLs: [URL] = []
+        do {
+            for (imageData, filename) in zip(addingImages, newFilenames) {
+                let destination = imagesDirectory.appending(path: filename)
+                try imageData.write(to: destination, options: .atomic)
+                writtenImageURLs.append(destination)
+            }
+        } catch {
+            for url in writtenImageURLs { try? fileManager.removeItem(at: url) }
+            throw error
         }
 
         let now = Date()
+        let retainedFilenames = (existing?.imageFilenames ?? []).filter { !removingImageFilenames.contains($0) }
         let updated = InventoryItem(
             id: existing?.id ?? UUID(),
             name: clean(draft.name),
@@ -296,7 +410,7 @@ final class InventoryStore: ObservableObject {
             location: clean(draft.location),
             notes: clean(draft.notes),
             recognizedText: clean(draft.recognizedText),
-            imageFilename: newFilename ?? existing?.imageFilename,
+            imageFilenames: retainedFilenames + newFilenames,
             createdAt: existing?.createdAt ?? now,
             updatedAt: now
         )
@@ -305,19 +419,23 @@ final class InventoryStore: ObservableObject {
         do {
             try writeIndex(replacement)
             items = replacement.sorted { $0.updatedAt > $1.updatedAt }
-            if let oldURL = imageURL(for: existing?.imageFilename), existing?.imageFilename != newFilename {
+            let removedURLs = (existing?.imageFilenames ?? [])
+                .filter(removingImageFilenames.contains)
+                .compactMap(imageURL(for:))
+            var cleanupFailures: [String] = []
+            for oldURL in removedURLs {
                 do {
                     try fileManager.removeItem(at: oldURL)
-                    errorMessage = nil
                 } catch {
-                    errorMessage = "The item was updated, but its previous private image copy remains: \(error.localizedDescription)"
+                    cleanupFailures.append("\(oldURL.lastPathComponent): \(error.localizedDescription)")
                 }
-            } else {
-                errorMessage = nil
             }
+            errorMessage = cleanupFailures.isEmpty
+                ? nil
+                : "The item was updated, but some removed private images remain: \(cleanupFailures.joined(separator: "; "))"
         } catch {
             items = oldItems
-            if let newURL = imageURL(for: newFilename) { try? fileManager.removeItem(at: newURL) }
+            for url in writtenImageURLs { try? fileManager.removeItem(at: url) }
             throw error
         }
     }
@@ -326,15 +444,62 @@ final class InventoryStore: ObservableObject {
         guard canWriteIndex else { throw InventoryError.damagedLibrary }
         try writeIndex(items.filter { $0.id != item.id })
         items.removeAll { $0.id == item.id }
-        if let imageURL = imageURL(for: item) {
+        var cleanupFailures: [String] = []
+        for url in imageURLs(for: item) {
             do {
-                try fileManager.removeItem(at: imageURL)
-                errorMessage = nil
+                try fileManager.removeItem(at: url)
             } catch {
-                errorMessage = "The item was removed, but its private image copy remains: \(error.localizedDescription)"
+                cleanupFailures.append("\(url.lastPathComponent): \(error.localizedDescription)")
             }
-        } else {
-            errorMessage = nil
+        }
+        errorMessage = cleanupFailures.isEmpty
+            ? nil
+            : "The item was removed, but some private image copies remain: \(cleanupFailures.joined(separator: "; "))"
+    }
+
+    func matches(forLabelText labelText: String) -> [InventoryItemMatch] {
+        let ignored = Set(["the", "and", "for", "with", "from", "this", "that", "item", "model", "serial", "number", "made", "in", "usa"])
+        func tokenize(_ value: String) -> Set<String> {
+            Set(value.lowercased()
+            .split { !$0.isLetter && !$0.isNumber }
+            .map(String.init)
+            .filter { $0.count >= 2 && !ignored.contains($0) })
+        }
+        let terms = tokenize(labelText)
+        guard !terms.isEmpty else { return [] }
+
+        return items.compactMap { item in
+            let fields: [(String, String, Int)] = [
+                ("Name", item.name, 4),
+                ("Serial number", item.serialNumber, 5),
+                ("Model", item.model, 5),
+                ("Brand", item.brand, 4),
+                ("Category", item.category, 2),
+                ("Location", item.location, 1),
+                ("Notes", item.notes, 1),
+                ("Saved label text", item.recognizedText, 2)
+            ]
+            var score = 0
+            var matchedTerms = Set<String>()
+            var matchedFields: [String] = []
+            for (title, value, weight) in fields where !value.isEmpty {
+                let fieldTerms = terms.intersection(tokenize(value))
+                guard !fieldTerms.isEmpty else { continue }
+                score += fieldTerms.count * weight
+                matchedTerms.formUnion(fieldTerms)
+                matchedFields.append(title)
+            }
+            guard score > 0 else { return nil }
+            return InventoryItemMatch(
+                item: item,
+                matchedTerms: matchedTerms.sorted(),
+                matchedFields: matchedFields,
+                score: score
+            )
+        }
+        .sorted {
+            if $0.score != $1.score { return $0.score > $1.score }
+            return $0.item.name.localizedCaseInsensitiveCompare($1.item.name) == .orderedAscending
         }
     }
 
@@ -389,16 +554,6 @@ final class InventoryStore: ObservableObject {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
         try encoder.encode(newItems).write(to: indexURL, options: .atomic)
-    }
-
-    private func imageURL(for filename: String?) -> URL? {
-        guard let filename,
-              !filename.isEmpty,
-              URL(fileURLWithPath: filename).lastPathComponent == filename else {
-            return nil
-        }
-        let url = imagesDirectory.appending(path: filename)
-        return fileManager.fileExists(atPath: url.path) ? url : nil
     }
 
     private func clean(_ value: String) -> String {

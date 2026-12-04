@@ -9,7 +9,7 @@ active portfolio goal.
 
 - Xcode 27.2 (build 27B52) is installed and SDK discovery succeeds. The active
   iOS and Simulator SDKs are both 27.2.
-- `bash iOS/build-utilities.sh` regenerated all seven XcodeGen projects and
+- `bash iOS/build-utilities.sh` regenerated all nine XcodeGen projects and
   built Sonance EQ, Screenshot Scout, Track Study, Clear Record, Receipt
   Vault, Creator Capture, and Personal Inventory for the generic iOS Simulator with code signing disabled. The script completed with
   exit code 0. No tests, simulator launches, or device installs were run.
@@ -112,6 +112,25 @@ active portfolio goal.
   `SharePreview` values for file-backed ShareLinks. The compiled Screenshot
   Scout Info.plist declares both image and movie document types. No tests,
   simulator launches, camera/share interactions, or iPhone installs are run.
+
+## Personal Inventory multi-photo and label matching — 2026-12-04
+
+- Items can hold multiple private photos. A Photos selection can add up to 20
+  images in one batch; existing photos can be removed individually, and camera
+  capture continues to add a single new photo. Existing JSON entries with the
+  prior `imageFilename` field decode into the new photo-filename list.
+- Added category and location browse filters plus a label-match workflow. The
+  user selects or captures a label image, reviews editable on-device Vision
+  OCR, and sees possible inventory matches ranked by exact word overlap with
+  saved fields and saved OCR text. Match evidence is shown for review; the
+  scanned label image is not saved and a text match is not proof of identity.
+- The editor stores recognized text independently from image files, so removing
+  a photo does not silently erase user-reviewed OCR. Added individual JPEG file
+  sharing with a transfer preview. Updated the app guide and build roadmap.
+- The focused Personal Inventory generic Simulator build passed with Xcode
+  27.2, followed by a successful full nine-target generic Simulator build.
+  No tests, simulator launches, camera/picker/share interactions, or iPhone
+  installs are run.
 
 ## Historical portfolio notes — 2026-11-23
 

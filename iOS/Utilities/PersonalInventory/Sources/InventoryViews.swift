@@ -1,19 +1,37 @@
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
+import CoreTransferable
 
 struct InventoryListView: View {
     @EnvironmentObject private var store: InventoryStore
     @State private var searchText = ""
     @State private var isAddingItem = false
+    @State private var isMatchingLabel = false
+    @State private var selectedCategory = "All"
+    @State private var selectedLocation = "All"
+
+    private var categories: [String] {
+        Array(Set(store.items.map { $0.category.isEmpty ? "Uncategorized" : $0.category }))
+            .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+    }
+
+    private var locations: [String] {
+        Array(Set(store.items.map { $0.location.isEmpty ? "Unassigned" : $0.location }))
+            .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+    }
 
     private var visibleItems: [InventoryItem] {
         let terms = searchText
             .split(whereSeparator: \.isWhitespace)
             .map(String.init)
-        guard !terms.isEmpty else { return store.items }
         return store.items.filter { item in
-            terms.allSatisfy { item.searchableText.localizedCaseInsensitiveContains($0) }
+            let matchesSearch = terms.allSatisfy { item.searchableText.localizedCaseInsensitiveContains($0) }
+            let itemCategory = item.category.isEmpty ? "Uncategorized" : item.category
+            let itemLocation = item.location.isEmpty ? "Unassigned" : item.location
+            let matchesCategory = selectedCategory == "All" || itemCategory == selectedCategory
+            let matchesLocation = selectedLocation == "All" || itemLocation == selectedLocation
+            return matchesSearch && matchesCategory && matchesLocation
         }
     }
 
@@ -30,13 +48,44 @@ struct InventoryListView: View {
                             .buttonStyle(.borderedProminent)
                     }
                 } else if visibleItems.isEmpty {
-                    ContentUnavailableView(
-                        "No matching items",
-                        systemImage: "magnifyingglass",
-                        description: Text("Try another name, category, serial number, or location.")
-                    )
+                    ContentUnavailableView {
+                        Label("No matching items", systemImage: "magnifyingglass")
+                    } description: {
+                        Text("Try another name, category, serial number, or location.")
+                    } actions: {
+                        Button("Clear search and browse filters") {
+                            searchText = ""
+                            selectedCategory = "All"
+                            selectedLocation = "All"
+                        }
+                        .buttonStyle(.bordered)
+                    }
                 } else {
                     List {
+                        Section("Browse") {
+                            HStack {
+                                Menu {
+                                    Button("All categories") { selectedCategory = "All" }
+                                    ForEach(categories, id: \.self) { category in
+                                        Button(category) { selectedCategory = category }
+                                    }
+                                } label: {
+                                    Label(selectedCategory == "All" ? "Category" : selectedCategory, systemImage: "square.grid.2x2")
+                                }
+
+                                Spacer(minLength: 8)
+
+                                Menu {
+                                    Button("All locations") { selectedLocation = "All" }
+                                    ForEach(locations, id: \.self) { location in
+                                        Button(location) { selectedLocation = location }
+                                    }
+                                } label: {
+                                    Label(selectedLocation == "All" ? "Location" : selectedLocation, systemImage: "mappin.and.ellipse")
+                                }
+                            }
+                            .font(.subheadline)
+                        }
                         Section {
                             Text("\(visibleItems.count) of \(store.items.count) items")
                                 .font(.caption)
@@ -65,17 +114,23 @@ struct InventoryListView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        isAddingItem = true
+                    Menu {
+                        Button("Add item", systemImage: "plus") { isAddingItem = true }
+                        Button("Match a label", systemImage: "barcode.viewfinder") { isMatchingLabel = true }
                     } label: {
-                        Label("Add item", systemImage: "plus")
+                        Label("Inventory actions", systemImage: "ellipsis.circle")
                     }
-                    .accessibilityLabel("Add inventory item")
                 }
             }
             .sheet(isPresented: $isAddingItem) {
                 NavigationStack {
                     InventoryItemEditorView(initialDraft: InventoryDraft())
+                }
+                .presentationDetents([.large])
+            }
+            .sheet(isPresented: $isMatchingLabel) {
+                NavigationStack {
+                    InventoryLabelMatchView()
                 }
                 .presentationDetents([.large])
             }
@@ -133,8 +188,9 @@ private struct InventoryItemEditorView: View {
     @EnvironmentObject private var store: InventoryStore
     @Environment(\.dismiss) private var dismiss
     @State private var draft: InventoryDraft
-    @State private var imageData: Data?
-    @State private var selectedPhoto: PhotosPickerItem?
+    @State private var imageData: [PendingInventoryPhoto] = []
+    @State private var selectedPhotos: [PhotosPickerItem] = []
+    @State private var removedExistingPhotoFilenames = Set<String>()
     @State private var isCameraPresented = false
     @State private var isPreparingImage = false
     @State private var isSuggesting = false
@@ -148,7 +204,7 @@ private struct InventoryItemEditorView: View {
     init(initialDraft: InventoryDraft, itemID: UUID? = nil) {
         self.itemID = itemID
         _draft = State(initialValue: initialDraft)
-        _imageData = State(initialValue: nil)
+        _imageData = State(initialValue: [])
     }
 
     private var savedItem: InventoryItem? {
@@ -156,7 +212,11 @@ private struct InventoryItemEditorView: View {
     }
 
     private var previewData: Data? {
-        imageData ?? savedItem.flatMap(store.imageData(for:))
+        imageData.last?.data ?? existingPhotoFilenames.first.flatMap(store.imageData(for:))
+    }
+
+    private var existingPhotoFilenames: [String] {
+        (savedItem?.imageFilenames ?? []).filter { !removedExistingPhotoFilenames.contains($0) }
     }
 
     private var hasSuggestionInput: Bool {
@@ -184,26 +244,41 @@ private struct InventoryItemEditorView: View {
     }
 
     private var photoSection: some View {
-        Section("Photo and label") {
-            if let data = previewData, let image = UIImage(data: data) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxHeight: 260)
-                    .frame(maxWidth: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .accessibilityLabel("Inventory item photo")
-            } else {
+        Section("Photos and labels") {
+            if existingPhotoFilenames.isEmpty && imageData.isEmpty {
                 ContentUnavailableView(
-                    "No item photo",
+                    "No item photos",
                     systemImage: "camera",
-                    description: Text("Add a photo of the item or its label. You can also enter details manually.")
+                    description: Text("Add one or more photos of the item and its labels. You can also enter details manually.")
                 )
                 .listRowBackground(Color.clear)
+            } else {
+                ScrollView(.horizontal) {
+                    LazyHStack(alignment: .top, spacing: 12) {
+                        ForEach(existingPhotoFilenames, id: \.self) { filename in
+                            if let data = store.imageData(for: filename) {
+                                photoCard(data: data, title: "Saved photo") {
+                                    removedExistingPhotoFilenames.insert(filename)
+                                }
+                            }
+                        }
+                        ForEach(imageData) { photo in
+                            photoCard(data: photo.data, title: "New photo") {
+                                imageData.removeAll { $0.id == photo.id }
+                            }
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+                .scrollIndicators(.hidden)
             }
 
-            PhotosPicker(selection: $selectedPhoto, matching: .images) {
-                Label(imageData == nil ? "Choose Photo" : "Replace Photo", systemImage: "photo.on.rectangle")
+            PhotosPicker(
+                selection: $selectedPhotos,
+                maxSelectionCount: 20,
+                matching: .images
+            ) {
+                Label("Add Photos", systemImage: "photo.stack")
             }
             .disabled(isPreparingImage || isSuggesting)
 
@@ -211,14 +286,40 @@ private struct InventoryItemEditorView: View {
                 Button {
                     isCameraPresented = true
                 } label: {
-                    Label(imageData == nil ? "Take Photo" : "Retake Photo", systemImage: "camera")
+                    Label("Take Photo", systemImage: "camera")
                 }
                 .disabled(isPreparingImage || isSuggesting)
             }
 
             if isPreparingImage {
-                ProgressView("Reading image locally…")
+                ProgressView("Reading selected photos locally…")
             }
+        }
+    }
+
+    private func photoCard(data: Data, title: String, remove: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 132, height: 132)
+                    .clipped()
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .accessibilityLabel(title)
+            }
+            HStack {
+                Text(title)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 4)
+                Button(role: .destructive, action: remove) {
+                    Image(systemName: "xmark.circle.fill")
+                        .accessibilityLabel("Remove \(title.lowercased())")
+                }
+                .buttonStyle(.plain)
+            }
+            .frame(width: 132)
         }
     }
 
@@ -271,9 +372,12 @@ private struct InventoryItemEditorView: View {
         }
         .navigationTitle(itemID == nil ? "Add Item" : "Edit Item")
         .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: selectedPhoto) { _, item in
-            guard let item else { return }
-            Task { await loadPhoto(item) }
+        .onChange(of: selectedPhotos) { _, selected in
+            guard !selected.isEmpty else { return }
+            Task {
+                await loadPhotos(selected)
+                selectedPhotos = []
+            }
         }
         .onChange(of: draft) { _, _ in
             suggestionRequestID = UUID()
@@ -302,7 +406,12 @@ private struct InventoryItemEditorView: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") {
                     do {
-                        try store.save(draft: draft, replacing: itemID, imageData: imageData)
+                        try store.save(
+                            draft: draft,
+                            replacing: itemID,
+                            addingImages: imageData.map(\.data),
+                            removingImageFilenames: removedExistingPhotoFilenames
+                        )
                         dismiss()
                     } catch {
                         errorMessage = error.localizedDescription
@@ -338,18 +447,24 @@ private struct InventoryItemEditorView: View {
         }
     }
 
-    private func loadPhoto(_ item: PhotosPickerItem) async {
+    private func loadPhotos(_ selections: [PhotosPickerItem]) async {
         let importID = beginImport()
         defer { if activeImportID == importID { isPreparingImage = false } }
-        do {
-            guard let data = try await item.loadTransferable(type: Data.self) else {
-                throw InventoryError.invalidImage
+        var failures: [String] = []
+        for selection in selections {
+            guard activeImportID == importID else { break }
+            do {
+                guard let data = try await selection.loadTransferable(type: Data.self) else {
+                    throw InventoryError.invalidImage
+                }
+                guard activeImportID == importID else { break }
+                try await processAndStore(data, importID: importID)
+            } catch {
+                failures.append(error.localizedDescription)
             }
-            guard activeImportID == importID else { return }
-            try await processAndStore(data, importID: importID)
-        } catch {
-            guard activeImportID == importID else { return }
-            errorMessage = error.localizedDescription
+        }
+        if activeImportID == importID, !failures.isEmpty {
+            errorMessage = "\(imageData.count) photos added. Some selections could not be read: " + failures.prefix(3).joined(separator: " · ")
         }
     }
 
@@ -376,8 +491,12 @@ private struct InventoryItemEditorView: View {
     private func processAndStore(_ data: Data, importID: UUID) async throws {
         let prepared = try await InventoryImageProcessor.prepareAndRecognize(data)
         guard activeImportID == importID else { return }
-        imageData = prepared.jpegData
-        draft.recognizedText = prepared.recognizedText
+        imageData.append(PendingInventoryPhoto(data: prepared.jpegData))
+        let newText = prepared.recognizedText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !newText.isEmpty {
+            let oldText = draft.recognizedText.trimmingCharacters(in: .whitespacesAndNewlines)
+            draft.recognizedText = oldText.isEmpty ? newText : "\(oldText)\n\(newText)"
+        }
     }
 
     private func suggestFields() async {
@@ -400,6 +519,161 @@ private struct InventoryItemEditorView: View {
     }
 }
 
+private struct InventoryLabelMatchView: View {
+    @EnvironmentObject private var store: InventoryStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var selectedPhoto: PhotosPickerItem?
+    @State private var isCameraPresented = false
+    @State private var isRecognizing = false
+    @State private var recognizedText = ""
+    @State private var errorMessage: String?
+    @State private var activeRequestID = UUID()
+
+    private var matches: [InventoryItemMatch] {
+        store.matches(forLabelText: recognizedText)
+    }
+
+    var body: some View {
+        Form {
+            Section("Scan an item label") {
+                Text("Choose or capture a label. Personal Inventory will compare its on-device OCR with item names, model and serial numbers, saved label text, and other details.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+
+                PhotosPicker(selection: $selectedPhoto, matching: .images) {
+                    Label("Choose Label Photo", systemImage: "photo.on.rectangle")
+                }
+
+                if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                    Button {
+                        isCameraPresented = true
+                    } label: {
+                        Label("Capture Label", systemImage: "camera")
+                    }
+                }
+
+                if isRecognizing {
+                    ProgressView("Reading label locally…")
+                }
+            }
+
+            if !recognizedText.isEmpty {
+                Section("Review recognized text") {
+                    TextEditor(text: $recognizedText)
+                        .frame(minHeight: 120)
+                        .accessibilityLabel("Recognized label text used to find possible items")
+                }
+
+                Section {
+                    if matches.isEmpty {
+                        ContentUnavailableView(
+                            "No possible matches",
+                            systemImage: "shippingbox",
+                            description: Text("Review the OCR or add this item to your inventory.")
+                        )
+                        .listRowBackground(Color.clear)
+                    } else {
+                        ForEach(matches) { match in
+                            NavigationLink {
+                                InventoryDetailView(itemID: match.item.id)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Text(match.item.name)
+                                        .font(.headline)
+                                    let context = [match.item.category, match.item.brand, match.item.model]
+                                        .filter { !$0.isEmpty }
+                                        .joined(separator: " · ")
+                                    if !context.isEmpty {
+                                        Text(context)
+                                            .font(.subheadline)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Text("Matched: \(match.matchedFields.joined(separator: ", "))")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                    Text(match.matchedTerms.joined(separator: " · "))
+                                        .font(.caption2)
+                                        .foregroundStyle(.tertiary)
+                                }
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Possible matches · \(matches.count)")
+                } footer: {
+                    Text("Matches are ranked from overlapping text. Review the item details before deciding they refer to the same object.")
+                }
+            }
+        }
+        .navigationTitle("Match a Label")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Done") { dismiss() }
+            }
+        }
+        .onChange(of: selectedPhoto) { _, photo in
+            guard let photo else { return }
+            Task {
+                await loadPhoto(photo)
+                selectedPhoto = nil
+            }
+        }
+        .sheet(isPresented: $isCameraPresented) {
+            InventoryCameraPicker { data in
+                isCameraPresented = false
+                guard let data else { return }
+                Task { await recognize(data) }
+            }
+            .ignoresSafeArea()
+        }
+        .alert("Label could not be read", isPresented: Binding(
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) { errorMessage = nil }
+        } message: {
+            Text(errorMessage ?? "")
+        }
+        .onDisappear { activeRequestID = UUID() }
+    }
+
+    private func loadPhoto(_ item: PhotosPickerItem) async {
+        let requestID = UUID()
+        activeRequestID = requestID
+        isRecognizing = true
+        do {
+            guard let data = try await item.loadTransferable(type: Data.self) else {
+                throw InventoryError.invalidImage
+            }
+            guard activeRequestID == requestID else { return }
+            await recognize(data, requestID: requestID)
+        } catch {
+            guard activeRequestID == requestID else { return }
+            isRecognizing = false
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func recognize(_ data: Data, requestID: UUID = UUID()) async {
+        activeRequestID = requestID
+        isRecognizing = true
+        do {
+            let prepared = try await InventoryImageProcessor.prepareAndRecognize(data)
+            guard activeRequestID == requestID else { return }
+            recognizedText = prepared.recognizedText
+            isRecognizing = false
+            if recognizedText.isEmpty {
+                errorMessage = "No readable text was found. Try a clearer label photo or enter the details manually."
+            }
+        } catch {
+            guard activeRequestID == requestID else { return }
+            isRecognizing = false
+            errorMessage = error.localizedDescription
+        }
+    }
+}
+
 private struct InventoryDetailView: View {
     @EnvironmentObject private var store: InventoryStore
     @Environment(\.dismiss) private var dismiss
@@ -412,20 +686,35 @@ private struct InventoryDetailView: View {
         Group {
             if let item = store.item(id: itemID) {
                 List {
-                    if let data = store.imageData(for: item), let image = UIImage(data: data) {
-                        Section("Photo") {
-                            Image(uiImage: image)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(maxHeight: 320)
-                                .frame(maxWidth: .infinity)
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
-                                .accessibilityLabel("Photo of \(item.name)")
-                            if let imageURL = store.imageURL(for: item) {
-                                ShareLink(item: imageURL) {
-                                    Label("Share item photo", systemImage: "square.and.arrow.up")
+                    if !item.imageFilenames.isEmpty {
+                        Section("Photos · \(item.imageFilenames.count)") {
+                            ScrollView(.horizontal) {
+                                LazyHStack(alignment: .top, spacing: 14) {
+                                    ForEach(item.imageFilenames, id: \.self) { filename in
+                                        if let data = store.imageData(for: filename),
+                                           let image = UIImage(data: data) {
+                                            VStack(alignment: .leading, spacing: 8) {
+                                                Image(uiImage: image)
+                                                    .resizable()
+                                                    .scaledToFit()
+                                                    .frame(width: 260, height: 280)
+                                                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                                                    .accessibilityLabel("Photo of \(item.name)")
+                                                if let imageURL = store.imageURL(for: filename) {
+                                                    ShareLink(
+                                                        item: SharedInventoryImage(url: imageURL),
+                                                        preview: SharePreview(item.name)
+                                                    ) {
+                                                        Label("Share photo", systemImage: "square.and.arrow.up")
+                                                    }
+                                                    .font(.footnote)
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
+                            .scrollIndicators(.hidden)
                         }
                     }
 
@@ -473,7 +762,7 @@ private struct InventoryDetailView: View {
                     .presentationDetents([.large])
                 }
                 .confirmationDialog(
-                    "Delete this item and its private photo copy?",
+                    "Delete this item and its private photo copies?",
                     isPresented: $confirmsDeletion,
                     titleVisibility: .visible
                 ) {
@@ -487,7 +776,7 @@ private struct InventoryDetailView: View {
                     }
                     Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text("The inventory record and Personal Inventory's private image copy will be removed. Photos originals are unchanged.")
+                    Text("The inventory record and Personal Inventory's private image copies will be removed. Photos originals are unchanged.")
                 }
             } else {
                 ContentUnavailableView("Item unavailable", systemImage: "shippingbox")
@@ -539,6 +828,16 @@ private struct InventoryCameraPicker: UIViewControllerRepresentable {
 
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
             onCapture(nil)
+        }
+    }
+}
+
+private struct SharedInventoryImage: Transferable {
+    let url: URL
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .jpeg) { image in
+            SentTransferredFile(image.url)
         }
     }
 }
