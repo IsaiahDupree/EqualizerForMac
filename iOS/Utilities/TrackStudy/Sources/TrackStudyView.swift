@@ -266,15 +266,23 @@ struct TrackStudyView: View {
         let queryTerms = query.split(whereSeparator: \.isWhitespace).map(String.init)
         let matchingTracks = store.tracks.filter { track in
             guard !queryTerms.isEmpty else { return true }
-            let searchableValues = [
-                track.title,
-                track.analysis?.tempoBPM.map { "\($0) BPM" } ?? ""
-            ]
-                + (track.analysis?.keySpans.map(\.key) ?? [])
-                + (track.analysis?.paceSpans.map { "\(Int($0.pace.rounded())) events/min" } ?? [])
-                + (track.analysis?.instrumentSpans?.map { instrumentDisplayName($0.instrument) } ?? [])
-                + track.markers.map(\.title)
-                + track.loops.map(\.title)
+            var searchableValues = [track.title]
+            if let analysis = track.analysis {
+                if let tempoBPM = analysis.tempoBPM {
+                    searchableValues.append("\(tempoBPM) BPM")
+                }
+                searchableValues.append(contentsOf: analysis.keySpans.map(\.key))
+                searchableValues.append(contentsOf: analysis.paceSpans.map { span in
+                    "\(Int(span.pace.rounded())) events/min"
+                })
+                if let instrumentSpans = analysis.instrumentSpans {
+                    searchableValues.append(contentsOf: instrumentSpans.map { span in
+                        instrumentDisplayName(span.instrument)
+                    })
+                }
+            }
+            searchableValues.append(contentsOf: track.markers.map(\.title))
+            searchableValues.append(contentsOf: track.loops.map(\.title))
             return queryTerms.allSatisfy { term in
                 searchableValues.contains { $0.localizedStandardContains(term) }
             }

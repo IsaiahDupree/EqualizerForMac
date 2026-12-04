@@ -1,34 +1,59 @@
-# App ideas from the iOS 27 brief
+# iOS utility app opportunities
 
-These are concepts to evaluate, not claims of validated demand, available
-APIs on every device, or committed standalone products. Sonance EQ is the
-current implementation. The proposed same-phone Media Device route remains
-isolated: Apple's public documentation targets remote hardware, and the current
-agreement says the app bundling the extension should exist solely to deliver
-and install it.
-Do not treat it as an approved cross-app EQ path without written Apple guidance.
-Screenshot Scout is now the first separate utility prototype, using the stable
-PhotosUI and Vision APIs. See [the portfolio roadmap](UTILITY-APP-ROADMAP.md)
-for build order, current iOS SDK limits, and which ideas remain features inside
-an existing app.
+Updated 2026-12-04. Apple's release page currently lists iOS 27.2.1 as the newest public release, iOS 27.3 beta 3 as the newest iOS beta, and Xcode 27.2 as stable. The local Xcode 27.2 build pass compiles Sonance EQ, Screenshot Scout, Track Study, and Clear Record for the generic iOS Simulator. It did not launch a simulator or install an app on a phone.
 
-| Concept | Initial scope | What must be established |
-| --- | --- | --- |
-| Sonance Voice | Speech-oriented listening controls; start as Sonance EQ modes | Audible benefit, source and route compatibility, then a distinct audience before a separate app |
-| Headphone profile assistant | Guided preference choices create a modest editable EQ curve that can be saved to presets and compared in Sonance | The current guide does not measure or identify headphones. Real headphone reference data, output identification, and automatic switching remain separate feasibility work. |
-| Sonance Sleep | Gentle tone profiles and a user-controlled sleep timer, now represented by a 15–90 minute timer in the Sonance player | Verify timer behavior and route recovery across lock, interruption and output changes |
-| Sonance Focus | Listening profiles for work and study | A distinct user need and reliable audio routing |
-| Audio A/B tester | Compare two saved curves with easy level matching | Accurate level matching and seamless switching without clicks or misleading loudness differences |
-| Portable speaker tuner | Editable speaker presets and speech-oriented tuning | Supported outputs and whether route-specific identity is stable |
-| EverReach capture assistant | In-app screenshot/photo selection plus a one-image Share extension that stores a backup-excluded local capture and hands it to EverReach's review route after the user opens the app; local-only iOS capture also opens that review route directly and saves edited notes on device, while connected mode supports optional image attachment and separate follow-up drafts | Build/sign the extension and App Group, then review the manual handoff, contact matching, Foundation Models output and device behavior |
-| Music practice companion | Track Study analyzes user-selected audio, organizes practice material, searches analyzed key, tempo, instrument and pace metadata (including multi-term searches across fields), surfaces local tracks with the same detected first key or exact BPM, and slows passages while retaining pitch | Compile Music Understanding on Xcode 27, review result accuracy, and confirm source-file format coverage; protected streams remain outside the supported source boundary |
-| Music library organizer | Included in Track Study as a private, searchable multi-track file library with title/date sorting, key/tempo sorting, and search across analyzed key, instrument, and pace metadata | Compile Music Understanding on Xcode 27 and review result accuracy; protected streams remain outside the supported source boundary |
-| Creator library assistant | Screenshot Scout indexes selected images and videos, extracts OCR/labels from images and five sampled video frames, skips exact duplicates, ranks visually close images for manual review, exports a JSON inventory and timestamped text notes from sampled video frames, shares individual sampled frames as still images, keeps a persistent user-reviewed queue searchable across OCR text, labels, and saved descriptions, and reviews local storage by actual file size with confirmed deletion of private app copies only. An optional iOS 27 Foundation Models path suggests reviewable descriptions for user-selected images and individual sampled video frames. | Compile the gated image-description paths with Xcode 27 and review them on a supported runtime; validate storage review and search on representative libraries; no automatic deletion or Photos-original deletion |
-| Meeting-note companion | Clear Record prototype: explicit consent confirmation, foreground recording, private local multi-term search across titles/transcripts/summaries with matching excerpts, an on-device transcription shortcut, and an optional editable iOS 27 summary that processes up to 120,000 transcript characters in local sections | Compile and review the Foundation Models path on Xcode 27; verify section consolidation, microphone and speech permission flows, and locale/device coverage; no calls, arbitrary background recording, or automatic summaries are claimed |
-| Siri utility actions | Sonance EQ exposes Siri/Shortcuts actions for EQ bypass, Track Study can mark the current practice playhead, and Clear Record can transcribe the latest saved recording without overwriting existing text | The current app builds include shortcut metadata; review runtime behavior and Siri/Spotlight availability on supported OS versions and devices |
-| EverReach Siri actions | A native App Shortcut can open screenshot capture or prefill the authenticated People search for a contact name; reading notes and preparing a follow-up remain user actions inside EverReach | Compile both shortcuts, review custom-scheme deep-link delivery and Siri/Spotlight availability on a supported device, and confirm the contact name stays out of analytics |
+These are product hypotheses, not validated demand, revenue forecasts, or blanket compatibility claims. iOS 27 adds useful building blocks, but several app ideas are better features inside the products we already have.
 
-See [ROUTING-EXPERIMENT.md](ROUTING-EXPERIMENT.md) for the Sonance route
-prerequisites and the untested compatibility matrix. Nothing in this list
-authorizes publication, metered cloud inference or access to private content
-without the relevant user permission.
+## What iOS 27 adds to the app toolbox
+
+| Capability | What it enables | Important boundary |
+|---|---|---|
+| Foundation Models | On-device text and image understanding, summaries, extraction, structured output, generation, and tool calling | Device/model capability must be checked. Image input needs a vision-capable model. No built-in video attachment; selected video can be sampled into frames. Cloud model providers exist in the API, but metered cloud inference is outside our current authorization. |
+| Core AI | Run supported custom models locally for classification, ranking, or generation | Requires model preparation and device-fit checks for memory, performance, supported hardware, and background inference. A framework alone is not a product. |
+| App Intents and Siri/Spotlight schemas | Make app content discoverable and app actions available through system intelligence and natural language | Keep ordinary Shortcuts and in-app controls as the dependable path; broader Siri AI behavior may depend on beta, language, region, and device availability. App Intent data is governed by Apple's use restrictions. |
+| Music Understanding | Analyze supplied audio on device across rhythm, key, structure, pace, instruments, and loudness | The framework is beta. Start with user-selected audio files and verify file support and outputs; do not promise protected streaming catalog access. |
+| NowPlaying | Connect an app's own playback to Lock Screen, Control Center, Dynamic Island, and CarPlay | System playback surfaces do not grant access to audio from other apps. |
+| Camera and imaging improvements | Build faster-launching capture flows, high-resolution capture, and improved RAW workflows | Photo library and file access remain permission- or selection-based. Vision OCR, labels, and similarity are useful existing APIs, not exclusive new iOS 27 access. |
+| Media Device / AVSystemRouting | Stream media from an iPhone to supported remote playback hardware | Requires an entitlement and is purpose-limited by Apple's agreement. The docs do not establish a same-phone audio-processing path or unrestricted access to other apps' audio. Do not use this to promise Sonance cross-app EQ. |
+
+## Ranked opportunities
+
+| Priority | Product type | Concrete app direction | Build decision and guardrail |
+|---:|---|---|---|
+| 1 | Personalized audio playback and EQ | **Sonance EQ for iPhone**: edit and audition EQ on user-selected files; AUv3 for compatible hosts; saved profiles, A/B, speech modes, timer, and accessible controls | Keep building on established audio APIs. Do not claim it processes every other app. Media Device same-phone routing is not an approved foundation. |
+| 2 | Creator and personal media library | **Screenshot Scout**: index user-selected photos/videos, search OCR and sampled frames, review similar images, describe a chosen frame, export an inventory, and manage private copies | Existing prototype; local build passes. Keep description suggestions reviewable and deletion explicit. |
+| 3 | Relationship capture assistant | **EverReach Capture**: share a screenshot, review OCR/contact match, save an edited note, and optionally draft a follow-up | Existing EverReach feature. User selection/share is the access boundary. Native extension/App Group targets need an independent local compile. |
+| 4 | Consented meeting/interview notes | **Clear Record**: foreground recording, local transcription, searchable sessions, bookmarks, editable summary drafts, and App Shortcuts | Existing prototype; local build passes. No call capture or arbitrary background recording. |
+| 5 | Music practice and file library | **Track Study**: analyze user-provided tracks, find practice points by musical descriptors, mark passages, and slow playback | Existing prototype; local build passes. Music Understanding is beta and runtime results still need review. |
+| 6 | Speech and headphone sound profiles | **Sonance Voice / Headphone Coach / Sleep / Focus** modes for dialogue clarity, listening preferences, timer, and speaker profiles | Start as Sonance EQ features because they share the same playback and DSP. Split only if a separate audience and workflow emerge. The preference assistant does not measure a headphone. |
+| 7 | Receipt and warranty organizer | Capture/select a receipt, extract merchant/date/amount/item fields for review, attach a warranty date, and search locally | Good next standalone candidate for Foundation Models + Vision + camera APIs. Require user correction and explicit save; do not invent OCR results. |
+| 8 | Creator capture and shot list | Fast camera launch, shot-list/checklist, voice/text notes, selected-media review queue, and handoff into Screenshot Scout | Candidate standalone camera utility. Camera improvements help capture speed/quality; they do not grant background library access. |
+| 9 | Personal inventory catalog | Capture/select images of equipment, instruments, or collectibles; suggest editable names/categories/serial text; export an inventory | Candidate for a narrow offline custom-model/vision workflow. Avoid automatic appraisal or price claims. |
+| 10 | Music file discovery | Search user-supplied files by key, pace, structure, instrument activity, and energy/loudness descriptors | Could grow from Track Study. Define a specific playlist/practice use case first; do not assume Apple Music or protected-stream analysis access. |
+| 11 | Spoken-content study player | A focused player for user-owned podcast/audiobook files with transcript search, bookmarks, speed controls, and NowPlaying surfaces | Candidate only if it serves a distinct job from Clear Record and Sonance. Do not imply it can change playback in other apps. |
+| 12 | Siri/Spotlight utility layer | Find an EverReach contact, open a saved track, mark a practice point, or prepare a transcript summary using app entities/actions | Build into the apps above rather than making a generic standalone “Siri app.” Keep the action scoped and user-confirmed. |
+| 13 | Custom offline AI assistant | A specialized inventory, media, or document utility using an on-device Core AI model | Exploratory until a user problem, model, hardware floor, memory budget, and performance target are chosen. |
+| 14 | Remote media-device sender | A dedicated iPhone-to-remote-hardware media sender | Technically and contractually constrained; not recommended as a Sonance EQ extension without written Apple guidance. |
+
+## Current build order
+
+1. Keep improving Sonance EQ's standalone file player and AUv3; reserve route claims for verified supported paths.
+2. Finish Screenshot Scout's runtime review items when device testing is in scope.
+3. Compile EverReach's separate native extension and App Group targets, then inspect the share handoff.
+4. Review Clear Record playback, consent, speech locales, and long-summary behavior.
+5. Review Track Study's Music Understanding results on supported user-provided files.
+6. Scope one new utility from the receipt, creator capture, or inventory group only after selecting the smallest complete workflow.
+
+Current command: `bash iOS/build-utilities.sh` from this `iOS/` directory. It builds four targets for the generic iOS Simulator with signing disabled; it does not run tests, launch a simulator, install to a phone, publish, deploy, or start cloud builds.
+
+## Apple references
+
+- [iOS and iPadOS releases](https://developer.apple.com/news/releases/)
+- [What's new in iOS 27](https://developer.apple.com/wwdc26/guides/ios/)
+- [Foundation Models](https://developer.apple.com/documentation/foundationmodels)
+- [Core AI](https://developer.apple.com/documentation/coreai)
+- [App Intents](https://developer.apple.com/documentation/appintents)
+- [Music Understanding](https://developer.apple.com/documentation/musicunderstanding)
+- [NowPlaying](https://developer.apple.com/documentation/nowplaying)
+- [Routing and streaming media to remote devices](https://developer.apple.com/documentation/avsystemrouting/routing-and-streaming-media-to-remote-devices)
+- [Apple Developer Program License Agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/)

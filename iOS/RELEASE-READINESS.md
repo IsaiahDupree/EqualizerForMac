@@ -1,14 +1,32 @@
 # Sonance EQ for iPhone — build status
 
 This branch is a development prototype. It is not a finished, distribution-ready
-iOS 27 cross-app product and has not been submitted or published.
+iOS 27 cross-app product and has not been submitted or published. Physical
+iPhone installation, deployment, publication, and cloud builds are outside the
+active portfolio goal.
 
-Xcode 27.2 was installed on this Mac on 2026-11-22. Its first-use license has
-not been accepted, so SDK discovery and new builds are currently blocked. Build
-results below are historical Xcode 26.0.1 Simulator evidence until the license
-is reviewed and accepted and the apps are rebuilt.
+## Local Xcode build pass — 2026-12-04
 
-## Utility portfolio progress — 2026-11-23
+- Xcode 27.2 (build 27B52) is installed and SDK discovery succeeds. The active
+  iOS and Simulator SDKs are both 27.2.
+- `bash iOS/build-utilities.sh` regenerated all four XcodeGen projects and
+  built Sonance EQ, Screenshot Scout, Track Study, and Clear Record for the
+  generic iOS Simulator with code signing disabled. The script completed with
+  exit code 0. No tests, simulator launches, or device installs were run.
+- The first pass exposed a Track Study Swift type-checking timeout and an
+  App Intents metadata extraction error in Clear Record. The search expression
+  is now split into typed intermediate values, and shortcuts are declared
+  directly in the `AppShortcutsProvider` result builder. The complete suite
+  passed after both fixes.
+- These builds verify compilation against iOS 27.2 SDK only. They do not verify
+  runtime behavior, model availability/output, device-specific audio, Siri
+  behavior, signing, or App Store acceptance.
+
+## Historical portfolio notes — 2026-11-23
+
+The entries below describe what was implemented and verified at that time. Any
+Xcode-license/build-blocker statements in those notes were superseded by the
+2026-12-04 build pass above.
 
 - Sonance's headphone profile assistant now displays a read-only preview of the
   generated frequency response and suggested preamp before saving or applying

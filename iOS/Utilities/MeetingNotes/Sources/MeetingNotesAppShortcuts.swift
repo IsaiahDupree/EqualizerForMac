@@ -102,7 +102,7 @@ struct DraftLatestMeetingSummaryIntent: AppIntent {
 
 struct MeetingNotesAppShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
-        var shortcuts = [AppShortcut(
+        AppShortcut(
             intent: TranscribeLatestMeetingIntent(),
             phrases: [
                 "Transcribe my latest recording in \(.applicationName)",
@@ -110,18 +110,15 @@ struct MeetingNotesAppShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Transcribe Latest Recording",
             systemImageName: "waveform.and.text"
-        )]
-        if #available(iOS 27.0, *), FoundationModelsMeetingSummarizer.isAvailable {
-            shortcuts.append(AppShortcut(
-                intent: DraftLatestMeetingSummaryIntent(),
-                phrases: [
-                    "Draft a summary of my latest meeting in \(.applicationName)",
-                    "Summarize my latest meeting with \(.applicationName)"
-                ],
-                shortTitle: "Draft Meeting Summary",
-                systemImageName: "sparkles"
-            ))
-        }
-        return shortcuts
+        )
+        AppShortcut(
+            intent: DraftLatestMeetingSummaryIntent(),
+            phrases: [
+                "Draft a summary of my latest meeting in \(.applicationName)",
+                "Summarize my latest meeting with \(.applicationName)"
+            ],
+            shortTitle: "Draft Meeting Summary",
+            systemImageName: "sparkles"
+        )
     }
 }
