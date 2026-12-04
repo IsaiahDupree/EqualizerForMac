@@ -39,6 +39,7 @@ These are product hypotheses, not validated demand, revenue forecasts, or blanke
 | 17 | Heart-rate and cycling-zone coach | A personal training log that charts workouts against authorized heart-rate or cycling-power zones | Implemented as Zone Coach using iOS 27 `HKWorkoutZoneGroup` data and preferred thresholds, plus separate one-to-ten-zone manual entries. HealthKit permission, device-source coverage, and data availability need runtime validation. |
 | 18 | RAW capture and review utility | A creator capture workflow with high-resolution capture, improved RAW rendering, review, and library handoff | Camera, format, and device support need runtime checks; photo access remains permission- or selection-based. |
 | 19 | Controller companion or game | A controller practice utility or original iOS game built for expanded controller support | Possible with new controller/tooling support, but outside the current utility-app build order. |
+| 20 | Menopause and life-stage health journal | A private journal that organizes user-entered notes and optionally reads or writes the new HealthKit menopausal-state and post-menopause-bleeding samples | Research-stage idea. It needs a clearly health-focused purpose, explicit consent, strong privacy, and clinical/App Review scope; no diagnosis, risk scoring, or treatment advice. |
 
 ## Current build order
 
