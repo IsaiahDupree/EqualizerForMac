@@ -1,14 +1,19 @@
+import AppIntents
 import AVFoundation
+import CoreSpotlight
 import Foundation
 import Observation
 
 @MainActor
 @Observable
 final class VideoStudyStore {
+    static let shared = VideoStudyStore()
+
     private(set) var videos: [StudyVideo] = []
     private(set) var currentVideoID: UUID?
     private(set) var currentTime: TimeInterval = 0
     private(set) var isImporting = false
+    private(set) var spotlightEnabled = false
     var errorMessage: String?
 
     var currentVideo: StudyVideo? {
@@ -31,6 +36,7 @@ final class VideoStudyStore {
         directory = URL.applicationSupportDirectory.appending(path: "VideoStudy", directoryHint: .isDirectory)
         videoDirectory = directory.appending(path: "Videos", directoryHint: .isDirectory)
         indexURL = directory.appending(path: "library.json")
+        spotlightEnabled = UserDefaults.standard.bool(forKey: Self.spotlightPreferenceKey)
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
         decoder.dateDecodingStrategy = .iso8601
@@ -43,6 +49,10 @@ final class VideoStudyStore {
         } catch {
             canWriteLibrary = false
             errorMessage = error.localizedDescription
+        }
+
+        if spotlightEnabled {
+            Task { await rebuildSpotlightIndex() }
         }
 
         progressObserver = player.addPeriodicTimeObserver(
@@ -111,6 +121,7 @@ final class VideoStudyStore {
             let updated = (videos + [video]).sorted { $0.importedAt > $1.importedAt }
             try writeLibrary(updated)
             videos = updated
+            if spotlightEnabled { await rebuildSpotlightIndex() }
             open(video)
         } catch {
             try? fileManager.removeItem(at: destination)
@@ -203,8 +214,31 @@ final class VideoStudyStore {
             if let url = localURL(for: video) {
                 try fileManager.removeItem(at: url)
             }
+            if spotlightEnabled {
+                Task { await rebuildSpotlightIndex() }
+            }
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+
+    func setSpotlightEnabled(_ enabled: Bool) {
+        guard spotlightEnabled != enabled else { return }
+        spotlightEnabled = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.spotlightPreferenceKey)
+        Task { await rebuildSpotlightIndex() }
+    }
+
+    func rebuildSpotlightIndex() async {
+        let index = CSSearchableIndex(name: VideoStudySpotlightIndex.name)
+        do {
+            try await index.deleteAppEntities(ofType: StudyVideoEntity.self)
+            guard spotlightEnabled else { return }
+            let entities = videos.map(StudyVideoEntity.init(video:))
+            guard !entities.isEmpty else { return }
+            try await index.indexAppEntities(entities, priority: 0)
+        } catch {
+            errorMessage = "Spotlight could not update the saved video titles: \(error.localizedDescription)"
         }
     }
 
@@ -260,4 +294,6 @@ final class VideoStudyStore {
         try mutableURL.setResourceValues(values)
         try fileManager.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: url.path)
     }
+
+    private static let spotlightPreferenceKey = "videoStudy.spotlightEnabled"
 }

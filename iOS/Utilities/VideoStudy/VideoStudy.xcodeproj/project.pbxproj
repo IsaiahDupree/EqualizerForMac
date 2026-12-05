@@ -11,20 +11,26 @@
 		249288217005A7E7E51D59A6 /* VideoStudyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98E172E93030E8FC960B2367 /* VideoStudyStore.swift */; };
 		330BDB4DDD3DBF3CA46E589D /* VideoStudyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B36266D582D038C25ECDF0 /* VideoStudyViews.swift */; };
 		39348A762AF2E1F0F52E2E79 /* VideoStudyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ABE37C748D474FA1E42C699 /* VideoStudyApp.swift */; };
+		4D5BCEE23F3DF32B576CB809 /* CoreSpotlight.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EFE6666017EEBD62037991D4 /* CoreSpotlight.framework */; };
 		B93FBCB70F320DE3CEE6B20C /* VideoStudyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65B83BB5C7719899E6AB5651 /* VideoStudyModels.swift */; };
+		BD645486143FB4E3D2479F7D /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0B5720C51096B8C567CE3525 /* AppIntents.framework */; };
+		C8DB1BC1B0DFBB8D19CA5E56 /* VideoStudyAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E989066658CF8535F3A65660 /* VideoStudyAppIntents.swift */; };
 		D45B41938FC4B8A75F292E23 /* AVKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DA560B0E5111A8E2BD193BD1 /* AVKit.framework */; };
 		F98D200FFFE5AD9F706230E6 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EA5915B199FF8333BE955019 /* AVFoundation.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0B5720C51096B8C567CE3525 /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		2EC24DE057D021E6B50FB13B /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
 		65B83BB5C7719899E6AB5651 /* VideoStudyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoStudyModels.swift; sourceTree = "<group>"; };
 		8ABE37C748D474FA1E42C699 /* VideoStudyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoStudyApp.swift; sourceTree = "<group>"; };
 		98E172E93030E8FC960B2367 /* VideoStudyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoStudyStore.swift; sourceTree = "<group>"; };
 		D1B36266D582D038C25ECDF0 /* VideoStudyViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoStudyViews.swift; sourceTree = "<group>"; };
 		DA560B0E5111A8E2BD193BD1 /* AVKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVKit.framework; path = System/Library/Frameworks/AVKit.framework; sourceTree = SDKROOT; };
+		E989066658CF8535F3A65660 /* VideoStudyAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoStudyAppIntents.swift; sourceTree = "<group>"; };
 		EA5915B199FF8333BE955019 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 		EEFE59F30843CF71B2EB01D0 /* VideoStudy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = VideoStudy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EFE6666017EEBD62037991D4 /* CoreSpotlight.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreSpotlight.framework; path = System/Library/Frameworks/CoreSpotlight.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -32,8 +38,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BD645486143FB4E3D2479F7D /* AppIntents.framework in Frameworks */,
 				D45B41938FC4B8A75F292E23 /* AVKit.framework in Frameworks */,
 				F98D200FFFE5AD9F706230E6 /* AVFoundation.framework in Frameworks */,
+				4D5BCEE23F3DF32B576CB809 /* CoreSpotlight.framework in Frameworks */,
 				125C2F3F71A08A6D0B6D186D /* UniformTypeIdentifiers.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -44,8 +52,10 @@
 		31815315FF5D17FD0FEF85E9 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				0B5720C51096B8C567CE3525 /* AppIntents.framework */,
 				EA5915B199FF8333BE955019 /* AVFoundation.framework */,
 				DA560B0E5111A8E2BD193BD1 /* AVKit.framework */,
+				EFE6666017EEBD62037991D4 /* CoreSpotlight.framework */,
 				2EC24DE057D021E6B50FB13B /* UniformTypeIdentifiers.framework */,
 			);
 			name = Frameworks;
@@ -63,6 +73,7 @@
 			isa = PBXGroup;
 			children = (
 				8ABE37C748D474FA1E42C699 /* VideoStudyApp.swift */,
+				E989066658CF8535F3A65660 /* VideoStudyAppIntents.swift */,
 				65B83BB5C7719899E6AB5651 /* VideoStudyModels.swift */,
 				98E172E93030E8FC960B2367 /* VideoStudyStore.swift */,
 				D1B36266D582D038C25ECDF0 /* VideoStudyViews.swift */,
@@ -136,6 +147,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				39348A762AF2E1F0F52E2E79 /* VideoStudyApp.swift in Sources */,
+				C8DB1BC1B0DFBB8D19CA5E56 /* VideoStudyAppIntents.swift in Sources */,
 				B93FBCB70F320DE3CEE6B20C /* VideoStudyModels.swift in Sources */,
 				249288217005A7E7E51D59A6 /* VideoStudyStore.swift in Sources */,
 				330BDB4DDD3DBF3CA46E589D /* VideoStudyViews.swift in Sources */,

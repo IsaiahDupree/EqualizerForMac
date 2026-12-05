@@ -59,6 +59,19 @@ struct VideoStudyHomeView: View {
                         }
                     }
                 }
+
+                Section("Spotlight") {
+                    Toggle(
+                        "Show video titles in Spotlight",
+                        isOn: Binding(
+                            get: { store.spotlightEnabled },
+                            set: { store.setSpotlightEnabled($0) }
+                        )
+                    )
+                    Text("Only video titles are indexed after you turn this on. Notes, playback position, and video files stay out of Spotlight.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
             .listStyle(.insetGrouped)
             .navigationTitle("Video Study")
