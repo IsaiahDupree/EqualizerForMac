@@ -216,6 +216,8 @@ private actor DiscoveryMusicAnalysisOperation: DiscoveryAnalysisOperation {
 
 @MainActor
 final class MusicDiscoveryStore: ObservableObject {
+    static let shared = MusicDiscoveryStore()
+
     @Published private(set) var tracks: [DiscoveryTrack] = []
     @Published private(set) var isImporting = false
     @Published private(set) var isCancellingImport = false
@@ -262,6 +264,20 @@ final class MusicDiscoveryStore: ObservableObject {
 
     func track(id: UUID) -> DiscoveryTrack? {
         tracks.first { $0.id == id }
+    }
+
+    var canSearchWithIntent: Bool { canWriteLibrary }
+
+    func findIntentMatches(for query: String, limit: Int = 5) -> [String] {
+        let terms = query.lowercased().split(whereSeparator: \.isWhitespace).map(String.init)
+        guard !terms.isEmpty else { return [] }
+        return tracks
+            .filter { track in
+                let searchable = track.searchableText.lowercased()
+                return terms.allSatisfy(searchable.contains)
+            }
+            .prefix(max(0, limit))
+            .map(\.title)
     }
 
     func audioURL(for track: DiscoveryTrack) -> URL? {

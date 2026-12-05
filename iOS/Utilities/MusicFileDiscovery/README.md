@@ -15,6 +15,10 @@ so a person can search and compare their own files.
   structure, pace, instrument activity, and loudness.
 - Mark favorites, review a track's descriptor profile, and export visible
   catalog metadata as CSV.
+- Invoke the “Search Saved Music” App Shortcut from Siri, Spotlight, or
+  Shortcuts, then search titles and locally stored musical descriptors. The
+  response includes up to five matching track titles only; it does not return
+  audio, file paths, or descriptor details.
 - Remove a private copy only after an explicit confirmation. The source file
   selected by the user is left in place.
 
@@ -27,9 +31,13 @@ an organizer, not a cross-app audio processor or a playback player.
 
 The library, analysis results, and CSV are local. The first version has no
 account, telemetry, network calls, cloud model, or automatic file deletion.
+The App Shortcut searches the existing local catalog only when a person invokes
+it; this action does not index track titles or audio into Spotlight.
 Music Understanding is available only when built with an iOS 27 SDK and run on
 iOS 27 or later; the file catalog and metadata search are separately usable
 without the analyzer.
+
+Apple reference: [App Intents](https://developer.apple.com/documentation/appintents/getting-started-with-the-app-intents-framework).
 
 ## Build on the Mac
 
