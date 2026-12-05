@@ -18,17 +18,45 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.trackstudy
+        CODE_SIGN_ENTITLEMENTS: TrackStudy.entitlements
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Track Study
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+    info:
+      path: TrackStudy-Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleURLName: com.isaiahdupree.trackstudy
+            CFBundleURLSchemes:
+              - trackstudy
     dependencies:
       - sdk: AVFoundation.framework
       - sdk: AppIntents.framework
+      - sdk: WidgetKit.framework
+      - target: TrackStudyWidget
+  TrackStudyWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+      - path: Sources/TrackStudyWidgetBridge.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.trackstudy.widget
+        CODE_SIGN_ENTITLEMENTS: Widget/TrackStudyWidget.entitlements
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).TrackStudyWidgetBundle
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    dependencies:
+      - sdk: WidgetKit.framework
 schemes:
   TrackStudy:
     build:
       targets:
         TrackStudy: all
+        TrackStudyWidget: all

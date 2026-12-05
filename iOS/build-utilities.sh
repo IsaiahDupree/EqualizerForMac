@@ -42,4 +42,4 @@ Utilities/RAWStudio/RAWStudio.xcodeproj|RAWStudio|Utilities/RAWStudio/project.ym
 Utilities/PocketBrief/PocketBrief.xcodeproj|PocketBrief|Utilities/PocketBrief/project.yml
 PROJECTS
 
-printf '\nAll fourteen local utility app schemes built successfully. The Pocket Brief scheme includes its widget extension. No tests, simulator launches, or device installs were run.\n'
+printf '\nAll fourteen local utility app schemes built successfully. Pocket Brief and Track Study include widget extensions. No tests, simulator launches, or device installs were run.\n'

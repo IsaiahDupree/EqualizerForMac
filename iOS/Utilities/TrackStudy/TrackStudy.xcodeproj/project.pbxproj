@@ -12,14 +12,47 @@
 		1E204DA340015910121A35C6 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C3510B603DA702BF10E65394 /* AppIntents.framework */; };
 		24CBCD1348FC31361EE4D6D3 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 74A0AF2A52328AC1EE88E6C5 /* AVFoundation.framework */; };
 		2BC1D0A63EDC4465678A6D0B /* MusicUnderstandingAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AE256147BEB873D5680E1A1 /* MusicUnderstandingAnalyzer.swift */; };
+		48AF4E0CFC89408836995147 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 60A5CC5E704452F942219333 /* WidgetKit.framework */; };
+		540FD27D8B7A4053A54AFC07 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 60A5CC5E704452F942219333 /* WidgetKit.framework */; };
+		70AAAD36E399332AEA094421 /* TrackStudyWidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20CAD6A29E559F33790C2DFE /* TrackStudyWidgetBridge.swift */; };
+		912A58C01DC1BFD18C6246F4 /* TrackStudyWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E666144EC4D5E81CD1346950 /* TrackStudyWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		93461F4B4C0DC14EA480EF10 /* TrackStudyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DB6B8800B5C69934378EDEB /* TrackStudyView.swift */; };
 		93AF6D71AD047E2E0420D939 /* TrackStudyAppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0339D5167F1000139B5A5EF /* TrackStudyAppShortcuts.swift */; };
 		CFA507AF60909F2BB8971E70 /* TrackStudyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26B91C1AE1D2E9A3A395813F /* TrackStudyModels.swift */; };
+		DC8727A0F5C33262ABB2AC74 /* TrackStudyWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 621B7D33AEAF2328A9D0F21B /* TrackStudyWidget.swift */; };
+		F7A173F1F68E356B6770B654 /* TrackStudyWidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20CAD6A29E559F33790C2DFE /* TrackStudyWidgetBridge.swift */; };
 		F7DF14E17ADF1CB33FA53791 /* TrackStudyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E16383FFE5EF466ACE0A812E /* TrackStudyApp.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		02D9F0C93C5F0D5AF927CD5C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 41F56C5F80B3496A9CAE7612 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D1F411A7717B06E050A51F00;
+			remoteInfo = TrackStudyWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		81410E7AF59A075BD2A6AEFA /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				912A58C01DC1BFD18C6246F4 /* TrackStudyWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		20CAD6A29E559F33790C2DFE /* TrackStudyWidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackStudyWidgetBridge.swift; sourceTree = "<group>"; };
 		26B91C1AE1D2E9A3A395813F /* TrackStudyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackStudyModels.swift; sourceTree = "<group>"; };
+		60A5CC5E704452F942219333 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		621B7D33AEAF2328A9D0F21B /* TrackStudyWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackStudyWidget.swift; sourceTree = "<group>"; };
 		6AE256147BEB873D5680E1A1 /* MusicUnderstandingAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicUnderstandingAnalyzer.swift; sourceTree = "<group>"; };
 		74A0AF2A52328AC1EE88E6C5 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 		7DF24A2377F61ADAFA1DABB9 /* TrackStudyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackStudyStore.swift; sourceTree = "<group>"; };
@@ -29,6 +62,8 @@
 		C3510B603DA702BF10E65394 /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		D0339D5167F1000139B5A5EF /* TrackStudyAppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackStudyAppShortcuts.swift; sourceTree = "<group>"; };
 		E16383FFE5EF466ACE0A812E /* TrackStudyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackStudyApp.swift; sourceTree = "<group>"; };
+		E2A8F7D0880D92E0C7428AD1 /* TrackStudyWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TrackStudyWidget.entitlements; sourceTree = "<group>"; };
+		E666144EC4D5E81CD1346950 /* TrackStudyWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = TrackStudyWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -38,6 +73,15 @@
 			files = (
 				24CBCD1348FC31361EE4D6D3 /* AVFoundation.framework in Frameworks */,
 				1E204DA340015910121A35C6 /* AppIntents.framework in Frameworks */,
+				540FD27D8B7A4053A54AFC07 /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		74430C8F8B7554A7ABAFF247 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				48AF4E0CFC89408836995147 /* WidgetKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -54,6 +98,7 @@
 				26B91C1AE1D2E9A3A395813F /* TrackStudyModels.swift */,
 				7DF24A2377F61ADAFA1DABB9 /* TrackStudyStore.swift */,
 				8DB6B8800B5C69934378EDEB /* TrackStudyView.swift */,
+				20CAD6A29E559F33790C2DFE /* TrackStudyWidgetBridge.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -62,6 +107,7 @@
 			isa = PBXGroup;
 			children = (
 				05423511F9BAFA71ADC621F9 /* Sources */,
+				DE064E67A8DF016EB14A00BA /* Widget */,
 				DDF474E6E526A2315FBB7A81 /* Frameworks */,
 				BD0EE6EA97F75F0E7C158B20 /* Products */,
 			);
@@ -71,6 +117,7 @@
 			isa = PBXGroup;
 			children = (
 				9A01EC167ACFFA33FA4001B4 /* TrackStudy.app */,
+				E666144EC4D5E81CD1346950 /* TrackStudyWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -80,8 +127,18 @@
 			children = (
 				C3510B603DA702BF10E65394 /* AppIntents.framework */,
 				74A0AF2A52328AC1EE88E6C5 /* AVFoundation.framework */,
+				60A5CC5E704452F942219333 /* WidgetKit.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		DE064E67A8DF016EB14A00BA /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				E2A8F7D0880D92E0C7428AD1 /* TrackStudyWidget.entitlements */,
+				621B7D33AEAF2328A9D0F21B /* TrackStudyWidget.swift */,
+			);
+			path = Widget;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -93,10 +150,12 @@
 			buildPhases = (
 				FF07194E403853744F0E1D92 /* Sources */,
 				345C6F9959BA30DC1E7D7CFA /* Frameworks */,
+				81410E7AF59A075BD2A6AEFA /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				DD46108C3CF62703E8391B67 /* PBXTargetDependency */,
 			);
 			name = TrackStudy;
 			packageProductDependencies = (
@@ -104,6 +163,24 @@
 			productName = TrackStudy;
 			productReference = 9A01EC167ACFFA33FA4001B4 /* TrackStudy.app */;
 			productType = "com.apple.product-type.application";
+		};
+		D1F411A7717B06E050A51F00 /* TrackStudyWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D20E299E586E17ECE6384258 /* Build configuration list for PBXNativeTarget "TrackStudyWidget" */;
+			buildPhases = (
+				7B30AA1C70B69F24C304CBCC /* Sources */,
+				74430C8F8B7554A7ABAFF247 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TrackStudyWidget;
+			packageProductDependencies = (
+			);
+			productName = TrackStudyWidget;
+			productReference = E666144EC4D5E81CD1346950 /* TrackStudyWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -131,11 +208,21 @@
 			projectRoot = "";
 			targets = (
 				8D0E85A5BBA0FFE122911E5F /* TrackStudy */,
+				D1F411A7717B06E050A51F00 /* TrackStudyWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXSourcesBuildPhase section */
+		7B30AA1C70B69F24C304CBCC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DC8727A0F5C33262ABB2AC74 /* TrackStudyWidget.swift in Sources */,
+				F7A173F1F68E356B6770B654 /* TrackStudyWidgetBridge.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		FF07194E403853744F0E1D92 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -147,12 +234,41 @@
 				CFA507AF60909F2BB8971E70 /* TrackStudyModels.swift in Sources */,
 				084FF66914F44D9EAD58DC2E /* TrackStudyStore.swift in Sources */,
 				93461F4B4C0DC14EA480EF10 /* TrackStudyView.swift in Sources */,
+				70AAAD36E399332AEA094421 /* TrackStudyWidgetBridge.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		DD46108C3CF62703E8391B67 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D1F411A7717B06E050A51F00 /* TrackStudyWidget */;
+			targetProxy = 02D9F0C93C5F0D5AF927CD5C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		06663929FA5E5F34CD10042A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widget/TrackStudyWidget.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier = "com.apple.widgetkit-extension";
+				INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass = "$(PRODUCT_MODULE_NAME).TrackStudyWidgetBundle";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.isaiahdupree.trackstudy.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		2DB94CA8E3D68E2A502DE353 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -216,8 +332,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = TrackStudy.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "TrackStudy-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Track Study";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -237,8 +355,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = TrackStudy.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "TrackStudy-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Track Study";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -253,6 +373,26 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
+		};
+		783E7409BF0E3D48C22104EE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widget/TrackStudyWidget.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier = "com.apple.widgetkit-extension";
+				INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass = "$(PRODUCT_MODULE_NAME).TrackStudyWidgetBundle";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.isaiahdupree.trackstudy.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
 		};
 		C4FA9F00DC9A2C21ADDD5B9E /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -337,6 +477,15 @@
 			buildConfigurations = (
 				C4FA9F00DC9A2C21ADDD5B9E /* Debug */,
 				2DB94CA8E3D68E2A502DE353 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D20E299E586E17ECE6384258 /* Build configuration list for PBXNativeTarget "TrackStudyWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				06663929FA5E5F34CD10042A /* Debug */,
+				783E7409BF0E3D48C22104EE /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

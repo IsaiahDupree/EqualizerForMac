@@ -1,6 +1,7 @@
 import AVFoundation
 import Combine
 import Foundation
+import WidgetKit
 
 @MainActor
 final class TrackStudyStore: ObservableObject {
@@ -41,6 +42,7 @@ final class TrackStudyStore: ObservableObject {
         } catch {
             errorMessage = "Some Track Study files could not be marked for backup exclusion: \(error.localizedDescription)"
         }
+        publishWidgetSnapshot()
         periodicTimeObserver = player.addPeriodicTimeObserver(
             forInterval: CMTime(seconds: 0.2, preferredTimescale: 600),
             queue: .main
@@ -475,6 +477,7 @@ final class TrackStudyStore: ObservableObject {
             }
             throw error
         }
+        publishWidgetSnapshot()
     }
 
     private func replaceSelectedTrack(with updatedTrack: PracticeTrack) {
@@ -488,6 +491,19 @@ final class TrackStudyStore: ObservableObject {
             tracks[index] = previousTrack
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func publishWidgetSnapshot() {
+        let selectedTrack = track
+        TrackStudyWidgetBridge.write(
+            TrackStudyWidgetSnapshot(
+                hasTrack: selectedTrack != nil,
+                markerCount: selectedTrack?.markers.count ?? 0,
+                loopCount: selectedTrack?.loops.count ?? 0,
+                hasAnalysis: selectedTrack?.analysis != nil
+            )
+        )
+        WidgetCenter.shared.reloadTimelines(ofKind: TrackStudyWidgetBridge.kind)
     }
 
     private func makePlayerItem(url: URL) -> AVPlayerItem {
