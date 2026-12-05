@@ -345,6 +345,7 @@ private struct CreatorShotDetailView: View {
     @State private var notes: String
     @State private var selectedMedia: [PhotosPickerItem] = []
     @State private var isCameraPresented = false
+    @State private var isRAWCameraPresented = false
     @State private var cameraMode: CreatorCameraMode = .photo
     @State private var isPreparingImage = false
     @State private var isSuggesting = false
@@ -409,6 +410,13 @@ private struct CreatorShotDetailView: View {
                             isCameraPresented = true
                         } label: {
                             Label("Take Photo", systemImage: "camera")
+                        }
+                        .disabled(isPreparingImage || isSuggesting || !UIImagePickerController.isSourceTypeAvailable(.camera))
+
+                        Button {
+                            isRAWCameraPresented = true
+                        } label: {
+                            Label("Capture RAW · DNG", systemImage: "camera.aperture")
                         }
                         .disabled(isPreparingImage || isSuggesting || !UIImagePickerController.isSourceTypeAvailable(.camera))
 
@@ -505,6 +513,14 @@ private struct CreatorShotDetailView: View {
                     }
                     .ignoresSafeArea()
                 }
+                .sheet(isPresented: $isRAWCameraPresented) {
+                    CreatorRAWCameraView { rawURL, previewJPEG in
+                        isRAWCameraPresented = false
+                        guard let rawURL else { return }
+                        Task { await importCapturedRAW(rawURL, previewJPEG: previewJPEG) }
+                    }
+                    .ignoresSafeArea()
+                }
                 .confirmationDialog(
                     "Remove this private media copy?",
                     isPresented: Binding(
@@ -563,8 +579,9 @@ private struct CreatorShotDetailView: View {
 
     private func mediaCard(_ media: CaptureMediaAsset, url: URL, shotTitle: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            if media.kind == .image,
-               let data = try? Data(contentsOf: url),
+            if (media.kind == .image || media.kind == .rawImage),
+               let previewURL = store.previewURL(for: media),
+               let data = try? Data(contentsOf: previewURL),
                let image = UIImage(data: data) {
                 Image(uiImage: image)
                     .resizable()
@@ -578,9 +595,17 @@ private struct CreatorShotDetailView: View {
                     .frame(height: 250)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .accessibilityLabel("Video clip attached to \(shotTitle)")
+            } else if media.kind == .rawImage {
+                Label("RAW DNG original", systemImage: "camera.aperture")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 120)
+                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
             }
             HStack(alignment: .firstTextBaseline) {
-                Label(media.kind == .image ? "Photo" : "Video clip", systemImage: media.kind == .image ? "photo" : "video")
+                Label(
+                    media.kind == .rawImage ? "RAW photo" : (media.kind == .image ? "Photo" : "Video clip"),
+                    systemImage: media.kind == .rawImage ? "camera.aperture" : (media.kind == .image ? "photo" : "video")
+                )
                 Spacer()
                 Text(ByteCountFormatter.string(fromByteCount: media.byteCount, countStyle: .file))
             }
@@ -596,6 +621,13 @@ private struct CreatorShotDetailView: View {
                         preview: SharePreview(media.displayName)
                     ) {
                         Label("Share to another app", systemImage: "square.and.arrow.up")
+                    }
+                } else if media.kind == .rawImage {
+                    ShareLink(
+                        item: SharedCreatorRAW(url: url),
+                        preview: SharePreview(media.displayName)
+                    ) {
+                        Label("Open in RAW Studio", systemImage: "arrow.up.forward.app")
                     }
                 } else {
                     ShareLink(
@@ -680,6 +712,25 @@ private struct CreatorShotDetailView: View {
                     displayName: "Camera clip"
                 )
             }
+        } catch {
+            guard activeImportID == importID else { return }
+            store.errorMessage = error.localizedDescription
+        }
+    }
+
+    private func importCapturedRAW(_ rawURL: URL, previewJPEG: Data?) async {
+        let importID = beginImport()
+        defer {
+            try? FileManager.default.removeItem(at: rawURL)
+            if activeImportID == importID { isPreparingImage = false }
+        }
+        do {
+            try await store.addRAWCapture(
+                projectID: projectID,
+                shotID: shotID,
+                sourceURL: rawURL,
+                previewJPEG: previewJPEG
+            )
         } catch {
             guard activeImportID == importID else { return }
             store.errorMessage = error.localizedDescription
@@ -773,6 +824,16 @@ private struct SharedCreatorVideo: Transferable {
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .movie) { video in
             SentTransferredFile(video.url)
+        }
+    }
+}
+
+private struct SharedCreatorRAW: Transferable {
+    let url: URL
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: UTType("com.adobe.raw-image")!) { rawImage in
+            SentTransferredFile(rawImage.url)
         }
     }
 }

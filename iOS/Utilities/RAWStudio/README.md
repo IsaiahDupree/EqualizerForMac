@@ -1,6 +1,6 @@
 # RAW Studio
 
-RAW Studio is a local RAW-photo development utility for supported DNG and camera RAW files. The person imports a photo from Files, adjusts the rendered RAW image, and explicitly exports a new JPEG.
+RAW Studio is a local RAW-photo development utility for supported DNG and camera RAW files. The person imports a photo from Files or opens a DNG shared by Creator Capture, adjusts the rendered RAW image, and explicitly exports a new JPEG.
 
 ## Core workflow
 
@@ -13,7 +13,7 @@ RAW Studio is a local RAW-photo development utility for supported DNG and camera
 - Export the developed image as a new full-resolution JPEG through the system file exporter.
 - Delete only RAW Studio's private copy after the user's confirmation; the imported original is unchanged.
 
-The app does not take photographs, write to Photos, access another app's library, or send image data to an app-owned server. RAW decoding may depend on the file's camera format, device capability, and Apple system decoder resources. A successful Mac build verifies API compilation only; preview quality, supported camera files, device memory use, and full-resolution export require runtime review on supported hardware.
+The app declares support for DNG document handoff and imports a user-selected file as its own protected local copy. The app does not take photographs, write to Photos, access another app's library, or send image data to an app-owned server. RAW decoding may depend on the file's camera format, device capability, and Apple system decoder resources. A successful Mac build verifies API compilation only; preview quality, supported camera files, device memory use, full-resolution export, and document handoff require runtime review on supported hardware.
 
 ## Local data
 

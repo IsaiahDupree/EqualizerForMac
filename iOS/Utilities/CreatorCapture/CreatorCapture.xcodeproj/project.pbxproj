@@ -12,6 +12,7 @@
 		3BE24C0721825050D9F9DAAB /* CreatorCaptureApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC679054A68AA062F132FFA4 /* CreatorCaptureApp.swift */; };
 		496D1E130BD30DA91DB27AA4 /* CreatorCaptureModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69CF15F321F94BF4F808540B /* CreatorCaptureModels.swift */; };
 		8BA15CD09B5EB66D323DA1CB /* ImageIO.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 026BE1EF9DACDB8A98C74972 /* ImageIO.framework */; };
+		9384D4BEBF2ED49A4BC52972 /* CreatorRAWCameraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5DD897C339952387AF0AFF4 /* CreatorRAWCameraView.swift */; };
 		E58715D6A41F9E77B6FEAD62 /* PhotosUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 97C5C179BFD7F0D889B148C0 /* PhotosUI.framework */; };
 /* End PBXBuildFile section */
 
@@ -23,6 +24,7 @@
 		80CE89C3504FEA036D53AA33 /* CreatorCapture.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CreatorCapture.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		97C5C179BFD7F0D889B148C0 /* PhotosUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PhotosUI.framework; path = System/Library/Frameworks/PhotosUI.framework; sourceTree = SDKROOT; };
 		BC679054A68AA062F132FFA4 /* CreatorCaptureApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorCaptureApp.swift; sourceTree = "<group>"; };
+		D5DD897C339952387AF0AFF4 /* CreatorRAWCameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorRAWCameraView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -45,6 +47,7 @@
 				BC679054A68AA062F132FFA4 /* CreatorCaptureApp.swift */,
 				69CF15F321F94BF4F808540B /* CreatorCaptureModels.swift */,
 				08107CD5DE93EA595E3771DD /* CreatorCaptureViews.swift */,
+				D5DD897C339952387AF0AFF4 /* CreatorRAWCameraView.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -135,6 +138,7 @@
 				3BE24C0721825050D9F9DAAB /* CreatorCaptureApp.swift in Sources */,
 				496D1E130BD30DA91DB27AA4 /* CreatorCaptureModels.swift in Sources */,
 				11D2DBDCA194F7ABDD0AAFD8 /* CreatorCaptureViews.swift in Sources */,
+				9384D4BEBF2ED49A4BC52972 /* CreatorRAWCameraView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -2,18 +2,32 @@
 
 Creator Capture is a local shoot-planning utility. A person creates a project
 and brief, adds shot reminders, then attaches multiple photos and video clips to
-each shot. They can take a still, record a clip up to 60 seconds, or select up
-to 20 mixed images and videos from Photos in one import. Every item has an
-individual preview, share action, and confirmed removal action. Projects can
-be exported as a metadata-only CSV.
+each shot. They can take a processed still, capture a camera RAW DNG when the
+active camera exposes a supported DNG format, record a clip up to 60 seconds, or
+select up to 20 mixed images and videos from Photos in one import. Every item
+has an individual preview where available, share action, and confirmed removal
+action. Projects can be exported as a metadata-only CSV.
+
+The RAW capture path uses `AVCapturePhotoOutput`, selects a DNG RAW pixel format
+reported by the active camera, and requests that format's largest supported
+photo dimensions before starting the session. Camera support and maximum
+resolution vary by hardware and active camera format.
 
 Photos are resized to at most 3072 pixels on the longest side and stored as
-private JPEG copies. Video clips are kept as private local copies in their
-original format. The app stores project metadata in an atomic JSON index under
-Application Support. Existing project files that contain the earlier single
-`imageFilename` field are migrated when decoded. Creator Capture makes no
-network calls and does not write to Photos. Removing an item or project only
-removes Creator Capture's private copies.
+private JPEG copies. Camera RAW captures are retained as DNG originals in
+Creator Capture's protected, backup-excluded storage; an optional small JPEG
+preview is stored separately. Video clips are kept as private local copies in
+their original format. The app stores project metadata in an atomic JSON index
+under Application Support. Existing project files that contain the earlier
+single `imageFilename` field are migrated when decoded. Creator Capture makes
+no network calls and does not write to Photos. Removing an item or project
+only removes Creator Capture's private copies.
+
+Each RAW card can share its original DNG through the system share sheet. RAW
+Studio declares support for DNG files and imports the user-selected handoff as
+its own protected local copy. Creator Capture does not convert the DNG to
+JPEG for that handoff. Camera RAW support depends on the active camera's
+AVFoundation capabilities; the app reports when DNG capture is unavailable.
 
 The app offers an optional iOS 27 on-device scene-note suggestion for the first
 attached image. It requires an available vision-capable Foundation Model and
@@ -21,7 +35,10 @@ always remains editable. Sharing a media file opens the system share sheet;
 Screenshot Scout can accept shared image and movie files, add them to its own
 local library, and run its own local indexing. Each app keeps its own copy and
 index. File handoff, camera, Photos picker, and model availability still need
-supported-runtime review.
+supported-runtime review. The DNG handoff and RAW capture have only been
+compiled on Mac; their runtime behavior has not been verified.
+
+Apple references: [AVCapturePhotoOutput](https://developer.apple.com/documentation/avfoundation/avcapturephotooutput), [RAW pixel formats](https://developer.apple.com/documentation/avfoundation/avcapturephotooutput/supportedrawphotopixelformattypes%28for%3A%29), [maximum photo dimensions](https://developer.apple.com/documentation/avfoundation/avcapturephotooutput/maxphotodimensions), [DNG uniform type](https://developer.apple.com/documentation/uniformtypeidentifiers/uttype-swift.struct/dng).
 
 ## Build
 

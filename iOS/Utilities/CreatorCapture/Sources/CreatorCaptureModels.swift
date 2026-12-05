@@ -2,6 +2,7 @@ import Combine
 import AVFoundation
 import Foundation
 import ImageIO
+import UniformTypeIdentifiers
 
 #if compiler(>=6.4) && canImport(FoundationModels)
 import FoundationModels
@@ -84,6 +85,7 @@ struct CaptureShot: Codable, Identifiable, Hashable {
 enum CaptureMediaKind: String, Codable, Hashable, Sendable {
     case image
     case video
+    case rawImage
 }
 
 struct CaptureMediaAsset: Codable, Identifiable, Hashable, Sendable {
@@ -93,6 +95,7 @@ struct CaptureMediaAsset: Codable, Identifiable, Hashable, Sendable {
     var displayName: String
     var byteCount: Int64
     var durationSeconds: Double?
+    var previewFilename: String?
     var addedAt: Date
 
     init(
@@ -102,6 +105,7 @@ struct CaptureMediaAsset: Codable, Identifiable, Hashable, Sendable {
         displayName: String,
         byteCount: Int64,
         durationSeconds: Double?,
+        previewFilename: String? = nil,
         addedAt: Date = .now
     ) {
         self.id = id
@@ -110,6 +114,7 @@ struct CaptureMediaAsset: Codable, Identifiable, Hashable, Sendable {
         self.displayName = displayName
         self.byteCount = byteCount
         self.durationSeconds = durationSeconds
+        self.previewFilename = previewFilename
         self.addedAt = addedAt
     }
 }
@@ -121,6 +126,7 @@ struct PreparedCaptureImage: Sendable {
 enum CreatorCaptureError: LocalizedError {
     case invalidImage
     case invalidVideo
+    case invalidRAW
     case imageEncodingFailed
     case missingProject
     case missingShot
@@ -133,6 +139,8 @@ enum CreatorCaptureError: LocalizedError {
             return "Creator Capture couldn't read that image. Choose another image or take a new photo."
         case .invalidVideo:
             return "Creator Capture couldn't read that video. Choose another clip or record a new one."
+        case .invalidRAW:
+            return "Creator Capture couldn't save that RAW image. Try another capture or open the DNG in RAW Studio."
         case .imageEncodingFailed:
             return "Creator Capture couldn't prepare a local image copy."
         case .missingProject:
@@ -263,6 +271,7 @@ final class CreatorCaptureStore: ObservableObject {
     private let rootDirectory: URL
     private let imagesDirectory: URL
     private let videosDirectory: URL
+    private let rawDirectory: URL
     private let indexURL: URL
     private var canWriteIndex = true
 
@@ -271,10 +280,12 @@ final class CreatorCaptureStore: ObservableObject {
             .appending(path: "CreatorCapture", directoryHint: .isDirectory)
         imagesDirectory = rootDirectory.appending(path: "Images", directoryHint: .isDirectory)
         videosDirectory = rootDirectory.appending(path: "Videos", directoryHint: .isDirectory)
+        rawDirectory = rootDirectory.appending(path: "RAW", directoryHint: .isDirectory)
         indexURL = rootDirectory.appending(path: "projects.json")
         do {
             try fileManager.createDirectory(at: imagesDirectory, withIntermediateDirectories: true)
             try fileManager.createDirectory(at: videosDirectory, withIntermediateDirectories: true)
+            try fileManager.createDirectory(at: rawDirectory, withIntermediateDirectories: true)
             try loadIndex()
         } catch {
             canWriteIndex = false
@@ -291,15 +302,37 @@ final class CreatorCaptureStore: ObservableObject {
     }
 
     func imageURL(for shot: CaptureShot) -> URL? {
-        guard let image = shot.mediaAssets.first(where: { $0.kind == .image }) else { return nil }
-        return assetURL(for: image)
+        if let image = shot.mediaAssets.first(where: { $0.kind == .image }) {
+            return assetURL(for: image)
+        }
+        if let rawImage = shot.mediaAssets.first(where: { $0.kind == .rawImage }) {
+            return previewURL(for: rawImage)
+        }
+        return nil
     }
 
     func assetURL(for asset: CaptureMediaAsset) -> URL? {
         guard !asset.filename.isEmpty,
               URL(fileURLWithPath: asset.filename).lastPathComponent == asset.filename else { return nil }
-        let folder = asset.kind == .image ? imagesDirectory : videosDirectory
+        let folder: URL
+        switch asset.kind {
+        case .image:
+            folder = imagesDirectory
+        case .video:
+            folder = videosDirectory
+        case .rawImage:
+            folder = rawDirectory
+        }
         let url = folder.appending(path: asset.filename)
+        return fileManager.fileExists(atPath: url.path) ? url : nil
+    }
+
+    func previewURL(for asset: CaptureMediaAsset) -> URL? {
+        guard asset.kind == .rawImage else { return assetURL(for: asset) }
+        guard let filename = asset.previewFilename,
+              !filename.isEmpty,
+              URL(fileURLWithPath: filename).lastPathComponent == filename else { return nil }
+        let url = imagesDirectory.appending(path: filename)
         return fileManager.fileExists(atPath: url.path) ? url : nil
     }
 
@@ -397,6 +430,63 @@ final class CreatorCaptureStore: ObservableObject {
             throw error
         }
         errorMessage = nil
+    }
+
+    func addRAWCapture(
+        projectID: UUID,
+        shotID: UUID,
+        sourceURL: URL,
+        previewJPEG: Data?
+    ) async throws {
+        guard canWriteIndex else { throw CreatorCaptureError.damagedLibrary }
+        guard project(id: projectID) != nil else { throw CreatorCaptureError.missingProject }
+        guard shot(projectID: projectID, shotID: shotID) != nil else { throw CreatorCaptureError.missingShot }
+        guard let type = UTType(filenameExtension: sourceURL.pathExtension), type.conforms(to: .rawImage) else {
+            throw CreatorCaptureError.invalidRAW
+        }
+
+        let didStartAccess = sourceURL.startAccessingSecurityScopedResource()
+        defer { if didStartAccess { sourceURL.stopAccessingSecurityScopedResource() } }
+        let sourceAttributes = try fileManager.attributesOfItem(atPath: sourceURL.path)
+        let sourceByteCount = (sourceAttributes[.size] as? NSNumber)?.int64Value ?? 0
+        guard sourceByteCount > 0, sourceByteCount <= Self.maximumRAWFileBytes else {
+            throw CreatorCaptureError.invalidRAW
+        }
+
+        let suffix = sourceURL.pathExtension.lowercased()
+        let rawFilename = "\(UUID().uuidString).\(suffix)"
+        let rawURL = rawDirectory.appending(path: rawFilename)
+        let previewFilename = previewJPEG == nil ? nil : "\(UUID().uuidString).jpg"
+        let previewURL = previewFilename.map { imagesDirectory.appending(path: $0) }
+
+        do {
+            try await Task.detached(priority: .utility) {
+                try FileManager.default.copyItem(at: sourceURL, to: rawURL)
+            }.value
+            try applyPrivateStorage(to: rawURL)
+            if let previewJPEG, let previewURL {
+                try previewJPEG.write(to: previewURL, options: .atomic)
+                try applyPrivateStorage(to: previewURL)
+            }
+            let attributes = try fileManager.attributesOfItem(atPath: rawURL.path)
+            let byteCount = (attributes[.size] as? NSNumber)?.int64Value ?? sourceByteCount
+            try appendAsset(
+                CaptureMediaAsset(
+                    filename: rawFilename,
+                    kind: .rawImage,
+                    displayName: "Camera RAW · DNG",
+                    byteCount: byteCount,
+                    durationSeconds: nil,
+                    previewFilename: previewFilename
+                ),
+                projectID: projectID,
+                shotID: shotID
+            )
+        } catch {
+            try? fileManager.removeItem(at: rawURL)
+            if let previewURL { try? fileManager.removeItem(at: previewURL) }
+            throw error
+        }
     }
 
     func addVideoCapture(
@@ -554,17 +644,35 @@ final class CreatorCaptureStore: ObservableObject {
     }
 
     private func removePrivateAssets(_ assets: [CaptureMediaAsset], prefix: String) -> String? {
-        let failures = assets.compactMap { asset -> String? in
-            guard let url = assetURL(for: asset) else { return nil }
-            do {
-                try fileManager.removeItem(at: url)
-                return nil
-            } catch {
-                return "\(url.lastPathComponent): \(error.localizedDescription)"
+        let failures = assets.flatMap { asset -> [String] in
+            var urls = [assetURL(for: asset)].compactMap { $0 }
+            if asset.kind == .rawImage, let previewURL = previewURL(for: asset) {
+                urls.append(previewURL)
+            }
+            return urls.compactMap { url in
+                do {
+                    try fileManager.removeItem(at: url)
+                    return nil
+                } catch {
+                    return "\(url.lastPathComponent): \(error.localizedDescription)"
+                }
             }
         }
         return failures.isEmpty ? nil : "\(prefix) \(failures.joined(separator: "; "))"
     }
+
+    private func applyPrivateStorage(to url: URL) throws {
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        var protectedURL = url
+        try protectedURL.setResourceValues(values)
+        try fileManager.setAttributes(
+            [.protectionKey: FileProtectionType.complete],
+            ofItemAtPath: url.path
+        )
+    }
+
+    private static let maximumRAWFileBytes: Int64 = 512 * 1_024 * 1_024
 
     private func clean(_ value: String) -> String {
         value.trimmingCharacters(in: .whitespacesAndNewlines)

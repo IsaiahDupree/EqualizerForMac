@@ -8,6 +8,10 @@ struct RAWStudioApp: App {
         WindowGroup {
             RAWStudioHomeView()
                 .environment(store)
+                .onOpenURL { url in
+                    guard url.isFileURL else { return }
+                    Task { await store.importRAW(from: url) }
+                }
         }
     }
 }

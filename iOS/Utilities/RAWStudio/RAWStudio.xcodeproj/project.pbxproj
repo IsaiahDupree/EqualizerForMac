@@ -22,6 +22,7 @@
 		1558EE656AFF3164C59BDDD9 /* RAWStudioViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RAWStudioViews.swift; sourceTree = "<group>"; };
 		2A3EA1D5730ED709D525D122 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
 		89A804A6E34DDB378DCFFBF8 /* RAWStudioModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RAWStudioModels.swift; sourceTree = "<group>"; };
+		9252BF2E997307666E72C4A9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		F3F7D4D7682088B36D6E62B5 /* CoreImage.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreImage.framework; path = System/Library/Frameworks/CoreImage.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -50,6 +51,7 @@
 		5698386ED1702EF853E80907 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				9252BF2E997307666E72C4A9 /* Info.plist */,
 				0F84A502D7D0D42F4A75D1C7 /* RAWStudioApp.swift */,
 				89A804A6E34DDB378DCFFBF8 /* RAWStudioModels.swift */,
 				0821164FEA75812BAA32CB1F /* RAWStudioStore.swift */,
@@ -272,6 +274,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Sources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "RAW Studio";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -293,6 +296,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Sources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "RAW Studio";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
