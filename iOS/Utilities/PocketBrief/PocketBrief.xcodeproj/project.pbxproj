@@ -1,0 +1,355 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4CEB193C6C1AC96F41EB4F17 /* PocketBriefApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E6D61C6585EBC04E9A7A830 /* PocketBriefApp.swift */; };
+		54B275705E479C3AA9D0E90F /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 695148E6BF9438E46F184DBD /* AppIntents.framework */; };
+		6CEDBD59A7D4A355FF622F42 /* PocketBriefAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCA7035DF0D77AC021836C1E /* PocketBriefAppIntents.swift */; };
+		7A223C2EBF5A9E47EB904708 /* PDFKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 96404FDBEB4CC3DC209C1E37 /* PDFKit.framework */; };
+		83326E2744965FB0DC8C5A6C /* CoreSpotlight.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 252CAB5679763D453C39390E /* CoreSpotlight.framework */; };
+		8831EDAC6F95A8BBC8045192 /* PocketBriefModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 450EADB024F53BD7EAD090C9 /* PocketBriefModels.swift */; };
+		90C536EE284504F8EC18C061 /* FoundationModels.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A8725E4D9B2404E83083B99D /* FoundationModels.framework */; };
+		C1E61D9CAA8C1EBEF865CF43 /* PocketBriefSummarizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90097E8B1BE27485A450EACC /* PocketBriefSummarizer.swift */; };
+		D34B6D701CAC259CE40FDE92 /* PocketBriefViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19630252100F43E72DCCB3AD /* PocketBriefViews.swift */; };
+		D3AED704787BB27B76813338 /* PocketBriefStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6C215AA08507B09E8884DF0 /* PocketBriefStore.swift */; };
+		DA4BFBD41F946001F150A1C2 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1D68C29A39646E181EC82AE /* UniformTypeIdentifiers.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		19630252100F43E72DCCB3AD /* PocketBriefViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketBriefViews.swift; sourceTree = "<group>"; };
+		252CAB5679763D453C39390E /* CoreSpotlight.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreSpotlight.framework; path = System/Library/Frameworks/CoreSpotlight.framework; sourceTree = SDKROOT; };
+		2E6D61C6585EBC04E9A7A830 /* PocketBriefApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketBriefApp.swift; sourceTree = "<group>"; };
+		450EADB024F53BD7EAD090C9 /* PocketBriefModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketBriefModels.swift; sourceTree = "<group>"; };
+		695148E6BF9438E46F184DBD /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
+		90097E8B1BE27485A450EACC /* PocketBriefSummarizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketBriefSummarizer.swift; sourceTree = "<group>"; };
+		96404FDBEB4CC3DC209C1E37 /* PDFKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PDFKit.framework; path = System/Library/Frameworks/PDFKit.framework; sourceTree = SDKROOT; };
+		A8725E4D9B2404E83083B99D /* FoundationModels.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = FoundationModels.framework; path = System/Library/Frameworks/FoundationModels.framework; sourceTree = SDKROOT; };
+		BCA7035DF0D77AC021836C1E /* PocketBriefAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketBriefAppIntents.swift; sourceTree = "<group>"; };
+		C6C215AA08507B09E8884DF0 /* PocketBriefStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketBriefStore.swift; sourceTree = "<group>"; };
+		D1D68C29A39646E181EC82AE /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
+		ED5705CBAA65B2CCAFB1D5A7 /* PocketBrief.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PocketBrief.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F3927094DED4956E2E05E899 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				54B275705E479C3AA9D0E90F /* AppIntents.framework in Frameworks */,
+				83326E2744965FB0DC8C5A6C /* CoreSpotlight.framework in Frameworks */,
+				90C536EE284504F8EC18C061 /* FoundationModels.framework in Frameworks */,
+				7A223C2EBF5A9E47EB904708 /* PDFKit.framework in Frameworks */,
+				DA4BFBD41F946001F150A1C2 /* UniformTypeIdentifiers.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		042CB792D94287764D147E7C /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				695148E6BF9438E46F184DBD /* AppIntents.framework */,
+				252CAB5679763D453C39390E /* CoreSpotlight.framework */,
+				A8725E4D9B2404E83083B99D /* FoundationModels.framework */,
+				96404FDBEB4CC3DC209C1E37 /* PDFKit.framework */,
+				D1D68C29A39646E181EC82AE /* UniformTypeIdentifiers.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		0A9B6ACC901FED84C79AAD09 = {
+			isa = PBXGroup;
+			children = (
+				510C4652E2D377755633155F /* Sources */,
+				042CB792D94287764D147E7C /* Frameworks */,
+				78C7D31E73B8555F7FC002F5 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		510C4652E2D377755633155F /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				2E6D61C6585EBC04E9A7A830 /* PocketBriefApp.swift */,
+				BCA7035DF0D77AC021836C1E /* PocketBriefAppIntents.swift */,
+				450EADB024F53BD7EAD090C9 /* PocketBriefModels.swift */,
+				C6C215AA08507B09E8884DF0 /* PocketBriefStore.swift */,
+				90097E8B1BE27485A450EACC /* PocketBriefSummarizer.swift */,
+				19630252100F43E72DCCB3AD /* PocketBriefViews.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		78C7D31E73B8555F7FC002F5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				ED5705CBAA65B2CCAFB1D5A7 /* PocketBrief.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		775C45A02751FA5EEAF5068B /* PocketBrief */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 717E5DD386C3024A323A5985 /* Build configuration list for PBXNativeTarget "PocketBrief" */;
+			buildPhases = (
+				47C44292184C7377365AFD8F /* Sources */,
+				F3927094DED4956E2E05E899 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PocketBrief;
+			packageProductDependencies = (
+			);
+			productName = PocketBrief;
+			productReference = ED5705CBAA65B2CCAFB1D5A7 /* PocketBrief.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A779D334CC6160A8BA62E41C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 749F4B4A2076066470FD05C2 /* Build configuration list for PBXProject "PocketBrief" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 0A9B6ACC901FED84C79AAD09;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 78C7D31E73B8555F7FC002F5 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				775C45A02751FA5EEAF5068B /* PocketBrief */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		47C44292184C7377365AFD8F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4CEB193C6C1AC96F41EB4F17 /* PocketBriefApp.swift in Sources */,
+				6CEDBD59A7D4A355FF622F42 /* PocketBriefAppIntents.swift in Sources */,
+				8831EDAC6F95A8BBC8045192 /* PocketBriefModels.swift in Sources */,
+				D3AED704787BB27B76813338 /* PocketBriefStore.swift in Sources */,
+				C1E61D9CAA8C1EBEF865CF43 /* PocketBriefSummarizer.swift in Sources */,
+				D34B6D701CAC259CE40FDE92 /* PocketBriefViews.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		072AB556D40C42236759312D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Pocket Brief";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.isaiahdupree.pocketbrief;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		492B7310115A823812B6BAD5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B9356A9F6DB9302CE84E58E2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FE65D3194F60AEFC33C237DC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Pocket Brief";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.isaiahdupree.pocketbrief;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		717E5DD386C3024A323A5985 /* Build configuration list for PBXNativeTarget "PocketBrief" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				072AB556D40C42236759312D /* Debug */,
+				FE65D3194F60AEFC33C237DC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		749F4B4A2076066470FD05C2 /* Build configuration list for PBXProject "PocketBrief" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B9356A9F6DB9302CE84E58E2 /* Debug */,
+				492B7310115A823812B6BAD5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A779D334CC6160A8BA62E41C /* Project object */;
+}

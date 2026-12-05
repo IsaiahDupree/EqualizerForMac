@@ -39,6 +39,7 @@ Utilities/ZoneCoach/ZoneCoach.xcodeproj|ZoneCoach|Utilities/ZoneCoach/project.ym
 Utilities/LifeStageJournal/LifeStageJournal.xcodeproj|LifeStageJournal|Utilities/LifeStageJournal/project.yml
 Utilities/VideoStudy/VideoStudy.xcodeproj|VideoStudy|Utilities/VideoStudy/project.yml
 Utilities/RAWStudio/RAWStudio.xcodeproj|RAWStudio|Utilities/RAWStudio/project.yml
+Utilities/PocketBrief/PocketBrief.xcodeproj|PocketBrief|Utilities/PocketBrief/project.yml
 PROJECTS
 
-printf '\nAll thirteen local utility targets built successfully. No tests, simulator launches, or device installs were run.\n'
+printf '\nAll fourteen local utility targets built successfully. No tests, simulator launches, or device installs were run.\n'
