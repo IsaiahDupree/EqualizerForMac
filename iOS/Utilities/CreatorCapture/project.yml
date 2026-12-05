@@ -18,6 +18,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.creatorcapture
+        CODE_SIGN_ENTITLEMENTS: CreatorCapture.entitlements
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Creator Capture
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
@@ -26,12 +27,39 @@ targets:
         INFOPLIST_KEY_NSMicrophoneUsageDescription: Record audio with a video clip you choose to capture.
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+    info:
+      path: CreatorCapture-Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleURLName: com.isaiahdupree.creatorcapture
+            CFBundleURLSchemes:
+              - creatorcapture
     dependencies:
       - sdk: PhotosUI.framework
       - sdk: ImageIO.framework
       - sdk: UniformTypeIdentifiers.framework
+      - sdk: WidgetKit.framework
+      - target: CreatorCaptureWidget
+  CreatorCaptureWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+      - path: Sources/CreatorCaptureWidgetBridge.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.creatorcapture.widget
+        CODE_SIGN_ENTITLEMENTS: Widget/CreatorCaptureWidget.entitlements
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).CreatorCaptureWidgetBundle
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    dependencies:
+      - sdk: WidgetKit.framework
 schemes:
   CreatorCapture:
     build:
       targets:
         CreatorCapture: all
+        CreatorCaptureWidget: all

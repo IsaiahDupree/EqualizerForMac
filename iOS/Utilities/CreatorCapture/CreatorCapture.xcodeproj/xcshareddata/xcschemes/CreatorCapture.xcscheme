@@ -21,6 +21,20 @@
                ReferencedContainer = "container:CreatorCapture.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "4D66DFF563BC4AB27A006DCA"
+               BuildableName = "CreatorCaptureWidget.appex"
+               BlueprintName = "CreatorCaptureWidget"
+               ReferencedContainer = "container:CreatorCapture.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction

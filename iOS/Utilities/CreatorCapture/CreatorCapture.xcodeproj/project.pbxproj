@@ -9,22 +9,57 @@
 /* Begin PBXBuildFile section */
 		11D2DBDCA194F7ABDD0AAFD8 /* CreatorCaptureViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08107CD5DE93EA595E3771DD /* CreatorCaptureViews.swift */; };
 		168B438DCB0FFA0628BDAE5D /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 36F82AB547D77ABDBDF15CDD /* UniformTypeIdentifiers.framework */; };
+		2A6FBEB7D4098CE7B8279D62 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5CA65F0D64816F3F49D8E986 /* WidgetKit.framework */; };
 		3BE24C0721825050D9F9DAAB /* CreatorCaptureApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC679054A68AA062F132FFA4 /* CreatorCaptureApp.swift */; };
 		496D1E130BD30DA91DB27AA4 /* CreatorCaptureModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69CF15F321F94BF4F808540B /* CreatorCaptureModels.swift */; };
+		6FBDA6BE2343CB0A0FB86EFE /* CreatorCaptureWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F378B20FC37E873B045DDC4C /* CreatorCaptureWidget.swift */; };
 		8BA15CD09B5EB66D323DA1CB /* ImageIO.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 026BE1EF9DACDB8A98C74972 /* ImageIO.framework */; };
 		9384D4BEBF2ED49A4BC52972 /* CreatorRAWCameraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5DD897C339952387AF0AFF4 /* CreatorRAWCameraView.swift */; };
+		B23258D6A3222B84425EEB2B /* CreatorCaptureWidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 160EA178949C89807601C403 /* CreatorCaptureWidgetBridge.swift */; };
+		C76E1113A50B80E9BE94C421 /* CreatorCaptureWidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 160EA178949C89807601C403 /* CreatorCaptureWidgetBridge.swift */; };
+		DF5744E878FB80076B303B75 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5CA65F0D64816F3F49D8E986 /* WidgetKit.framework */; };
 		E58715D6A41F9E77B6FEAD62 /* PhotosUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 97C5C179BFD7F0D889B148C0 /* PhotosUI.framework */; };
+		F2527136817237E5B5303B63 /* CreatorCaptureWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 07F31F881CD4621F83CBB5A6 /* CreatorCaptureWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A9952E93E3FCDED6698A8EBC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 404B2890FB1E896F722551EA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4D66DFF563BC4AB27A006DCA;
+			remoteInfo = CreatorCaptureWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C7A4D06BD7AB9A500799C29E /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				F2527136817237E5B5303B63 /* CreatorCaptureWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		026BE1EF9DACDB8A98C74972 /* ImageIO.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ImageIO.framework; path = System/Library/Frameworks/ImageIO.framework; sourceTree = SDKROOT; };
+		07F31F881CD4621F83CBB5A6 /* CreatorCaptureWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = CreatorCaptureWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		08107CD5DE93EA595E3771DD /* CreatorCaptureViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorCaptureViews.swift; sourceTree = "<group>"; };
+		160EA178949C89807601C403 /* CreatorCaptureWidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorCaptureWidgetBridge.swift; sourceTree = "<group>"; };
 		36F82AB547D77ABDBDF15CDD /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
+		4FCE24CED46052F5CC9F5839 /* CreatorCaptureWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CreatorCaptureWidget.entitlements; sourceTree = "<group>"; };
+		5CA65F0D64816F3F49D8E986 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		69CF15F321F94BF4F808540B /* CreatorCaptureModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorCaptureModels.swift; sourceTree = "<group>"; };
 		80CE89C3504FEA036D53AA33 /* CreatorCapture.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CreatorCapture.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		97C5C179BFD7F0D889B148C0 /* PhotosUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PhotosUI.framework; path = System/Library/Frameworks/PhotosUI.framework; sourceTree = SDKROOT; };
 		BC679054A68AA062F132FFA4 /* CreatorCaptureApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorCaptureApp.swift; sourceTree = "<group>"; };
 		D5DD897C339952387AF0AFF4 /* CreatorRAWCameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorRAWCameraView.swift; sourceTree = "<group>"; };
+		F378B20FC37E873B045DDC4C /* CreatorCaptureWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorCaptureWidget.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -35,6 +70,15 @@
 				E58715D6A41F9E77B6FEAD62 /* PhotosUI.framework in Frameworks */,
 				8BA15CD09B5EB66D323DA1CB /* ImageIO.framework in Frameworks */,
 				168B438DCB0FFA0628BDAE5D /* UniformTypeIdentifiers.framework in Frameworks */,
+				2A6FBEB7D4098CE7B8279D62 /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5D9892B7E5050C4250769BEC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DF5744E878FB80076B303B75 /* WidgetKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -47,15 +91,26 @@
 				BC679054A68AA062F132FFA4 /* CreatorCaptureApp.swift */,
 				69CF15F321F94BF4F808540B /* CreatorCaptureModels.swift */,
 				08107CD5DE93EA595E3771DD /* CreatorCaptureViews.swift */,
+				160EA178949C89807601C403 /* CreatorCaptureWidgetBridge.swift */,
 				D5DD897C339952387AF0AFF4 /* CreatorRAWCameraView.swift */,
 			);
 			path = Sources;
+			sourceTree = "<group>";
+		};
+		62D8A24B07FCA008F33A807D /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				4FCE24CED46052F5CC9F5839 /* CreatorCaptureWidget.entitlements */,
+				F378B20FC37E873B045DDC4C /* CreatorCaptureWidget.swift */,
+			);
+			path = Widget;
 			sourceTree = "<group>";
 		};
 		A4949F249E4A6B260197624E /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				80CE89C3504FEA036D53AA33 /* CreatorCapture.app */,
+				07F31F881CD4621F83CBB5A6 /* CreatorCaptureWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -66,6 +121,7 @@
 				026BE1EF9DACDB8A98C74972 /* ImageIO.framework */,
 				97C5C179BFD7F0D889B148C0 /* PhotosUI.framework */,
 				36F82AB547D77ABDBDF15CDD /* UniformTypeIdentifiers.framework */,
+				5CA65F0D64816F3F49D8E986 /* WidgetKit.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -74,6 +130,7 @@
 			isa = PBXGroup;
 			children = (
 				590D008250EF609B814A7FFB /* Sources */,
+				62D8A24B07FCA008F33A807D /* Widget */,
 				B584A213D5F1E0D91D1A8487 /* Frameworks */,
 				A4949F249E4A6B260197624E /* Products */,
 			);
@@ -82,16 +139,36 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		4D66DFF563BC4AB27A006DCA /* CreatorCaptureWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 60A4F1F212D889D848E22D4E /* Build configuration list for PBXNativeTarget "CreatorCaptureWidget" */;
+			buildPhases = (
+				FE314689A24D50BC4CC47261 /* Sources */,
+				5D9892B7E5050C4250769BEC /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CreatorCaptureWidget;
+			packageProductDependencies = (
+			);
+			productName = CreatorCaptureWidget;
+			productReference = 07F31F881CD4621F83CBB5A6 /* CreatorCaptureWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		EDF65E13D6373F6124648224 /* CreatorCapture */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 5F916B4DC6D3AD019408D2FC /* Build configuration list for PBXNativeTarget "CreatorCapture" */;
 			buildPhases = (
 				DACEF5E59619BF3A9A786741 /* Sources */,
 				45887499DA99FC3C6294C6E2 /* Frameworks */,
+				C7A4D06BD7AB9A500799C29E /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				051503F2164BE26159A7ED2D /* PBXTargetDependency */,
 			);
 			name = CreatorCapture;
 			packageProductDependencies = (
@@ -126,6 +203,7 @@
 			projectRoot = "";
 			targets = (
 				EDF65E13D6373F6124648224 /* CreatorCapture */,
+				4D66DFF563BC4AB27A006DCA /* CreatorCaptureWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -138,19 +216,39 @@
 				3BE24C0721825050D9F9DAAB /* CreatorCaptureApp.swift in Sources */,
 				496D1E130BD30DA91DB27AA4 /* CreatorCaptureModels.swift in Sources */,
 				11D2DBDCA194F7ABDD0AAFD8 /* CreatorCaptureViews.swift in Sources */,
+				B23258D6A3222B84425EEB2B /* CreatorCaptureWidgetBridge.swift in Sources */,
 				9384D4BEBF2ED49A4BC52972 /* CreatorRAWCameraView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FE314689A24D50BC4CC47261 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6FBDA6BE2343CB0A0FB86EFE /* CreatorCaptureWidget.swift in Sources */,
+				C76E1113A50B80E9BE94C421 /* CreatorCaptureWidgetBridge.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		051503F2164BE26159A7ED2D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4D66DFF563BC4AB27A006DCA /* CreatorCaptureWidget */;
+			targetProxy = A9952E93E3FCDED6698A8EBC /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		09EE50187FD537CC3696B16A /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = CreatorCapture.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "CreatorCapture-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Creator Capture";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Capture a photo for the selected shot in Creator Capture.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record audio with a video clip you choose to capture.";
@@ -231,8 +329,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = CreatorCapture.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "CreatorCapture-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Creator Capture";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Capture a photo for the selected shot in Creator Capture.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record audio with a video clip you choose to capture.";
@@ -246,6 +346,46 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.isaiahdupree.creatorcapture;
 				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AB8F98A67F400AEAD478A6A9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widget/CreatorCaptureWidget.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier = "com.apple.widgetkit-extension";
+				INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass = "$(PRODUCT_MODULE_NAME).CreatorCaptureWidgetBundle";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.isaiahdupree.creatorcapture.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BD03675671D3CD29927E17EE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widget/CreatorCaptureWidget.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier = "com.apple.widgetkit-extension";
+				INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass = "$(PRODUCT_MODULE_NAME).CreatorCaptureWidgetBundle";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.isaiahdupree.creatorcapture.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -324,6 +464,15 @@
 			buildConfigurations = (
 				89AC86E5764027AE45299463 /* Debug */,
 				09EE50187FD537CC3696B16A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		60A4F1F212D889D848E22D4E /* Build configuration list for PBXNativeTarget "CreatorCaptureWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BD03675671D3CD29927E17EE /* Debug */,
+				AB8F98A67F400AEAD478A6A9 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

@@ -3,6 +3,7 @@ import AVFoundation
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
+import WidgetKit
 
 #if compiler(>=6.4) && canImport(FoundationModels)
 import FoundationModels
@@ -291,6 +292,7 @@ final class CreatorCaptureStore: ObservableObject {
             canWriteIndex = false
             errorMessage = error.localizedDescription
         }
+        publishWidgetSnapshot()
     }
 
     func project(id: UUID) -> CaptureProject? {
@@ -629,6 +631,20 @@ final class CreatorCaptureStore: ObservableObject {
         encoder.dateEncodingStrategy = .iso8601
         try encoder.encode(newProjects).write(to: indexURL, options: .atomic)
         projects = newProjects.sorted { $0.updatedAt > $1.updatedAt }
+        publishWidgetSnapshot()
+    }
+
+    private func publishWidgetSnapshot() {
+        let snapshot = CreatorCaptureWidgetSnapshot(
+            projectCount: projects.count,
+            shotCount: projects.reduce(0) { $0 + $1.shots.count },
+            mediaCount: projects.reduce(0) { count, project in
+                count + project.shots.reduce(0) { $0 + $1.mediaAssets.count }
+            },
+            isAvailable: canWriteIndex
+        )
+        CreatorCaptureWidgetBridge.write(snapshot)
+        WidgetCenter.shared.reloadTimelines(ofKind: CreatorCaptureWidgetBridge.kind)
     }
 
     private func appendAsset(_ asset: CaptureMediaAsset, projectID: UUID, shotID: UUID) throws {

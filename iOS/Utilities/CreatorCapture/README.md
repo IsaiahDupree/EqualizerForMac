@@ -38,7 +38,13 @@ index. File handoff, camera, Photos picker, and model availability still need
 supported-runtime review. The DNG handoff and RAW capture have only been
 compiled on Mac; their runtime behavior has not been verified.
 
-Apple references: [AVCapturePhotoOutput](https://developer.apple.com/documentation/avfoundation/avcapturephotooutput), [RAW pixel formats](https://developer.apple.com/documentation/avfoundation/avcapturephotooutput/supportedrawphotopixelformattypes%28for%3A%29), [maximum photo dimensions](https://developer.apple.com/documentation/avfoundation/avcapturephotooutput/maxphotodimensions), [DNG uniform type](https://developer.apple.com/documentation/uniformtypeidentifiers/uttype-swift.struct/dng).
+The Creator Capture Home Screen widget shows only aggregate project, shot, and
+media counts. It shares those integers and a library-availability flag through
+an App Group; it never shares project names, briefs, shot titles, or images. The
+widget opens the app's shoot list. Entitlement registration, widget refresh,
+and deep-link behavior require supported-runtime validation.
+
+Apple references: [AVCapturePhotoOutput](https://developer.apple.com/documentation/avfoundation/avcapturephotooutput), [RAW pixel formats](https://developer.apple.com/documentation/avfoundation/avcapturephotooutput/supportedrawphotopixelformattypes%28for%3A%29), [maximum photo dimensions](https://developer.apple.com/documentation/avfoundation/avcapturephotooutput/maxphotodimensions), [DNG uniform type](https://developer.apple.com/documentation/uniformtypeidentifiers/uttype-swift.struct/dng), [WidgetKit](https://developer.apple.com/documentation/widgetkit).
 
 ## Build
 
@@ -56,7 +62,9 @@ bash iOS/build-utilities.sh
 ```
 
 The project, shot list, multi-media import, previews, local storage, transfer,
-and CSV export target iOS 17. On-device scene suggestions are gated to iOS 27.
+CSV export, and count-only widget target iOS 17. On-device scene suggestions
+are gated to iOS 27.
 A Mac build confirms compilation only; it does not verify device-specific
 camera behavior, share-sheet discovery, import completion, Foundation Models
-availability, or suggestion quality.
+availability, suggestion quality, App Group entitlement provisioning, widget
+refresh, or widget-to-app navigation.
