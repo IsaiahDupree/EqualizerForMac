@@ -27,6 +27,13 @@ the item's editable recognized-text field remains independent of the source
 photo. The app does not estimate value, authenticate collectibles, or assess
 condition.
 
+The App Shortcut “Find Saved Inventory Items” searches the local saved fields
+when the user invokes it from Siri or Shortcuts. It returns up to five item
+names and categories; it does not include serial numbers, locations, notes, or
+recognized label text in the response. Inventory records are not automatically
+indexed in Spotlight, and the intent does not send a query or record to a
+network service.
+
 ## Build
 
 From the Software workspace root:
@@ -46,5 +53,5 @@ The catalog, multi-photo import, local OCR, category/location browse filters,
 label matching, camera capture, and export target iOS 17. Field suggestions
 require iOS 27 and an available vision-capable system language model. Mac
 compilation confirms source/API compatibility only; camera, picker, OCR
-accuracy, share-sheet delivery, model availability, and output quality need
-supported-runtime review.
+accuracy, share-sheet delivery, model availability, output quality, and the
+Siri/Shortcuts system invocation need supported-runtime review.

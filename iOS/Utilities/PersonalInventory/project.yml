@@ -30,6 +30,7 @@ targets:
       - sdk: ImageIO.framework
       - sdk: Vision.framework
       - sdk: UniformTypeIdentifiers.framework
+      - sdk: AppIntents.framework
 schemes:
   PersonalInventory:
     build:

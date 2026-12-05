@@ -7,9 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		139D69D0604B90D917131C2F /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2F1F942CEDFC9DCB559069AB /* AppIntents.framework */; };
 		6E94A270D767E16F8A7D915A /* InventoryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 924F293B5905971BE15AD301 /* InventoryModels.swift */; };
 		700CE9359F951936F491C043 /* PhotosUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8154EE0383EFCD7F4A7FAC4E /* PhotosUI.framework */; };
 		7DD2CC446F067972B546111A /* PersonalInventoryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 667EA8DCFC066264E6AC3A72 /* PersonalInventoryApp.swift */; };
+		88B9D6788D38485CDACB0D2B /* PersonalInventoryAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2248E423B43047C502433449 /* PersonalInventoryAppIntents.swift */; };
 		8E694DF9314C964D3250B0D4 /* ImageIO.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8D6C867B365BFD26540B7C03 /* ImageIO.framework */; };
 		B3EB6E65E579BD1785ACC413 /* Vision.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D093792B82C4954D84461F54 /* Vision.framework */; };
 		EA592849B95C6210B0C3619E /* InventoryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 638ADC175B7CC313DA5CA175 /* InventoryViews.swift */; };
@@ -17,6 +19,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		2248E423B43047C502433449 /* PersonalInventoryAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalInventoryAppIntents.swift; sourceTree = "<group>"; };
+		2F1F942CEDFC9DCB559069AB /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		3F446C1268EA29EB5E2D1782 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
 		638ADC175B7CC313DA5CA175 /* InventoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InventoryViews.swift; sourceTree = "<group>"; };
 		667EA8DCFC066264E6AC3A72 /* PersonalInventoryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalInventoryApp.swift; sourceTree = "<group>"; };
@@ -36,6 +40,7 @@
 				8E694DF9314C964D3250B0D4 /* ImageIO.framework in Frameworks */,
 				B3EB6E65E579BD1785ACC413 /* Vision.framework in Frameworks */,
 				FE10684F5C1EA0E19BD0F182 /* UniformTypeIdentifiers.framework in Frameworks */,
+				139D69D0604B90D917131C2F /* AppIntents.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -45,6 +50,7 @@
 		11DB4261982EF18001135211 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				2F1F942CEDFC9DCB559069AB /* AppIntents.framework */,
 				8D6C867B365BFD26540B7C03 /* ImageIO.framework */,
 				8154EE0383EFCD7F4A7FAC4E /* PhotosUI.framework */,
 				3F446C1268EA29EB5E2D1782 /* UniformTypeIdentifiers.framework */,
@@ -68,6 +74,7 @@
 				924F293B5905971BE15AD301 /* InventoryModels.swift */,
 				638ADC175B7CC313DA5CA175 /* InventoryViews.swift */,
 				667EA8DCFC066264E6AC3A72 /* PersonalInventoryApp.swift */,
+				2248E423B43047C502433449 /* PersonalInventoryAppIntents.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -139,6 +146,7 @@
 				6E94A270D767E16F8A7D915A /* InventoryModels.swift in Sources */,
 				EA592849B95C6210B0C3619E /* InventoryViews.swift in Sources */,
 				7DD2CC446F067972B546111A /* PersonalInventoryApp.swift in Sources */,
+				88B9D6788D38485CDACB0D2B /* PersonalInventoryAppIntents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

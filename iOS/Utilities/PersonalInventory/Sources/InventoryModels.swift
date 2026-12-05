@@ -323,8 +323,12 @@ enum InventoryFieldSuggester {
 
 @MainActor
 final class InventoryStore: ObservableObject {
+    static let shared = InventoryStore()
+
     @Published private(set) var items: [InventoryItem] = []
     @Published var errorMessage: String?
+
+    var canSearchWithIntent: Bool { canWriteIndex }
 
     private let fileManager = FileManager.default
     private let directory: URL
@@ -348,6 +352,33 @@ final class InventoryStore: ObservableObject {
 
     func item(id: UUID) -> InventoryItem? {
         items.first { $0.id == id }
+    }
+
+    func findIntentMatches(for query: String, limit: Int = 5) -> [InventoryItem] {
+        let normalizedQuery = query.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+        let terms = Set(normalizedQuery.split { !$0.isLetter && !$0.isNumber }.map(String.init).filter { $0.count >= 2 })
+        guard !terms.isEmpty else { return [] }
+
+        return items.compactMap { item -> (InventoryItem, Int)? in
+            let searchable = item.searchableText
+                .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+            let matchedTerms = terms.filter { searchable.range(of: $0) != nil }
+            guard matchedTerms.count == terms.count else { return nil }
+
+            let itemName = item.name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+            let nameScore = terms.reduce(into: 0) { score, term in
+                if itemName.range(of: term) != nil { score += 4 }
+            }
+            let exactNameScore = itemName == normalizedQuery ? 20 : 0
+            return (item, exactNameScore + nameScore + matchedTerms.count)
+        }
+        .sorted { left, right in
+            if left.1 != right.1 { return left.1 > right.1 }
+            if left.0.updatedAt != right.0.updatedAt { return left.0.updatedAt > right.0.updatedAt }
+            return left.0.name.localizedCaseInsensitiveCompare(right.0.name) == .orderedAscending
+        }
+        .prefix(max(1, limit))
+        .map(\.0)
     }
 
     func imageURL(for item: InventoryItem) -> URL? {
