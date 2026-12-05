@@ -18,20 +18,49 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.pocketbrief
+        CODE_SIGN_ENTITLEMENTS: PocketBrief.entitlements
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Pocket Brief
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+    info:
+      path: PocketBrief-Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleURLName: com.isaiahdupree.pocketbrief
+            CFBundleURLSchemes:
+              - pocketbrief
     dependencies:
       - sdk: AppIntents.framework
       - sdk: CoreSpotlight.framework
       - sdk: FoundationModels.framework
       - sdk: PDFKit.framework
       - sdk: UniformTypeIdentifiers.framework
+      - sdk: WidgetKit.framework
+      - target: PocketBriefWidget
+  PocketBriefWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+      - path: Sources/PocketBriefWidgetBridge.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.pocketbrief.widget
+        CODE_SIGN_ENTITLEMENTS: Widget/PocketBriefWidget.entitlements
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PocketBriefWidgetBundle
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    dependencies:
+      - sdk: AppIntents.framework
+      - sdk: WidgetKit.framework
 schemes:
   PocketBrief:
     build:
       targets:
         PocketBrief: all
+        PocketBriefWidget: all

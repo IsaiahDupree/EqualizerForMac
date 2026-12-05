@@ -1,5 +1,6 @@
 import Foundation
 import CoreSpotlight
+import WidgetKit
 
 enum PocketBriefSpotlight {
     static let indexName = "com.isaiahdupree.pocketbrief.documents"
@@ -46,6 +47,7 @@ final class PocketBriefStore: ObservableObject {
         if spotlightEnabled {
             Task { await rebuildSpotlightIndex() }
         }
+        publishWidgetSnapshot()
     }
 
     func importDocuments(from urls: [URL]) async {
@@ -95,6 +97,7 @@ final class PocketBriefStore: ObservableObject {
                 let updated = ([document] + documents).sorted { $0.importedAt > $1.importedAt }
                 try writeLibrary(updated)
                 documents = updated
+                publishWidgetSnapshot()
                 if spotlightEnabled { await rebuildSpotlightIndex() }
             } catch {
                 if let importedSourceURL { try? fileManager.removeItem(at: importedSourceURL) }
@@ -135,6 +138,7 @@ final class PocketBriefStore: ObservableObject {
         do {
             try writeLibrary(updated)
             documents = updated
+            publishWidgetSnapshot()
             return true
         } catch {
             errorMessage = "Could not save the brief: \(error.localizedDescription)"
@@ -176,6 +180,7 @@ final class PocketBriefStore: ObservableObject {
         do {
             try writeLibrary(updated)
             documents = updated
+            publishWidgetSnapshot()
             let sourceURL = sourceDirectory.appending(path: URL(fileURLWithPath: document.storedFilename).lastPathComponent)
             let textURL = textDirectory.appending(path: URL(fileURLWithPath: document.extractedTextFilename).lastPathComponent)
             do {
@@ -201,6 +206,17 @@ final class PocketBriefStore: ObservableObject {
         let data = try encoder.encode(PocketBriefLibrary(documents: documents))
         try data.write(to: libraryURL, options: .atomic)
         try applyPrivateStorage(to: libraryURL)
+    }
+
+    private func publishWidgetSnapshot() {
+        let latest = documents.first
+        PocketBriefWidgetBridge.write(
+            PocketBriefWidgetSnapshot(
+                hasDocument: latest != nil,
+                hasBrief: !(latest?.summary.isEmpty ?? true)
+            )
+        )
+        WidgetCenter.shared.reloadTimelines(ofKind: PocketBriefWidgetBridge.kind)
     }
 
     private func applyPrivateStorage(to url: URL) throws {

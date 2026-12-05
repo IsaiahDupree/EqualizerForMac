@@ -108,6 +108,21 @@ struct PocketBriefHomeView: View {
                 navigationPath = [id]
                 store.clearNavigationRequest()
             }
+            .onOpenURL { url in
+                guard url.scheme == "pocketbrief" else { return }
+                switch url.host {
+                case "import":
+                    isImporting = true
+                case "latest":
+                    if let latest = store.documents.first {
+                        store.open(latest)
+                    } else {
+                        isImporting = true
+                    }
+                default:
+                    break
+                }
+            }
         }
     }
 }
