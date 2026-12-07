@@ -178,13 +178,13 @@ enum InventoryError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidImage:
-            return "Personal Inventory couldn't read that image. Choose another image or take a new photo."
+            return "Item Cabinet couldn't read that image. Choose another image or take a new photo."
         case .imageEncodingFailed:
-            return "Personal Inventory couldn't prepare a private image copy."
+            return "Item Cabinet couldn't prepare a private image copy."
         case .missingItem:
             return "This item is no longer in the inventory. Return to the list and try again."
         case .damagedLibrary:
-            return "The saved inventory index could not be read. Personal Inventory kept the original file and will not overwrite it."
+            return "The saved inventory index could not be read. Item Cabinet kept the original file and will not overwrite it."
         case .missingName:
             return "Enter an item name before saving."
         case let .modelUnavailable(message):

@@ -55,7 +55,7 @@ struct ReceiptLibraryView: View {
                     }
                 }
             }
-            .navigationTitle("Receipt Vault")
+            .navigationTitle("Gear Archive")
             .navigationDestination(for: UUID.self) { id in
                 ReceiptDetailView(entryID: id)
             }
@@ -85,7 +85,7 @@ struct ReceiptLibraryView: View {
                 .environmentObject(store)
             }
             .alert(
-                "Receipt Vault",
+                "Gear Archive",
                 isPresented: Binding(
                     get: { store.errorMessage != nil },
                     set: { if !$0 { store.errorMessage = nil } }
@@ -206,7 +206,7 @@ private struct ReceiptCaptureView: View {
                     ContentUnavailableView(
                         "Choose a receipt image",
                         systemImage: "doc.text.viewfinder",
-                        description: Text("Receipt Vault keeps a private copy and reads printed text locally.")
+                        description: Text("Gear Archive keeps a private copy and reads printed text locally.")
                     )
                     PhotosPicker(selection: $selectedPhoto, matching: .images) {
                         Label("Choose from Photos", systemImage: "photo")
@@ -567,7 +567,7 @@ private struct ReceiptDetailView: View {
                     }
                     Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text("This removes the saved details and Receipt Vault's private image copy.")
+                    Text("This removes the saved details and Gear Archive's private image copy.")
                 }
             } else {
                 ContentUnavailableView("Receipt not found", systemImage: "receipt")

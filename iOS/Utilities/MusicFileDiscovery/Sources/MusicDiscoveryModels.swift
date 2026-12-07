@@ -112,9 +112,9 @@ enum DiscoveryError: LocalizedError {
         case .missingAudio:
             return "The saved audio file is missing. Import the track again to continue."
         case .unsupportedLibraryVersion:
-            return "This library was saved by a newer app version. Update Music File Discovery before changing it."
+            return "This library was saved by a newer app version. Update TuneIndex before changing it."
         case .damagedLibrary:
-            return "The saved library index could not be read. Music File Discovery kept the original and will not overwrite it."
+            return "The saved library index could not be read. TuneIndex kept the original and will not overwrite it."
         case .currentSDKRequired:
             return "Music Understanding analysis requires an iOS 27 SDK. File import and library search remain available."
         case .ios27Required:

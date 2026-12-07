@@ -16,7 +16,7 @@ struct RAWStudioHomeView: View {
                 }
             }
             .background(Color(red: 0.055, green: 0.07, blue: 0.078))
-            .navigationTitle("RAW Studio")
+            .navigationTitle("DNG Desk")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -40,7 +40,7 @@ struct RAWStudioHomeView: View {
                     }
                 }
             }
-            .alert("RAW Studio", isPresented: errorIsPresented) {
+            .alert("DNG Desk", isPresented: errorIsPresented) {
                 Button("OK", role: .cancel) { store.clearError() }
             } message: {
                 Text(store.errorMessage ?? "")
@@ -82,7 +82,7 @@ struct RAWStudioHomeView: View {
             } header: {
                 Text("LOCAL RAW LIBRARY")
             } footer: {
-                Text("Original files stay in RAW Studio's protected app storage. Export creates a separate JPEG only when you ask for it.")
+                Text("Original files stay in DNG Desk's protected app storage. Export creates a separate JPEG only when you ask for it.")
             }
         }
         .scrollContentBackground(.hidden)
@@ -203,7 +203,7 @@ private struct RAWStudioDetailView: View {
         }
         .task(id: photoID) { store.select(photoID) }
         .confirmationDialog(
-            "Delete this RAW copy from RAW Studio?",
+            "Delete this RAW copy from DNG Desk?",
             isPresented: $showingDeleteConfirmation,
             titleVisibility: .visible
         ) {
@@ -214,7 +214,7 @@ private struct RAWStudioDetailView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("The original file you imported is unchanged. This removes only RAW Studio's private copy.")
+            Text("The original file you imported is unchanged. This removes only DNG Desk's private copy.")
         }
         .fileExporter(
             isPresented: $isExporting,

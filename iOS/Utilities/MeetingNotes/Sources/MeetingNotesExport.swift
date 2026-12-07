@@ -3,7 +3,7 @@ import Foundation
 enum MeetingNotesExport {
     static func text(for session: MeetingSession, summaryIsCurrent: Bool) -> String {
         var lines = [
-            "Clear Record meeting notes",
+            "ConsentTape meeting notes",
             "",
             clean(session.title),
             "Recorded: \(session.createdAt.formatted(date: .long, time: .shortened))",

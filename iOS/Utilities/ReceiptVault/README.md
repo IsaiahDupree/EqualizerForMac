@@ -1,6 +1,6 @@
-# Receipt Vault
+# Gear Archive
 
-Receipt Vault keeps receipt details and warranty dates in a local library. The
+Gear Archive keeps receipt details and warranty dates in a local library. The
 person selects an image from Photos or takes a receipt photo. Vision reads text
 on device; the review form lets the person edit the merchant, purchase date,
 total, currency, items, notes, and optional warranty end date before saving.
@@ -14,7 +14,7 @@ private Images directory. The app uses no network service and has no cloud
 model integration. iOS device-backup behavior follows the person's device
 backup settings. A person can explicitly share receipt details or export a CSV
 of the saved metadata. Exports omit OCR text and local image paths. Deleting a
-receipt requires confirmation and removes only the private Receipt Vault copy.
+receipt requires confirmation and removes only the private Gear Archive copy.
 
 The library searches merchant, purchase date text, total, currency, item text,
 notes, and OCR locally. Warranty dates show an in-app remaining/expired status;

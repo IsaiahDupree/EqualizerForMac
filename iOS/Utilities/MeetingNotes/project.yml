@@ -19,7 +19,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.MeetingNotes
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Clear Record
+        INFOPLIST_KEY_CFBundleDisplayName: ConsentTape
         INFOPLIST_KEY_NSMicrophoneUsageDescription: Record a meeting only after you confirm everyone present has agreed.
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Transcribe saved recordings on this device when on-device recognition is available.
         INFOPLIST_KEY_UILaunchScreen_Generation: YES

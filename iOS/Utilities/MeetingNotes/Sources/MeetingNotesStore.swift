@@ -41,7 +41,7 @@ final class MeetingNotesStore {
         do {
             try prepareLocalDirectory()
         } catch {
-            errorMessage = "Clear Record couldn't set its backup exclusion: \(error.localizedDescription)"
+            errorMessage = "ConsentTape couldn't set its backup exclusion: \(error.localizedDescription)"
         }
         loadIndex()
         for session in sessions {
@@ -636,7 +636,7 @@ private enum SessionIndexPersistenceError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .rollbackFailed(let save, let rollback):
-            "Clear Record could not save the session index (\(save)) or restore its previous contents (\(rollback)). The on-disk index may not match the previous state."
+            "ConsentTape could not save the session index (\(save)) or restore its previous contents (\(rollback)). The on-disk index may not match the previous state."
         }
     }
 }

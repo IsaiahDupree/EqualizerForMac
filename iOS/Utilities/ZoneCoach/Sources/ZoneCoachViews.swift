@@ -39,7 +39,7 @@ struct ZoneCoachHomeView: View {
 
                 Section {
                     Label {
-                        Text("Zone Coach is a personal training log, not medical advice. It displays HealthKit summaries or values you enter; it does not diagnose, prescribe intensity, or write health data.")
+                        Text("ZoneTrace is a personal training log, not medical advice. It displays HealthKit summaries or values you enter; it does not diagnose, prescribe intensity, or write health data.")
                     } icon: {
                         Image(systemName: "lock.shield.fill").foregroundStyle(accent)
                     }
@@ -50,7 +50,7 @@ struct ZoneCoachHomeView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .navigationTitle("Zone Coach")
+            .navigationTitle("ZoneTrace")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingManualLog = true } label: {
@@ -75,7 +75,7 @@ struct ZoneCoachHomeView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
             }
-            .alert("Zone Coach", isPresented: Binding(
+            .alert("ZoneTrace", isPresented: Binding(
                 get: { store.errorMessage != nil },
                 set: { if !$0 { store.errorMessage = nil } }
             )) {
@@ -130,7 +130,7 @@ struct ZoneCoachHomeView: View {
                     Label(store.isRequestingAccess ? "Connecting…" : "Connect Apple Health", systemImage: "heart.text.square")
                 }
                 .disabled(store.isRequestingAccess)
-                Text("You choose whether to allow access. Zone Coach requests read access to workouts, heart rate, and cycling power. It never writes to HealthKit.")
+                Text("You choose whether to allow access. ZoneTrace requests read access to workouts, heart rate, and cycling power. It never writes to HealthKit.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else if store.didRequestAccess && HKHealthStore.isHealthDataAvailable() {

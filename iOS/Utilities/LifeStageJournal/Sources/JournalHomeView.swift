@@ -68,7 +68,7 @@ struct JournalHomeView: View {
                     Text("Privacy")
                 }
             }
-            .navigationTitle("LifeStage Journal")
+            .navigationTitle("Meno Notes")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

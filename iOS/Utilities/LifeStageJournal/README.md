@@ -1,4 +1,4 @@
-# LifeStage Journal
+# Meno Notes
 
 A private local journal for notes a person chooses to record about their own experience. It can also request read-only access to the iOS 27 HealthKit menopausal-state and bleeding-after-menopause categories.
 

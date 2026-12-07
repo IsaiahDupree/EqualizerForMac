@@ -25,7 +25,7 @@ struct TranscribeLatestMeetingIntent: AppIntent {
             return .result(dialog: "Create a consented recording before requesting a transcript.")
         }
         guard latest.transcript.isEmpty else {
-            return .result(dialog: "The newest session already has a transcript. Edit or share it in Clear Record.")
+            return .result(dialog: "The newest session already has a transcript. Edit or share it in ConsentTape.")
         }
 
         let localeIdentifier = UserDefaults.standard.string(
@@ -35,9 +35,9 @@ struct TranscribeLatestMeetingIntent: AppIntent {
 
         guard let updated = store.sessions.first(where: { $0.id == latest.id }),
               !updated.transcript.isEmpty else {
-            return .result(dialog: "On-device transcription did not complete. Open Clear Record to review the status.")
+            return .result(dialog: "On-device transcription did not complete. Open ConsentTape to review the status.")
         }
-        return .result(dialog: "Transcript saved on this device. Review it in Clear Record.")
+        return .result(dialog: "Transcript saved on this device. Review it in ConsentTape.")
     }
 }
 
@@ -67,7 +67,7 @@ struct DraftLatestMeetingSummaryIntent: AppIntent {
             return .result(dialog: "Wait for transcription to finish before preparing a summary.")
         }
         guard store.pendingShortcutSummaryDraft == nil else {
-            return .result(dialog: "Review or discard the open summary draft in Clear Record first.")
+            return .result(dialog: "Review or discard the open summary draft in ConsentTape first.")
         }
         guard let latest = store.sessions.first else {
             return .result(dialog: "Create and save a consented recording before requesting a summary.")
@@ -88,14 +88,14 @@ struct DraftLatestMeetingSummaryIntent: AppIntent {
                 transcriptSnapshot: transcriptSnapshot,
                 summary: summary
             ) else {
-                return .result(dialog: "Clear Record could not stage this draft. Open the app to review the current transcript and any open draft.")
+                return .result(dialog: "ConsentTape could not stage this draft. Open the app to review the current transcript and any open draft.")
             }
-            return .result(dialog: "A local summary draft is ready to review in Clear Record. It has not been saved.")
+            return .result(dialog: "A local summary draft is ready to review in ConsentTape. It has not been saved.")
         } catch is CancellationError {
             return .result(dialog: "Summary drafting was cancelled. No summary was saved.")
         } catch {
             store.errorMessage = error.localizedDescription
-            return .result(dialog: "Clear Record could not prepare the summary. Open the app to review the status.")
+            return .result(dialog: "ConsentTape could not prepare the summary. Open the app to review the status.")
         }
     }
 }

@@ -56,15 +56,15 @@ enum RAWStudioError: LocalizedError {
         case .cannotDecode:
             return "Core Image could not decode this RAW file. It may use an unsupported camera format or require a system decoder resource that is not available yet."
         case .cannotRender:
-            return "RAW Studio could not render this image. The original private copy is still in your library."
+            return "DNG Desk could not render this image. The original private copy is still in your library."
         case .missingPhoto:
-            return "This RAW photo is no longer in the RAW Studio library."
+            return "This RAW photo is no longer in the DNG Desk library."
         case .damagedLibrary:
-            return "The RAW Studio library index could not be read. The app kept the source files and will not replace the damaged index."
+            return "The DNG Desk library index could not be read. The app kept the source files and will not replace the damaged index."
         case .cannotExport:
-            return "RAW Studio could not create a JPEG export. Your RAW source remains unchanged."
+            return "DNG Desk could not create a JPEG export. Your RAW source remains unchanged."
         case .fileTooLarge:
-            return "This RAW file is larger than RAW Studio's 512 MB per-file import limit."
+            return "This RAW file is larger than DNG Desk's 512 MB per-file import limit."
         }
     }
 }

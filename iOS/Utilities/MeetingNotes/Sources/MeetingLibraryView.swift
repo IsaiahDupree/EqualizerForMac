@@ -35,7 +35,7 @@ struct MeetingLibraryView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase != .active && store.isRecording {
                     store.stopRecording()
-                    store.errorMessage = "Recording stopped when Clear Record left the foreground. The saved portion is in your sessions."
+                    store.errorMessage = "Recording stopped when ConsentTape left the foreground. The saved portion is in your sessions."
                 }
             }
             .onChange(of: store.isRecording) { _, isRecording in

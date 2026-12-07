@@ -1,0 +1,821 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-07T01:51:13.758Z",
+  "method": "Top 10 result title exact-match check using direct public Apple search and local google-play-scraper search",
+  "paidProvidersUsed": false,
+  "limitation": "A negative match means only that no exact title appeared in these US top-10 result sets at capture time. This is not a full catalog lookup, domain check, company-name check, or legal/trademark clearance.",
+  "records": [
+    {
+      "project": "ScreenshotScout",
+      "name": "Screenshot Scout",
+      "locale": "en-US",
+      "apple": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "Scout Legend",
+            "developer": "x2line.com LLC",
+            "url": "https://apps.apple.com/us/app/scout-legend/id946917921?uo=4"
+          },
+          {
+            "title": "ScreenStack Screenshot Manager",
+            "developer": "江 吴",
+            "url": "https://apps.apple.com/us/app/screenstack-screenshot-manager/id6779945767?uo=4"
+          },
+          {
+            "title": "Path to Eagle Scout",
+            "developer": "jakechasan.com",
+            "url": "https://apps.apple.com/us/app/path-to-eagle-scout/id656979577?uo=4"
+          },
+          {
+            "title": "Clutter - Screenshot Organizer",
+            "developer": "hayoung jin",
+            "url": "https://apps.apple.com/us/app/clutter-screenshot-organizer/id6799858360?uo=4"
+          },
+          {
+            "title": "2638 Scout",
+            "developer": "Daniel Kosukhin",
+            "url": "https://apps.apple.com/us/app/2638-scout/id1460336620?uo=4"
+          }
+        ]
+      },
+      "google": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "Scout’d: Your Football Journey",
+            "developer": "Scout'd",
+            "url": "https://play.google.com/store/apps/details?id=uk.scoutd.scoutd"
+          },
+          {
+            "title": "Scout Elite Live",
+            "developer": "Rehlander Tech",
+            "url": "https://play.google.com/store/apps/details?id=com.scout_elite.live"
+          },
+          {
+            "title": "NS Volley Scout PRO",
+            "developer": "Nicola Salvaro",
+            "url": "https://play.google.com/store/apps/details?id=com.nscoachtools.nsvolleyscoutpro"
+          },
+          {
+            "title": "Screenshot touch",
+            "developer": "Daejeong Kim",
+            "url": "https://play.google.com/store/apps/details?id=com.mdiwebma.screenshot"
+          },
+          {
+            "title": "Quick Scout Volley",
+            "developer": "Dot Next",
+            "url": "https://play.google.com/store/apps/details?id=it.dotnext.volley"
+          }
+        ]
+      },
+      "capturedAt": "2026-12-07T01:51:00.794Z"
+    },
+    {
+      "project": "MeetingNotes",
+      "name": "ConsentTape",
+      "locale": "en-US",
+      "apple": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "Victory Shield",
+            "developer": "Covenant Eyes, Inc.",
+            "url": "https://apps.apple.com/us/app/victory-shield/id335318146?uo=4"
+          },
+          {
+            "title": "Lovense Remote",
+            "developer": "HYTTO PTE. LTD.",
+            "url": "https://apps.apple.com/us/app/lovense-remote/id1027312824?uo=4"
+          },
+          {
+            "title": "ConsentTap",
+            "developer": "almarcus rose",
+            "url": "https://apps.apple.com/us/app/consenttap/id6841193240?uo=4"
+          },
+          {
+            "title": "Fortify - Find Freedom",
+            "developer": "Impact Collective",
+            "url": "https://apps.apple.com/us/app/fortify-find-freedom/id1304648824?uo=4"
+          },
+          {
+            "title": "The NotME App",
+            "developer": "Not Me Limited Liability Company",
+            "url": "https://apps.apple.com/us/app/the-notme-app/id6745784550?uo=4"
+          }
+        ]
+      },
+      "google": {
+        "exactTitleInTop10": false,
+        "topResults": []
+      },
+      "capturedAt": "2026-12-07T01:51:01.305Z"
+    },
+    {
+      "project": "TrackStudy",
+      "name": "Track Study",
+      "locale": "en-US",
+      "apple": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "Focus To-Do: Focus Timer&Tasks",
+            "developer": "Shenzhen Tomato Software Technology Co., Ltd.",
+            "url": "https://apps.apple.com/us/app/focus-to-do-focus-timer-tasks/id966057213?uo=4"
+          },
+          {
+            "title": "Study Tracker Plus",
+            "developer": "Orhan Uzel",
+            "url": "https://apps.apple.com/us/app/study-tracker-plus/id6755781557?uo=4"
+          },
+          {
+            "title": "Study Tracker: Track & Compete",
+            "developer": "Roko Duvnjak",
+            "url": "https://apps.apple.com/us/app/study-tracker-track-compete/id6795456143?uo=4"
+          },
+          {
+            "title": "FLIP - Focus Timer for Study",
+            "developer": "Rinasoft Inc.",
+            "url": "https://apps.apple.com/us/app/flip-focus-timer-for-study/id1435127190?uo=4"
+          },
+          {
+            "title": "Study Timer - StudyFlow",
+            "developer": "kota tada",
+            "url": "https://apps.apple.com/us/app/study-timer-studyflow/id6755078518?uo=4"
+          }
+        ]
+      },
+      "google": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "Study Tracker & Timer: TrackIt",
+            "developer": "vinztech.app",
+            "url": "https://play.google.com/store/apps/details?id=app.vinztech.trackit"
+          },
+          {
+            "title": "YPT - Study Timer & Tracker",
+            "developer": "Pallo Inc",
+            "url": "https://play.google.com/store/apps/details?id=com.pallo.passiontimerscoped"
+          },
+          {
+            "title": "StudyTrack: Study Timer",
+            "developer": "DD Tech Studio",
+            "url": "https://play.google.com/store/apps/details?id=com.deepakdhanoliya9131.StudyTrack"
+          },
+          {
+            "title": "My Study Life - School Planner",
+            "developer": "My Study Life, Ltd.",
+            "url": "https://play.google.com/store/apps/details?id=com.virblue.mystudylife"
+          },
+          {
+            "title": "Focus Track - Study Timer",
+            "developer": "OkithM",
+            "url": "https://play.google.com/store/apps/details?id=com.okithm.focustrack"
+          }
+        ]
+      },
+      "capturedAt": "2026-12-07T01:51:01.570Z"
+    },
+    {
+      "project": "MusicFileDiscovery",
+      "name": "TuneIndex",
+      "locale": "en-US",
+      "apple": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "Pano Tuner Lite",
+            "developer": "Kaleloft Limited Liability Company",
+            "url": "https://apps.apple.com/us/app/pano-tuner-lite/id449780743?uo=4"
+          },
+          {
+            "title": "The Metronome by Soundbrenner",
+            "developer": "Soundbrenner",
+            "url": "https://apps.apple.com/us/app/the-metronome-by-soundbrenner/id1048954353?uo=4"
+          },
+          {
+            "title": "Guitar Tuner",
+            "developer": "Alvin Yu",
+            "url": "https://apps.apple.com/us/app/guitar-tuner/id310457191?uo=4"
+          },
+          {
+            "title": "n-Track Tuner",
+            "developer": "n-Track S.r.l.",
+            "url": "https://apps.apple.com/us/app/n-track-tuner/id409786458?uo=4"
+          },
+          {
+            "title": "Metronome Tuner | Practice+",
+            "developer": "Dynamic App Design LLC",
+            "url": "https://apps.apple.com/us/app/metronome-tuner-practice/id858142974?uo=4"
+          }
+        ]
+      },
+      "google": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "TuneIn Radio: Music & Sports",
+            "developer": "TuneIn Inc",
+            "url": "https://play.google.com/store/apps/details?id=tunein.player"
+          },
+          {
+            "title": "Tanatodex",
+            "developer": "Fernando Cabral",
+            "url": "https://play.google.com/store/apps/details?id=com.aistudio.tanatopro.hvxlkz"
+          },
+          {
+            "title": "TypeDex - Quick Type Chart",
+            "developer": "IntoTheCloud",
+            "url": "https://play.google.com/store/apps/details?id=xyz.intothecloud.typedex"
+          },
+          {
+            "title": "PrüfDex: DGUV-V3-Geräteprüfung",
+            "developer": "Dexware",
+            "url": "https://play.google.com/store/apps/details?id=de.pruefdex.app"
+          },
+          {
+            "title": "TouchTunes: Bar Jukebox",
+            "developer": "TouchTunes Music Company, LLC",
+            "url": "https://play.google.com/store/apps/details?id=com.touchtunes.android"
+          }
+        ]
+      },
+      "capturedAt": "2026-12-07T01:51:02.073Z"
+    },
+    {
+      "project": "SpokenStudy",
+      "name": "Spoken Study",
+      "locale": "en-US",
+      "apple": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "Spoken Gospel",
+            "developer": "Spoken Gospel",
+            "url": "https://apps.apple.com/us/app/spoken-gospel/id6751741948?uo=4"
+          },
+          {
+            "title": "ELSA Speak - English Learning",
+            "developer": "Elsa Corp",
+            "url": "https://apps.apple.com/us/app/elsa-speak-english-learning/id1083804886?uo=4"
+          },
+          {
+            "title": "Studocu: Notes & Practice",
+            "developer": "StuDocu",
+            "url": "https://apps.apple.com/us/app/studocu-notes-practice/id1460235511?uo=4"
+          },
+          {
+            "title": "StudyFetch: AI Tutor",
+            "developer": "Study Fetch",
+            "url": "https://apps.apple.com/us/app/studyfetch-ai-tutor/id6663574866?uo=4"
+          },
+          {
+            "title": "Notk: Study Buddy",
+            "developer": "Yahya Adem",
+            "url": "https://apps.apple.com/us/app/notk-study-buddy/id6751481106?uo=4"
+          }
+        ]
+      },
+      "google": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "ELSA Speak: English Learning",
+            "developer": "ELSA Speak",
+            "url": "https://play.google.com/store/apps/details?id=us.nobarriers.elsa"
+          },
+          {
+            "title": "Speak: Language Learning",
+            "developer": "Speakeasy Labs",
+            "url": "https://play.google.com/store/apps/details?id=com.selabs.speak"
+          },
+          {
+            "title": "Spoken english in 10 days",
+            "developer": "Old Gate",
+            "url": "https://play.google.com/store/apps/details?id=com.oldgate.spokenenglishin10days"
+          },
+          {
+            "title": "Alpha Spoken English app",
+            "developer": "English With Chintu",
+            "url": "https://play.google.com/store/apps/details?id=com.alpha.spoken.english"
+          },
+          {
+            "title": "Spoken – Tap to Talk AAC",
+            "developer": "Spoken Inc.",
+            "url": "https://play.google.com/store/apps/details?id=com.spoken.app"
+          }
+        ]
+      },
+      "capturedAt": "2026-12-07T01:51:02.600Z"
+    },
+    {
+      "project": "VideoStudy",
+      "name": "Video Study",
+      "locale": "en-US",
+      "apple": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "Pearson+ | Study Prep & eTexts",
+            "developer": "Pearson Education, Inc.",
+            "url": "https://apps.apple.com/us/app/pearson-study-prep-etexts/id1571362338?uo=4"
+          },
+          {
+            "title": "Video Player For All Format",
+            "developer": "DANIEL CHASE",
+            "url": "https://apps.apple.com/us/app/video-player-for-all-format/id6820940425?uo=4"
+          },
+          {
+            "title": "StoneNote - Video Study Notes",
+            "developer": "斯熠 巩",
+            "url": "https://apps.apple.com/us/app/stonenote-video-study-notes/id6479307006?uo=4"
+          },
+          {
+            "title": "Isotoon: Study Videos",
+            "developer": "pixelos app, Inc.",
+            "url": "https://apps.apple.com/us/app/isotoon-study-videos/id6821483559?uo=4"
+          },
+          {
+            "title": "Osmosis - Med School Study App",
+            "developer": "Knowledge Diffusion",
+            "url": "https://apps.apple.com/us/app/osmosis-med-school-study-app/id646540641?uo=4"
+          }
+        ]
+      },
+      "google": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "YouTube Studio",
+            "developer": "Google LLC",
+            "url": "https://play.google.com/store/apps/details?id=com.google.android.apps.youtube.creator"
+          },
+          {
+            "title": "StudyStream: Study Together",
+            "developer": "StudyStream",
+            "url": "https://play.google.com/store/apps/details?id=live.studystream.app"
+          },
+          {
+            "title": "StudyTube : No distractions",
+            "developer": "The CodeFuel",
+            "url": "https://play.google.com/store/apps/details?id=com.thecodefuel.studytube"
+          },
+          {
+            "title": "YPT - Study Timer & Tracker",
+            "developer": "Pallo Inc",
+            "url": "https://play.google.com/store/apps/details?id=com.pallo.passiontimerscoped"
+          },
+          {
+            "title": "YouTube",
+            "developer": "Google LLC",
+            "url": "https://play.google.com/store/apps/details?id=com.google.android.youtube"
+          }
+        ]
+      },
+      "capturedAt": "2026-12-07T01:51:09.043Z"
+    },
+    {
+      "project": "ZoneCoach",
+      "name": "ZoneTrace",
+      "locale": "en-US",
+      "apple": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "LocateFamily: Phone Tracker",
+            "developer": "Kinetix HK Limited",
+            "url": "https://apps.apple.com/us/app/locatefamily-phone-tracker/id6791110302?uo=4"
+          },
+          {
+            "title": "TrackView - Find My Phone",
+            "developer": "Cybrook Inc.",
+            "url": "https://apps.apple.com/us/app/trackview-find-my-phone/id947187941?uo=4"
+          },
+          {
+            "title": "Find my Family: Phone Tracking",
+            "developer": "LSV Consulting GmbH",
+            "url": "https://apps.apple.com/us/app/find-my-family-phone-tracking/id6754980032?uo=4"
+          },
+          {
+            "title": "GPS Phone Location Tracker",
+            "developer": "REIDXSOFT YAZILIM TICARET LIMITED SIRKETI",
+            "url": "https://apps.apple.com/us/app/gps-phone-location-tracker/id6501647089?uo=4"
+          },
+          {
+            "title": "Device Detector: Wifi Analyzer",
+            "developer": "长金 胡",
+            "url": "https://apps.apple.com/us/app/device-detector-wifi-analyzer/id1490361883?uo=4"
+          }
+        ]
+      },
+      "google": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "ZoneTrack: GPS Family Locator",
+            "developer": "Sai Jyothi App",
+            "url": "https://play.google.com/store/apps/details?id=com.zonetrack.gps.family.locator"
+          },
+          {
+            "title": "Zone Tag",
+            "developer": "Zone Tag",
+            "url": "https://play.google.com/store/apps/details?id=com.playzonetag.app"
+          },
+          {
+            "title": "ZoneTrainer: Zone 2 HR Coach",
+            "developer": "BenjaminJ",
+            "url": "https://play.google.com/store/apps/details?id=be.home.zonetrainer"
+          },
+          {
+            "title": "Zone 2 Heart Rate Training App",
+            "developer": "Wonkru",
+            "url": "https://play.google.com/store/apps/details?id=com.wonkru.heartzone"
+          },
+          {
+            "title": "MyTraces",
+            "developer": "SPOTTERON",
+            "url": "https://play.google.com/store/apps/details?id=com.spotteron.mytraces"
+          }
+        ]
+      },
+      "capturedAt": "2026-12-07T01:51:10.387Z"
+    },
+    {
+      "project": "LifeStageJournal",
+      "name": "Meno Notes",
+      "locale": "en-US",
+      "apple": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "FriendAdvent: Calendar & Notes",
+            "developer": "NoRank Labs LLC",
+            "url": "https://apps.apple.com/us/app/friendadvent-calendar-notes/id6841782906?uo=4"
+          },
+          {
+            "title": "Notes From The Senior Men",
+            "developer": "Sound Shore",
+            "url": "https://apps.apple.com/us/app/notes-from-the-senior-men/id6761847995?uo=4"
+          },
+          {
+            "title": "Mogged: Glow Up for Men",
+            "developer": "Metellus Productions LLC",
+            "url": "https://apps.apple.com/us/app/mogged-glow-up-for-men/id6748418458?uo=4"
+          },
+          {
+            "title": "men Notes",
+            "developer": "Adrian Jose Mejias Oliveros",
+            "url": "https://apps.apple.com/us/app/men-notes/id6798607396?uo=4"
+          },
+          {
+            "title": "Meno - Disappearing Notes",
+            "developer": "Juyeon Lee",
+            "url": "https://apps.apple.com/us/app/meno-disappearing-notes/id6790360673?uo=4"
+          }
+        ]
+      },
+      "google": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "Meno: Menopause Tracker & AI",
+            "developer": "TheOwlApp",
+            "url": "https://play.google.com/store/apps/details?id=com.menoai.app"
+          },
+          {
+            "title": "Menotracker",
+            "developer": "Menotracker",
+            "url": "https://play.google.com/store/apps/details?id=com.menotracker.prod"
+          },
+          {
+            "title": "Perimenopause Tracker Menolyn",
+            "developer": "AgemoWare LLC",
+            "url": "https://play.google.com/store/apps/details?id=com.agemoware.menolyn"
+          },
+          {
+            "title": "Menocle: Perimenopause Tracker",
+            "developer": "Lets burn fitness",
+            "url": "https://play.google.com/store/apps/details?id=com.menocle.app"
+          },
+          {
+            "title": "Meno",
+            "developer": "SOMEET TECHNOLOGY LIMITED",
+            "url": "https://play.google.com/store/apps/details?id=meno.sdb.kf"
+          }
+        ]
+      },
+      "capturedAt": "2026-12-07T01:51:11.256Z"
+    },
+    {
+      "project": "ReceiptVault",
+      "name": "Gear Archive",
+      "locale": "en-US",
+      "apple": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "Sweetwater Music & Audio Gear",
+            "developer": "Sweetwater",
+            "url": "https://apps.apple.com/us/app/sweetwater-music-audio-gear/id1448496608?uo=4"
+          },
+          {
+            "title": "Guitar Center: Shop Music Gear",
+            "developer": "Guitar Center, Inc.",
+            "url": "https://apps.apple.com/us/app/guitar-center-shop-music-gear/id1173029601?uo=4"
+          },
+          {
+            "title": "REI Co-op – Shop Outdoor Gear",
+            "developer": "Recreational Equipment, Inc",
+            "url": "https://apps.apple.com/us/app/rei-co-op-shop-outdoor-gear/id404849387?uo=4"
+          },
+          {
+            "title": "SidelineSwap",
+            "developer": "SidelineSwap, Inc",
+            "url": "https://apps.apple.com/us/app/sidelineswap/id1215421737?uo=4"
+          },
+          {
+            "title": "Backcountry - Outdoor Gear",
+            "developer": "Backcountry.com",
+            "url": "https://apps.apple.com/us/app/backcountry-outdoor-gear/id450920999?uo=4"
+          }
+        ]
+      },
+      "google": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "ZArchiver",
+            "developer": "ZDevs",
+            "url": "https://play.google.com/store/apps/details?id=ru.zdevs.zarchiver"
+          },
+          {
+            "title": "Archives - Islamic History",
+            "developer": "Affinity Labs LTD",
+            "url": "https://play.google.com/store/apps/details?id=ai.affinitylabs.archivesexpo"
+          },
+          {
+            "title": "Archive Watch",
+            "developer": "Learning is Change, Inc.",
+            "url": "https://play.google.com/store/apps/details?id=com.archivewatch.app"
+          },
+          {
+            "title": "Archivy  - file and archive",
+            "developer": "nyamix",
+            "url": "https://play.google.com/store/apps/details?id=com.nyamix.archivy"
+          },
+          {
+            "title": "Gear Heroes : Magic Defense",
+            "developer": "HIGHSCORE GAMES",
+            "url": "https://play.google.com/store/apps/details?id=casual.gear.defense.high"
+          }
+        ]
+      },
+      "capturedAt": "2026-12-07T01:51:11.877Z"
+    },
+    {
+      "project": "CreatorCapture",
+      "name": "Creator Capture",
+      "locale": "en-US",
+      "apple": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "CaptureMe Creator",
+            "developer": "MoveMe",
+            "url": "https://apps.apple.com/us/app/captureme-creator/id1628111510?uo=4"
+          },
+          {
+            "title": "Capture-Gif Maker & Creator",
+            "developer": "vpn fast",
+            "url": "https://apps.apple.com/us/app/capture-gif-maker-creator/id1567788376?uo=4"
+          },
+          {
+            "title": "Facebook Creator Studio",
+            "developer": "Meta Platforms, Inc.",
+            "url": "https://apps.apple.com/us/app/facebook-creator-studio/id6761864604?uo=4"
+          },
+          {
+            "title": "Polycam 3D Scanner & Modeling",
+            "developer": "Polycam Inc.",
+            "url": "https://apps.apple.com/us/app/polycam-3d-scanner-modeling/id1532482376?uo=4"
+          },
+          {
+            "title": "Creator Camera: Dual Capture",
+            "developer": "Davide Mastricci",
+            "url": "https://apps.apple.com/us/app/creator-camera-dual-capture/id6792373854?uo=4"
+          }
+        ]
+      },
+      "google": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "Captures : Video Creator",
+            "developer": "DSHG Sonic LLC",
+            "url": "https://play.google.com/store/apps/details?id=com.captures.app"
+          },
+          {
+            "title": "Screenshot Capture - Auto Crop",
+            "developer": "CloudEx Inc.",
+            "url": "https://play.google.com/store/apps/details?id=jp.snowlife01.android.screenshot_trial"
+          },
+          {
+            "title": "Capture Notes: Pin Screenshot",
+            "developer": "Zerogic Inc.",
+            "url": "https://play.google.com/store/apps/details?id=com.frzinapps.allpopup"
+          },
+          {
+            "title": "Capture: Shared Event Albums",
+            "developer": "QualityWize",
+            "url": "https://play.google.com/store/apps/details?id=com.qualitywize.pover"
+          },
+          {
+            "title": "Screenshot Capture & Editor",
+            "developer": "UtilitySoft Labs",
+            "url": "https://play.google.com/store/apps/details?id=com.golemapps.screenshotLite"
+          }
+        ]
+      },
+      "capturedAt": "2026-12-07T01:51:12.146Z"
+    },
+    {
+      "project": "PersonalInventory",
+      "name": "Item Cabinet",
+      "locale": "en-US",
+      "apple": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "Blueprint: Cabinet Design",
+            "developer": "Artisans 3D EOOD",
+            "url": "https://apps.apple.com/us/app/blueprint-cabinet-design/id6760829779?uo=4"
+          },
+          {
+            "title": "Crate & Barrel",
+            "developer": "Crate and Barrel",
+            "url": "https://apps.apple.com/us/app/crate-barrel/id529356019?uo=4"
+          },
+          {
+            "title": "Rooms To Go",
+            "developer": "ROOMS TO GO",
+            "url": "https://apps.apple.com/us/app/rooms-to-go/id898852501?uo=4"
+          },
+          {
+            "title": "AllModern",
+            "developer": "Wayfair LLC",
+            "url": "https://apps.apple.com/us/app/allmodern/id975190420?uo=4"
+          },
+          {
+            "title": "Hobby Lobby",
+            "developer": "Hobby Lobby Stores, Inc.",
+            "url": "https://apps.apple.com/us/app/hobby-lobby/id535562583?uo=4"
+          }
+        ]
+      },
+      "google": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "Cabinet: Track. Count. Refill.",
+            "developer": "Pebble and Pin",
+            "url": "https://play.google.com/store/apps/details?id=com.pebbleandpin.cabinet"
+          },
+          {
+            "title": "Cabinet & Cupboard Cut List",
+            "developer": "CabinetPro",
+            "url": "https://play.google.com/store/apps/details?id=com.cabinetpro.cutlist"
+          },
+          {
+            "title": "Cabinet AR",
+            "developer": "WSCAD GmbH",
+            "url": "https://play.google.com/store/apps/details?id=com.wscad.scanner"
+          },
+          {
+            "title": "Cabinet Making App: Doors",
+            "developer": "Hammer Creative LLC",
+            "url": "https://play.google.com/store/apps/details?id=com.hammercreative.cabinetcalc"
+          },
+          {
+            "title": "Cabsmith: Cabinet Cut List",
+            "developer": "Syslogic Global",
+            "url": "https://play.google.com/store/apps/details?id=com.cabsmith"
+          }
+        ]
+      },
+      "capturedAt": "2026-12-07T01:51:12.543Z"
+    },
+    {
+      "project": "PocketBrief",
+      "name": "BriefStack",
+      "locale": "en-US",
+      "apple": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "Thumbtack Toolkit for Pros",
+            "developer": "Thumbtack, Inc.",
+            "url": "https://apps.apple.com/us/app/thumbtack-toolkit-for-pros/id6800744245?uo=4"
+          }
+        ]
+      },
+      "google": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "Brief",
+            "developer": "Brief",
+            "url": "https://play.google.com/store/apps/details?id=app.voicebrief.player"
+          },
+          {
+            "title": "Briefing",
+            "developer": "Flipboard",
+            "url": "https://play.google.com/store/apps/details?id=flipboard.boxer.app"
+          },
+          {
+            "title": "FlowStack: Focus & Routines",
+            "developer": "Nero studios",
+            "url": "https://play.google.com/store/apps/details?id=com.flowstack"
+          },
+          {
+            "title": "ImpoStack: PDF Imposition",
+            "developer": "BYTEDz",
+            "url": "https://play.google.com/store/apps/details?id=com.bytedz.printflow"
+          },
+          {
+            "title": "Google Docs",
+            "developer": "Google LLC",
+            "url": "https://play.google.com/store/apps/details?id=com.google.android.apps.docs.editors.docs"
+          }
+        ]
+      },
+      "capturedAt": "2026-12-07T01:51:13.281Z"
+    },
+    {
+      "project": "RAWStudio",
+      "name": "DNG Desk",
+      "locale": "en-US",
+      "apple": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "Desk Connect",
+            "developer": "LINAK",
+            "url": "https://apps.apple.com/us/app/desk-connect/id6443955187?uo=4"
+          },
+          {
+            "title": "Desk Control",
+            "developer": "LINAK",
+            "url": "https://apps.apple.com/us/app/desk-control/id1203254365?uo=4"
+          },
+          {
+            "title": "WeWork: Flexible Workspace",
+            "developer": "WeWork Companies, Inc.",
+            "url": "https://apps.apple.com/us/app/wework-flexible-workspace/id1507469521?uo=4"
+          },
+          {
+            "title": "Setup Builder: 3D Desk Setup",
+            "developer": "Harshdeep Kahlon",
+            "url": "https://apps.apple.com/us/app/setup-builder-3d-desk-setup/id6821425240?uo=4"
+          },
+          {
+            "title": "RGB DESK",
+            "developer": "Thermaltake Technology Co., Ltd.",
+            "url": "https://apps.apple.com/us/app/rgb-desk/id1643862871?uo=4"
+          }
+        ]
+      },
+      "google": {
+        "exactTitleInTop10": false,
+        "topResults": [
+          {
+            "title": "DeskIn Remote Desktop",
+            "developer": "ZULER TECHNOLOGY PTE. LTD.",
+            "url": "https://play.google.com/store/apps/details?id=com.zuler.deskin"
+          },
+          {
+            "title": "AnyDesk Remote Desktop",
+            "developer": "AnyDesk Software GmbH",
+            "url": "https://play.google.com/store/apps/details?id=com.anydesk.anydeskandroid"
+          },
+          {
+            "title": "Zoho Desk",
+            "developer": "Zoho Corporation",
+            "url": "https://play.google.com/store/apps/details?id=com.zoho.support"
+          },
+          {
+            "title": "Desk.com",
+            "developer": "Salesforce.com, inc.",
+            "url": "https://play.google.com/store/apps/details?id=com.desk.android"
+          },
+          {
+            "title": "deskbird - Click, Book, Work",
+            "developer": "deskbird",
+            "url": "https://play.google.com/store/apps/details?id=com.app.deskbird"
+          }
+        ]
+      },
+      "capturedAt": "2026-12-07T01:51:13.758Z"
+    }
+  ]
+}

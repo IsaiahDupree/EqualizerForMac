@@ -103,7 +103,7 @@ struct InventoryListView: View {
                     .searchable(text: $searchText, prompt: "Name, serial, category, location")
                 }
             }
-            .navigationTitle("Personal Inventory")
+            .navigationTitle("Item Cabinet")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     if !store.items.isEmpty {
@@ -134,7 +134,7 @@ struct InventoryListView: View {
                 }
                 .presentationDetents([.large])
             }
-            .alert("Personal Inventory", isPresented: Binding(
+            .alert("Item Cabinet", isPresented: Binding(
                 get: { store.errorMessage != nil },
                 set: { if !$0 { store.errorMessage = nil } }
             )) {
@@ -536,7 +536,7 @@ private struct InventoryLabelMatchView: View {
     var body: some View {
         Form {
             Section("Scan an item label") {
-                Text("Choose or capture a label. Personal Inventory will compare its on-device OCR with item names, model and serial numbers, saved label text, and other details.")
+                Text("Choose or capture a label. Item Cabinet will compare its on-device OCR with item names, model and serial numbers, saved label text, and other details.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
 
@@ -776,7 +776,7 @@ private struct InventoryDetailView: View {
                     }
                     Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text("The inventory record and Personal Inventory's private image copies will be removed. Photos originals are unchanged.")
+                    Text("The inventory record and Item Cabinet's private image copies will be removed. Photos originals are unchanged.")
                 }
             } else {
                 ContentUnavailableView("Item unavailable", systemImage: "shippingbox")

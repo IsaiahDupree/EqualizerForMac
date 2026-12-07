@@ -35,7 +35,7 @@ final class ZoneCoachStore: ObservableObject {
             try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
             try loadManualSessions()
         } catch {
-            errorMessage = "Zone Coach could not open its local training log: \(error.localizedDescription)"
+            errorMessage = "ZoneTrace could not open its local training log: \(error.localizedDescription)"
         }
 
         if !HKHealthStore.isHealthDataAvailable() {
@@ -82,7 +82,7 @@ final class ZoneCoachStore: ObservableObject {
             return
         }
         guard didRequestAccess else {
-            healthStatusMessage = "Connect Apple Health to read workout summaries. Zone Coach does not write health data."
+            healthStatusMessage = "Connect Apple Health to read workout summaries. ZoneTrace does not write health data."
             return
         }
         guard let quantityType = selectedMetric.quantityType else {
@@ -270,7 +270,7 @@ enum ZoneCoachError: LocalizedError {
         case .zoneTimeExceedsDuration:
             "Time assigned to zones cannot exceed the total workout duration."
         case .damagedManualLog:
-            "The saved manual training log could not be read. Zone Coach did not overwrite it."
+            "The saved manual training log could not be read. ZoneTrace did not overwrite it."
         }
     }
 }

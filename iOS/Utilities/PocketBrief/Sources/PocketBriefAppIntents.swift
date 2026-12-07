@@ -6,7 +6,7 @@ struct PocketBriefDocumentEntity: IndexedEntity {
     let id: String
     let title: String
 
-    static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Pocket Brief document")
+    static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "BriefStack document")
     static var defaultQuery = PocketBriefDocumentQuery()
 
     var displayRepresentation: DisplayRepresentation {
@@ -76,7 +76,7 @@ struct PocketBriefDocumentQuery: EntityStringQuery, EnumerableEntityQuery, Index
 }
 
 struct OpenPocketBriefDocumentIntent: OpenIntent {
-    static var title: LocalizedStringResource = "Open Pocket Brief Document"
+    static var title: LocalizedStringResource = "Open BriefStack Document"
 
     @Parameter(title: "Document", requestValueDialog: "Which document?")
     var target: PocketBriefDocumentEntity
@@ -85,7 +85,7 @@ struct OpenPocketBriefDocumentIntent: OpenIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let id = UUID(uuidString: target.id),
               let document = PocketBriefStore.shared.documents.first(where: { $0.id == id }) else {
-            return .result(dialog: "That document is no longer in Pocket Brief. Choose another saved document.")
+            return .result(dialog: "That document is no longer in BriefStack. Choose another saved document.")
         }
         PocketBriefStore.shared.open(document)
         return .result(dialog: "Opening \(document.title).")
@@ -93,17 +93,17 @@ struct OpenPocketBriefDocumentIntent: OpenIntent {
 }
 
 struct OpenLatestPocketBriefIntent: AppIntent {
-    static var title: LocalizedStringResource = "Open Latest Pocket Brief Document"
-    static var description = IntentDescription("Open the most recently imported document in Pocket Brief.")
+    static var title: LocalizedStringResource = "Open Latest BriefStack Document"
+    static var description = IntentDescription("Open the most recently imported document in BriefStack.")
     static var openAppWhenRun: Bool { true }
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let document = PocketBriefStore.shared.documents.first else {
-            return .result(dialog: "Import a document in Pocket Brief before opening your latest one.")
+            return .result(dialog: "Import a document in BriefStack before opening your latest one.")
         }
         PocketBriefStore.shared.open(document)
-        return .result(dialog: "Opening your latest document in Pocket Brief.")
+        return .result(dialog: "Opening your latest document in BriefStack.")
     }
 }
 

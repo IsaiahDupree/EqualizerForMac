@@ -1,6 +1,6 @@
-# Zone Coach
+# ZoneTrace
 
-Zone Coach is a local iOS 27+ utility for reviewing heart-rate and cycling-power zone summaries that completed workouts expose through HealthKit. It also has a manual workout log for sessions whose source does not provide zone data.
+ZoneTrace is a local iOS 27+ utility for reviewing heart-rate and cycling-power zone summaries that completed workouts expose through HealthKit. It also has a manual workout log for sessions whose source does not provide zone data.
 
 ## Current workflow
 

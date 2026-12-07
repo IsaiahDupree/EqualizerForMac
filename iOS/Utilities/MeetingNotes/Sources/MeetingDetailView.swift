@@ -83,7 +83,7 @@ struct MeetingDetailView: View {
                 _ = store.addBookmark(sessionID: draft.sessionID, title: label, time: draft.time)
             }
         }
-        .alert("Clear Record", isPresented: errorPresented) {
+        .alert("ConsentTape", isPresented: errorPresented) {
             Button("OK", role: .cancel) { store.errorMessage = nil }
         } message: {
             Text(store.errorMessage ?? "The requested action could not be completed.")

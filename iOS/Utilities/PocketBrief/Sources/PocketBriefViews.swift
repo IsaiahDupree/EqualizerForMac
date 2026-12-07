@@ -24,7 +24,7 @@ struct PocketBriefHomeView: View {
                     ContentUnavailableView {
                         Label("Your document shelf is empty", systemImage: "doc.text.magnifyingglass")
                     } description: {
-                        Text("Import a selectable-text PDF, plain-text file, or Markdown file. Source files and briefs stay in Pocket Brief's private storage.")
+                        Text("Import a selectable-text PDF, plain-text file, or Markdown file. Source files and briefs stay in BriefStack's private storage.")
                     } actions: {
                         Button {
                             isImporting = true
@@ -53,7 +53,7 @@ struct PocketBriefHomeView: View {
                     .searchable(text: $searchText, prompt: "Title or brief text")
                 }
             }
-            .navigationTitle("Pocket Brief")
+            .navigationTitle("BriefStack")
             .navigationDestination(for: UUID.self) { id in
                 PocketBriefDetailView(documentID: id)
             }
@@ -93,7 +93,7 @@ struct PocketBriefHomeView: View {
                 }
             }
             .alert(
-                "Pocket Brief",
+                "BriefStack",
                 isPresented: Binding(
                     get: { store.errorMessage != nil },
                     set: { if !$0 { store.errorMessage = nil } }
@@ -215,7 +215,7 @@ struct PocketBriefDetailView: View {
                     }
                     Button("Cancel", role: .cancel) { }
                 } message: {
-                    Text("This removes Pocket Brief's imported source and extracted text. The original file you selected is unchanged.")
+                    Text("This removes BriefStack's imported source and extracted text. The original file you selected is unchanged.")
                 }
                 .fileExporter(
                     isPresented: $showingExport,
@@ -233,7 +233,7 @@ struct PocketBriefDetailView: View {
                     if !isDirty { draft = newValue }
                 }
                 .alert(
-                    "Pocket Brief",
+                    "BriefStack",
                     isPresented: Binding(
                         get: { store.errorMessage != nil },
                         set: { if !$0 { store.errorMessage = nil } }

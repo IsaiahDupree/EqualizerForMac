@@ -3,7 +3,7 @@ import Foundation
 
 struct SearchSavedMusicIntent: AppIntent {
     static var title: LocalizedStringResource = "Search Saved Music"
-    static var description = IntentDescription("Search the musical descriptors of audio files you imported into Music File Discovery on this device.")
+    static var description = IntentDescription("Search the musical descriptors of audio files you imported into TuneIndex on this device.")
 
     @Parameter(title: "Search terms", requestValueDialog: "What should I search for in your saved music?")
     var searchTerms: String
@@ -24,7 +24,7 @@ struct SearchSavedMusicIntent: AppIntent {
 
         let store = MusicDiscoveryStore.shared
         guard store.canSearchWithIntent else {
-            return .result(dialog: "I couldn't read the saved music catalog. Open Music File Discovery to review its library status.")
+            return .result(dialog: "I couldn't read the saved music catalog. Open TuneIndex to review its library status.")
         }
         let matches = store.findIntentMatches(for: query)
         guard !matches.isEmpty else {

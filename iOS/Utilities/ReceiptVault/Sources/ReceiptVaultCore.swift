@@ -128,13 +128,13 @@ enum ReceiptVaultError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidImage:
-            return "Receipt Vault couldn't read that image. Choose a JPEG, PNG, or HEIC image."
+            return "Gear Archive couldn't read that image. Choose a JPEG, PNG, or HEIC image."
         case .imageEncodingFailed:
-            return "Receipt Vault couldn't prepare a private image copy."
+            return "Gear Archive couldn't prepare a private image copy."
         case .noReceiptDetails:
             return "Enter at least one receipt detail before saving."
         case .damagedLibrary:
-            return "The saved receipt index could not be read. Receipt Vault kept the original file and will not overwrite it."
+            return "The saved receipt index could not be read. Gear Archive kept the original file and will not overwrite it."
         case let .modelUnavailable(message):
             return message
         case .malformedModelResponse:

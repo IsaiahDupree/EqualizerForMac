@@ -21,10 +21,10 @@ targets:
         PRODUCT_NAME: LifeStageJournal
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_ENTITLEMENTS: Sources/LifeStageJournal.entitlements
-        INFOPLIST_KEY_CFBundleDisplayName: LifeStage Journal
+        INFOPLIST_KEY_CFBundleDisplayName: Meno Notes
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
-        INFOPLIST_KEY_NSHealthShareUsageDescription: Read optional menopausal-state and bleeding-after-menopause records you choose to share from Health. LifeStage Journal does not write Health data.
+        INFOPLIST_KEY_NSHealthShareUsageDescription: Read optional menopausal-state and bleeding-after-menopause records you choose to share from Health. Meno Notes does not write Health data.
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
     dependencies:

@@ -1,6 +1,6 @@
-# Personal Inventory
+# Item Cabinet
 
-Personal Inventory keeps a local catalog of equipment, instruments, tools, and
+Item Cabinet keeps a local catalog of equipment, instruments, tools, and
 other belongings. A person can enter an item manually or attach multiple
 selected or captured photos, including several in one Photos selection. Vision
 reads visible label text on device. The editable form supports a name, category,
@@ -22,7 +22,7 @@ private Application Support directory. Existing JSON records with one
 The app makes no network calls and never writes to Photos. A user can share an
 individual photo, item details, or a CSV of inventory metadata. CSV export
 excludes OCR text and local file paths. Removing a photo or deleting an item
-requires an explicit action and removes only Personal Inventory's private copy;
+requires an explicit action and removes only Item Cabinet's private copy;
 the item's editable recognized-text field remains independent of the source
 photo. The app does not estimate value, authenticate collectibles, or assess
 condition.

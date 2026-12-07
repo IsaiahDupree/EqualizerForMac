@@ -29,7 +29,7 @@ struct PocketBriefWidget: Widget {
             PocketBriefWidgetView(snapshot: entry.snapshot)
                 .containerBackground(.background, for: .widget)
         }
-        .configurationDisplayName("Pocket Brief")
+        .configurationDisplayName("BriefStack")
         .description("Open your latest document brief without showing its title on the Home or Lock Screen.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
@@ -55,7 +55,7 @@ private struct PocketBriefWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: family == .systemSmall ? 8 : 12) {
-            Label("Pocket Brief", systemImage: "doc.text.magnifyingglass")
+            Label("BriefStack", systemImage: "doc.text.magnifyingglass")
                 .font(.headline)
                 .lineLimit(1)
             Spacer(minLength: 0)

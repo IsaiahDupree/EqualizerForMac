@@ -45,7 +45,7 @@ enum PocketBriefError: LocalizedError {
         case .fileTooLarge:
             return "This document is over the 64 MB import limit. Choose a smaller file."
         case .unreadableDocument:
-            return "Pocket Brief could not read this file as a text document."
+            return "BriefStack could not read this file as a text document."
         case .scannedPDF:
             return "This PDF has no selectable text. Scanned-page OCR is not supported yet."
         case .documentTooLong:
@@ -53,11 +53,11 @@ enum PocketBriefError: LocalizedError {
         case .emptyDocument:
             return "No readable text was found in this document."
         case .missingFile:
-            return "Pocket Brief's private document copy is missing. Import the original again to continue."
+            return "BriefStack's private document copy is missing. Import the original again to continue."
         case .storageUnavailable:
-            return "Pocket Brief could not prepare private storage. Check available device storage and try again."
+            return "BriefStack could not prepare private storage. Check available device storage and try again."
         case .unsupportedLibrary:
-            return "This library was saved by a newer Pocket Brief version. Update the app before changing it."
+            return "This library was saved by a newer BriefStack version. Update the app before changing it."
         }
     }
 }

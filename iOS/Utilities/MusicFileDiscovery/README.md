@@ -1,6 +1,6 @@
-# Music File Discovery
+# TuneIndex
 
-Music File Discovery is a local catalog for audio files the user chooses. It
+TuneIndex is a local catalog for audio files the user chooses. It
 uses Apple's iOS 27 Music Understanding framework to index musical descriptors
 so a person can search and compare their own files.
 

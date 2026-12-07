@@ -146,9 +146,9 @@
 				CODE_SIGN_ENTITLEMENTS = Sources/ZoneCoach.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Zone Coach";
+				INFOPLIST_KEY_CFBundleDisplayName = ZoneTrace;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Read completed workouts and the heart-rate or cycling-power zone summaries that HealthKit makes available.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Zone Coach does not write health data.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "ZoneTrace does not write health data.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -171,9 +171,9 @@
 				CODE_SIGN_ENTITLEMENTS = Sources/ZoneCoach.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Zone Coach";
+				INFOPLIST_KEY_CFBundleDisplayName = ZoneTrace;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Read completed workouts and the heart-rate or cycling-power zone summaries that HealthKit makes available.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Zone Coach does not write health data.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "ZoneTrace does not write health data.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";

@@ -217,7 +217,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Receipt Vault";
+				INFOPLIST_KEY_CFBundleDisplayName = "Gear Archive";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Photograph a receipt to save and review.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Choose a receipt image to save and review.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -240,7 +240,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Receipt Vault";
+				INFOPLIST_KEY_CFBundleDisplayName = "Gear Archive";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Photograph a receipt to save and review.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Choose a receipt image to save and review.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

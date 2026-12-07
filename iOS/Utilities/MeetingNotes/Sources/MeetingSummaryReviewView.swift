@@ -47,7 +47,7 @@ struct MeetingSummaryReviewView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    Text("This draft was prepared from the saved transcript. If that transcript has changed, Clear Record will refuse to attach this draft to it.")
+                    Text("This draft was prepared from the saved transcript. If that transcript has changed, ConsentTape will refuse to attach this draft to it.")
                         .font(.system(size: 11, design: .rounded))
                         .foregroundStyle(.white.opacity(0.48))
                         .fixedSize(horizontal: false, vertical: true)

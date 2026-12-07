@@ -9,7 +9,7 @@ struct SearchPersonalInventoryIntent: AppIntent {
     var searchTerms: String
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Find \(\.$searchTerms) in Personal Inventory")
+        Summary("Find \(\.$searchTerms) in Item Cabinet")
     }
 
     @MainActor
@@ -24,7 +24,7 @@ struct SearchPersonalInventoryIntent: AppIntent {
 
         let store = InventoryStore.shared
         guard store.canSearchWithIntent else {
-            return .result(dialog: "I couldn't read the saved inventory. Open Personal Inventory to review the library status.")
+            return .result(dialog: "I couldn't read the saved inventory. Open Item Cabinet to review the library status.")
         }
         let matches = store.findIntentMatches(for: query)
         guard !matches.isEmpty else {

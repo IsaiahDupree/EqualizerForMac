@@ -1,6 +1,6 @@
-# Pocket Brief
+# BriefStack
 
-Pocket Brief is a local-first document workbench. It imports user-selected PDFs with selectable text and plain-text or Markdown files, keeps a private app copy, and can draft a concise brief with Apple's on-device Foundation Models framework when that model is available.
+BriefStack is a local-first document workbench. It imports user-selected PDFs with selectable text and plain-text or Markdown files, keeps a private app copy, and can draft a concise brief with Apple's on-device Foundation Models framework when that model is available.
 
 ## Core workflow
 
@@ -10,7 +10,7 @@ Pocket Brief is a local-first document workbench. It imports user-selected PDFs 
 - Generate a structured overview, key points, open questions, and explicitly stated actions with Apple's on-device model. Long documents are summarized in bounded sections.
 - Edit and save the generated brief, search the local library by title or saved brief, and export a plain-text copy on request.
 - Optionally expose document titles to Spotlight and App Intents so a selected document can be opened from system search or an App Shortcut. Turning title indexing off removes the app's Spotlight entities; source text and saved briefs are never indexed.
-- Add the optional small or medium Pocket Brief widget. It shows only whether a document and a saved brief exist; it shares those two booleans through an App Group and never puts document titles or text in the widget. Its links open Import or the latest document inside Pocket Brief.
+- Add the optional small or medium BriefStack widget. It shows only whether a document and a saved brief exist; it shares those two booleans through an App Group and never puts document titles or text in the widget. Its links open Import or the latest document inside BriefStack.
 - Delete the app's private copy only after a separate confirmation. The originally selected source file remains unchanged.
 
 The app has no account, network client, cloud model, or analytics. Model availability is checked before generation. Generated briefs are labeled as drafts for user review; the source remains available beside the draft. The app and its widget extension use the `group.com.isaiahdupree.pocketbrief` App Group. The generic Simulator build confirms both targets compile and share the configured entitlement; App Group provisioning and on-device widget refresh/deep-link behavior remain unverified.
