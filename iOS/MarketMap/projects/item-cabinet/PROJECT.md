@@ -62,11 +62,17 @@ Test whether the audience values one-time purchase, paid advanced workflows, or 
 
 ## Current local implementation and open gates
 
-**Already present:** Implemented private multi-photo item catalog, category/location filters, OCR-assisted reviewed matches, search/export, and a limited App Shortcut.
+**Local MVP implemented:** Private multi-photo catalog with manual entry, local text and supported barcode recognition, category/location filtering, search, label overlap matching, optional on-device editable field suggestions, item photo/detail sharing, reviewed CSV export, and the limited App Shortcut.
 
-**Still needs review:** Review how people describe home inventory by market; test the first-run flow, label accuracy, and local export usefulness.
+**Boundaries:** Vision results and model suggestions are user-reviewable hints, not proof of identity. The app does not assess value, condition, authenticity, or insurance coverage. The on-device model is optional; manual entry/search continue without it. CSV requires an export action and includes serial number, location, and notes while excluding photos, recognized text, and local paths.
+
+**Privacy review:** A source-level data-flow review is in `iOS/Utilities/PersonalInventory/PRIVACY-DATA-REVIEW.md`. Local files use complete file protection and backup exclusion; export/share destinations receive copies outside the app's control.
+
+**Still needs review before release:** Runtime testing of Photos/Camera authorization, Vision text and barcode accuracy, CSV share/save, model availability/output, App Intent invocation, and VoiceOver/dynamic type. The first localization wave and store listing require native-language review. App Store and privacy policy acceptance remain unverified.
 
 **Local build:** `bash iOS/MarketMap/build-portfolio-apps.sh --project PersonalInventory` from the repository root. This compiles for the generic Simulator target only; it does not run tests, launch a simulator, install an app, sign for distribution, publish, deploy, or start a cloud build.
+
+**Build record:** Generic iOS Simulator compile succeeded with the installed iOS 27.2 SDK on 2026-12-08. This verifies source/API compilation only, not runtime behavior or release readiness.
 
 ## Product decision
 

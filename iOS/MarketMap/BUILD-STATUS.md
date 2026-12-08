@@ -11,8 +11,8 @@ Finish one app's local MVP before opening the next project: implement its core u
 | Order | Working app | Project | Status |
 |---:|---|---|---|
 | 1 | Meno Notes | `LifeStageJournal` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
-| 2 | Item Cabinet | `PersonalInventory` | Next |
-| 3 | Creator Capture | `CreatorCapture` | Queued |
+| 2 | Item Cabinet | `PersonalInventory` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
+| 3 | Creator Capture | `CreatorCapture` | Next |
 | 4 | Track Study | `TrackStudy` | Queued |
 | 5 | Video Study | `VideoStudy` | Queued |
 | 6 | ConsentTape | `MeetingNotes` | Queued |
@@ -33,3 +33,13 @@ Finish one app's local MVP before opening the next project: implement its core u
 - Local file protection, backup exclusion, storage-recovery behavior, privacy-sensitive views, and inactive-scene cover.
 - Source-level data-flow review: `Utilities/LifeStageJournal/PRIVACY-DATA-REVIEW.md`.
 - Generic Simulator compile passed; HealthKit runtime behavior, accessibility, translations, and release review were not verified.
+
+## Item Cabinet outcome
+
+- Manual item records with category, location, serial/model details, notes, multi-photo selection/capture, and browse/search.
+- On-device Vision text and barcode reading; label matching ranks text overlaps and does not claim identity verification.
+- Optional Foundation Models item-field suggestions stay device-side, can be cancelled, remain editable, and avoid value/condition/authenticity guesses.
+- Protected local JSON/photo copies, backup exclusion, recovery state, and private-content screen cover.
+- CSV preview and explicit share/save file export; metadata scope is disclosed and spreadsheet formula-like fields are prefixed for safer opening.
+- Source-level data-flow review: `Utilities/PersonalInventory/PRIVACY-DATA-REVIEW.md`.
+- Generic Simulator compile passed; camera/picker/Vision/model/export/Shortcut runtime behavior, accessibility, localization, and release review were not verified.

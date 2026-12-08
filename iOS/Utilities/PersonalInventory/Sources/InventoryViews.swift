@@ -8,6 +8,7 @@ struct InventoryListView: View {
     @State private var searchText = ""
     @State private var isAddingItem = false
     @State private var isMatchingLabel = false
+    @State private var isReviewingExport = false
     @State private var selectedCategory = "All"
     @State private var selectedLocation = "All"
 
@@ -24,9 +25,10 @@ struct InventoryListView: View {
     private var visibleItems: [InventoryItem] {
         let terms = searchText
             .split(whereSeparator: \.isWhitespace)
-            .map(String.init)
+            .map { String($0).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current) }
         return store.items.filter { item in
-            let matchesSearch = terms.allSatisfy { item.searchableText.localizedCaseInsensitiveContains($0) }
+            let searchableText = item.searchableText.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+            let matchesSearch = terms.allSatisfy { searchableText.contains($0) }
             let itemCategory = item.category.isEmpty ? "Uncategorized" : item.category
             let itemLocation = item.location.isEmpty ? "Unassigned" : item.location
             let matchesCategory = selectedCategory == "All" || itemCategory == selectedCategory
@@ -38,7 +40,13 @@ struct InventoryListView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if store.items.isEmpty {
+                if let libraryMessage = store.libraryMessage {
+                    ContentUnavailableView(
+                        "Inventory unavailable",
+                        systemImage: "externaldrive.badge.exclamationmark",
+                        description: Text(libraryMessage)
+                    )
+                } else if store.items.isEmpty {
                     ContentUnavailableView {
                         Label("Your inventory is empty", systemImage: "shippingbox")
                     } description: {
@@ -46,6 +54,7 @@ struct InventoryListView: View {
                     } actions: {
                         Button("Add First Item") { isAddingItem = true }
                             .buttonStyle(.borderedProminent)
+                            .disabled(!store.isLibraryAvailable)
                     }
                 } else if visibleItems.isEmpty {
                     ContentUnavailableView {
@@ -107,16 +116,20 @@ struct InventoryListView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     if !store.items.isEmpty {
-                        ShareLink(item: store.csvExport()) {
+                        Button {
+                            isReviewingExport = true
+                        } label: {
                             Label("Export inventory CSV", systemImage: "square.and.arrow.up")
                         }
-                        .accessibilityLabel("Share inventory CSV")
+                        .accessibilityHint("Review the included fields and item data before sharing or saving the CSV")
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("Add item", systemImage: "plus") { isAddingItem = true }
+                            .disabled(!store.isLibraryAvailable)
                         Button("Match a label", systemImage: "barcode.viewfinder") { isMatchingLabel = true }
+                            .disabled(store.items.isEmpty)
                     } label: {
                         Label("Inventory actions", systemImage: "ellipsis.circle")
                     }
@@ -134,6 +147,9 @@ struct InventoryListView: View {
                 }
                 .presentationDetents([.large])
             }
+            .sheet(isPresented: $isReviewingExport) {
+                InventoryExportReviewView()
+            }
             .alert("Item Cabinet", isPresented: Binding(
                 get: { store.errorMessage != nil },
                 set: { if !$0 { store.errorMessage = nil } }
@@ -142,6 +158,7 @@ struct InventoryListView: View {
             } message: {
                 Text(store.errorMessage ?? "")
             }
+            .protectsPrivateInventoryContent()
         }
     }
 }
@@ -191,9 +208,12 @@ private struct InventoryItemEditorView: View {
     @State private var imageData: [PendingInventoryPhoto] = []
     @State private var selectedPhotos: [PhotosPickerItem] = []
     @State private var removedExistingPhotoFilenames = Set<String>()
+    @State private var pendingSavedPhotoFilename: String?
+    @State private var isConfirmingSavedPhotoRemoval = false
     @State private var isCameraPresented = false
     @State private var isPreparingImage = false
     @State private var isSuggesting = false
+    @State private var suggestionTask: Task<Void, Never>?
     @State private var suggestedFields: InventoryFieldSuggestion?
     @State private var errorMessage: String?
     @State private var activeImportID = UUID()
@@ -258,7 +278,8 @@ private struct InventoryItemEditorView: View {
                         ForEach(existingPhotoFilenames, id: \.self) { filename in
                             if let data = store.imageData(for: filename) {
                                 photoCard(data: data, title: "Saved photo") {
-                                    removedExistingPhotoFilenames.insert(filename)
+                                    pendingSavedPhotoFilename = filename
+                                    isConfirmingSavedPhotoRemoval = true
                                 }
                             }
                         }
@@ -292,7 +313,15 @@ private struct InventoryItemEditorView: View {
             }
 
             if isPreparingImage {
-                ProgressView("Reading selected photos locally…")
+                HStack {
+                    ProgressView("Reading label text and barcodes locally…")
+                    Spacer(minLength: 8)
+                    Button("Cancel") {
+                        activeImportID = UUID()
+                        isPreparingImage = false
+                        selectedPhotos = []
+                    }
+                }
             }
         }
     }
@@ -327,16 +356,20 @@ private struct InventoryItemEditorView: View {
     private var suggestionsSection: some View {
         if hasSuggestionInput {
             Section {
-                Button {
-                    Task { await suggestFields() }
-                } label: {
-                    if isSuggesting {
-                        Label("Reviewing item…", systemImage: "sparkles")
-                    } else {
+                if isSuggesting {
+                    HStack {
+                        ProgressView("Preparing on-device suggestions…")
+                        Spacer(minLength: 8)
+                        Button("Cancel") { cancelSuggestions() }
+                    }
+                } else {
+                    Button {
+                        suggestionTask = Task { await suggestFields() }
+                    } label: {
                         Label("Suggest details on device", systemImage: "sparkles")
                     }
+                    .disabled(isPreparingImage || !InventoryFieldSuggester.isAvailable)
                 }
-                .disabled(isSuggesting || isPreparingImage || !InventoryFieldSuggester.isAvailable)
 
                 if let suggestedFields {
                     suggestionSummary(suggestedFields)
@@ -359,7 +392,7 @@ private struct InventoryItemEditorView: View {
             } header: {
                 Text("Optional field suggestions")
             } footer: {
-                Text("OCR and suggestions stay on this device. The model does not estimate value or verify authenticity.")
+                Text("Suggestions use this item's selected photo, when available, and recognized text. They stay on this device; review every field. The model does not estimate value or verify authenticity.")
             }
         }
     }
@@ -381,6 +414,8 @@ private struct InventoryItemEditorView: View {
         }
         .onChange(of: draft) { _, _ in
             suggestionRequestID = UUID()
+            suggestionTask?.cancel()
+            suggestionTask = nil
             isSuggesting = false
         }
         .sheet(isPresented: $isCameraPresented) {
@@ -398,6 +433,22 @@ private struct InventoryItemEditorView: View {
             Button("OK", role: .cancel) { errorMessage = nil }
         } message: {
             Text(errorMessage ?? "")
+        }
+        .confirmationDialog(
+            "Remove this saved photo from Item Cabinet?",
+            isPresented: $isConfirmingSavedPhotoRemoval,
+            titleVisibility: .visible,
+            presenting: pendingSavedPhotoFilename
+        ) { filename in
+            Button("Remove saved copy", role: .destructive) {
+                removedExistingPhotoFilenames.insert(filename)
+                pendingSavedPhotoFilename = nil
+            }
+            Button("Cancel", role: .cancel) {
+                pendingSavedPhotoFilename = nil
+            }
+        } message: { _ in
+            Text("The copy is removed only if you save these changes. The original in Photos is unchanged.")
         }
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -424,7 +475,10 @@ private struct InventoryItemEditorView: View {
         .onDisappear {
             activeImportID = UUID()
             suggestionRequestID = UUID()
+            suggestionTask?.cancel()
+            suggestionTask = nil
         }
+        .protectsPrivateInventoryContent()
     }
 
     @ViewBuilder
@@ -511,11 +565,20 @@ private struct InventoryItemEditorView: View {
             guard suggestionRequestID == requestID else { return }
             suggestedFields = suggestion
             isSuggesting = false
+            suggestionTask = nil
         } catch {
             guard suggestionRequestID == requestID else { return }
             isSuggesting = false
+            suggestionTask = nil
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func cancelSuggestions() {
+        suggestionRequestID = UUID()
+        suggestionTask?.cancel()
+        suggestionTask = nil
+        isSuggesting = false
     }
 }
 
@@ -536,7 +599,7 @@ private struct InventoryLabelMatchView: View {
     var body: some View {
         Form {
             Section("Scan an item label") {
-                Text("Choose or capture a label. Item Cabinet will compare its on-device OCR with item names, model and serial numbers, saved label text, and other details.")
+                Text("Choose or capture a label. Item Cabinet reads visible text and supported barcode payloads on this device, then compares them with your saved item details.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
 
@@ -636,6 +699,7 @@ private struct InventoryLabelMatchView: View {
             Text(errorMessage ?? "")
         }
         .onDisappear { activeRequestID = UUID() }
+        .protectsPrivateInventoryContent()
     }
 
     private func loadPhoto(_ item: PhotosPickerItem) async {
@@ -664,7 +728,7 @@ private struct InventoryLabelMatchView: View {
             recognizedText = prepared.recognizedText
             isRecognizing = false
             if recognizedText.isEmpty {
-                errorMessage = "No readable text was found. Try a clearer label photo or enter the details manually."
+                errorMessage = "No readable text or supported barcode was found. Try a clearer label photo or enter the details manually."
             }
         } catch {
             guard activeRequestID == requestID else { return }
@@ -782,6 +846,7 @@ private struct InventoryDetailView: View {
                 ContentUnavailableView("Item unavailable", systemImage: "shippingbox")
             }
         }
+        .protectsPrivateInventoryContent()
     }
 
     @ViewBuilder
