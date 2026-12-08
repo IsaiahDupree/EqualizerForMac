@@ -19,7 +19,9 @@ struct AddTrackStudyMarkerIntent: AppIntent {
             return .result(dialog: "Import an audio file in Track Study before saving a practice point.")
         }
         let seconds = store.currentTime
-        store.addMarker(title: "Siri marker", at: seconds)
+        guard store.addMarker(title: "Siri marker", at: seconds) else {
+            return .result(dialog: "Track Study could not save a practice marker. Open the app to review its current storage status.")
+        }
         return .result(dialog: "Practice marker saved at \(Self.timeString(seconds)).")
     }
 

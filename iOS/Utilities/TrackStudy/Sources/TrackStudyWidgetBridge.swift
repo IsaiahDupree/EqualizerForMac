@@ -5,12 +5,14 @@ struct TrackStudyWidgetSnapshot: Codable {
     let markerCount: Int
     let loopCount: Int
     let hasAnalysis: Bool
+    let isAvailable: Bool
 
     static let empty = TrackStudyWidgetSnapshot(
         hasTrack: false,
         markerCount: 0,
         loopCount: 0,
-        hasAnalysis: false
+        hasAnalysis: false,
+        isAvailable: false
     )
 }
 

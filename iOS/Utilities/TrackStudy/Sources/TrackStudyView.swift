@@ -25,6 +25,8 @@ struct TrackStudyView: View {
     @State private var loopStartDraft: TimeInterval?
     @State private var loopEndDraft: TimeInterval?
     @State private var showingRemoveConfirmation = false
+    @State private var isReviewingPracticePlan = false
+    @State private var practicePlanPreview = ""
     @State private var librarySort: TrackLibrarySort = .recent
     @State private var librarySearchText = ""
 
@@ -33,7 +35,8 @@ struct TrackStudyView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     hero
-                    if let error = store.errorMessage { errorCard(error) }
+                    if let error = store.errorMessage, error != store.storageWarning { errorCard(error) }
+                    if let warning = store.storageWarning { errorCard(warning) }
                     if let status = store.importStatusMessage {
                         Text(status)
                             .font(.system(size: 12, weight: .medium, design: .rounded))
@@ -60,6 +63,7 @@ struct TrackStudyView: View {
                         }
                         .font(.system(size: 13, weight: .medium, design: .rounded))
                         .frame(maxWidth: .infinity, alignment: .trailing)
+                        .disabled(!store.canModifyLibrary)
                     } else {
                         importCard
                     }
@@ -87,6 +91,10 @@ struct TrackStudyView: View {
                 Button("Cancel", role: .cancel) {}
             }
             .onDisappear { store.cancelAnalysis() }
+            .sheet(isPresented: $isReviewingPracticePlan) {
+                PracticePlanReviewView(text: practicePlanPreview)
+            }
+            .protectsTrackStudyContent()
         }
     }
 
@@ -123,7 +131,7 @@ struct TrackStudyView: View {
             Label("Your audio stays on this device", systemImage: "lock.shield")
                 .font(.system(size: 15, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white)
-            Text("Choose audio files you own or have permission to use. Track Study keeps private copies for playback and on-device analysis, with your practice markers and loops. These files are excluded from device backups.")
+            Text("Choose audio files you own or have permission to use. Track Study keeps private copies for playback and on-device analysis, with your practice markers and loops. The app requests file protection and device-backup exclusion for its library files; operating-system backup behavior is not guaranteed.")
                 .font(.system(size: 13, design: .rounded))
                 .foregroundStyle(.white.opacity(0.65))
                 .fixedSize(horizontal: false, vertical: true)
@@ -137,7 +145,7 @@ struct TrackStudyView: View {
                     .foregroundStyle(Color(red: 0.03, green: 0.11, blue: 0.08))
                     .background(.mint, in: RoundedRectangle(cornerRadius: 15))
             }
-            .disabled(store.isImporting)
+            .disabled(store.isImporting || !store.canModifyLibrary)
         }
         .padding(18)
         .background(Color(red: 0.105, green: 0.12, blue: 0.16), in: RoundedRectangle(cornerRadius: 21))
@@ -159,7 +167,7 @@ struct TrackStudyView: View {
                 }
                 .buttonStyle(.bordered)
                 .tint(.mint)
-                .disabled(store.isImporting)
+                .disabled(store.isImporting || !store.canModifyLibrary)
             }
 
             HStack(spacing: 9) {
@@ -245,6 +253,7 @@ struct TrackStudyView: View {
                         .padding(.vertical, 8)
                     }
                     .buttonStyle(.plain)
+                    .disabled(!store.canModifyLibrary)
                     .accessibilityLabel(libraryTrackAccessibilityLabel(for: item, selected: selected))
                     .accessibilityHint("Double-tap to select this track for practice.")
                     if item.id != visibleTracks.last?.id {
@@ -398,6 +407,8 @@ struct TrackStudyView: View {
                 in: 0...max(track.duration, 1)
             )
             .tint(.mint)
+            .accessibilityLabel("Playback position")
+            .accessibilityValue("\(timeString(store.currentTime)) of \(timeString(track.duration))")
             HStack {
                 Text(timeString(store.currentTime))
                 Spacer()
@@ -609,7 +620,7 @@ struct TrackStudyView: View {
                     .foregroundStyle(Color(red: 0.03, green: 0.11, blue: 0.08))
                     .background(MusicUnderstandingAnalyzer.isAvailable ? Color.mint : Color.gray.opacity(0.35), in: RoundedRectangle(cornerRadius: 14))
                 }
-                .disabled(!MusicUnderstandingAnalyzer.isAvailable || store.isAnalyzing)
+                .disabled(!MusicUnderstandingAnalyzer.isAvailable || store.isAnalyzing || !store.canModifyLibrary)
                 if store.isAnalyzing {
                     Button("Cancel analysis", systemImage: "xmark.circle") {
                         store.cancelAnalysis()
@@ -717,8 +728,9 @@ struct TrackStudyView: View {
                     .padding(12)
                     .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
                 Button {
-                    store.addMarker(title: markerTitle)
-                    markerTitle = ""
+                    if store.addMarker(title: markerTitle) {
+                        markerTitle = ""
+                    }
                 } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 14, weight: .bold))
@@ -727,6 +739,7 @@ struct TrackStudyView: View {
                         .background(.mint, in: RoundedRectangle(cornerRadius: 12))
                 }
                 .accessibilityLabel("Add practice marker at current time")
+                .disabled(!store.canModifyLibrary)
             }
             if track.markers.isEmpty {
                 Text("Pause anywhere, name the passage, and save a point to return to during practice.")
@@ -751,6 +764,7 @@ struct TrackStudyView: View {
                                 .font(.system(size: 12))
                         }
                         .accessibilityLabel("Remove \(marker.title)")
+                        .disabled(!store.canModifyLibrary)
                     }
                     .padding(.vertical, 7)
                     .overlay(alignment: .bottom) { Rectangle().fill(.white.opacity(0.06)).frame(height: 1) }
@@ -801,8 +815,8 @@ struct TrackStudyView: View {
                         .background(.mint, in: RoundedRectangle(cornerRadius: 12))
                 }
                 .accessibilityLabel("Save practice loop")
-                .disabled(!hasValidLoopDraft)
-                .opacity(hasValidLoopDraft ? 1 : 0.48)
+                .disabled(!hasValidLoopDraft || !store.canModifyLibrary)
+                .opacity(hasValidLoopDraft && store.canModifyLibrary ? 1 : 0.48)
             }
 
             if let loopStartDraft, let loopEndDraft, loopEndDraft <= loopStartDraft {
@@ -844,6 +858,7 @@ struct TrackStudyView: View {
                                 .font(.system(size: 11))
                         }
                         .accessibilityLabel("Remove \(loop.title)")
+                        .disabled(!store.canModifyLibrary)
                     }
                     .padding(.vertical, 7)
                     .overlay(alignment: .bottom) { Rectangle().fill(.white.opacity(0.06)).frame(height: 1) }
@@ -861,7 +876,10 @@ struct TrackStudyView: View {
                 .font(.system(size: 12, design: .rounded))
                 .foregroundStyle(.white.opacity(0.61))
                 .fixedSize(horizontal: false, vertical: true)
-            ShareLink(item: PracticePlanFormatter.text(for: track)) {
+            Button {
+                practicePlanPreview = PracticePlanFormatter.text(for: track)
+                isReviewingPracticePlan = true
+            } label: {
                 Label("Share practice plan", systemImage: "square.and.arrow.up")
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .frame(maxWidth: .infinity)
@@ -870,7 +888,7 @@ struct TrackStudyView: View {
                     .background(.mint, in: RoundedRectangle(cornerRadius: 14))
             }
             .disabled(track.markers.isEmpty && track.loops.isEmpty && track.analysis == nil)
-            .accessibilityLabel("Share practice markers and repeat ranges as text without the audio file")
+            .accessibilityLabel("Review and share practice markers and repeat ranges as text without the audio file")
         }
         .padding(17)
         .background(Color(red: 0.105, green: 0.12, blue: 0.16), in: RoundedRectangle(cornerRadius: 21))
@@ -898,7 +916,7 @@ struct TrackStudyView: View {
     }
 
     private var privacyNote: some View {
-        Label("Only files you choose are indexed. Audio and practice notes stay on this device and are excluded from device backups.", systemImage: "lock.shield")
+        Label("Only files you choose are imported. Audio and practice notes stay in Track Study's app storage. The app requests file protection and backup exclusion.", systemImage: "lock.shield")
             .font(.system(size: 11, design: .rounded))
             .foregroundStyle(.white.opacity(0.47))
             .fixedSize(horizontal: false, vertical: true)

@@ -141,6 +141,7 @@ enum TrackStudyError: LocalizedError {
     case invalidAudioFile
     case audioFileMissing
     case unsupportedLibraryVersion
+    case storageUnavailable
     case musicUnderstandingRequiresCurrentSDK
     case musicUnderstandingRequiresIOS27
 
@@ -152,6 +153,8 @@ enum TrackStudyError: LocalizedError {
             "The saved audio file is missing. Import the track again to continue."
         case .unsupportedLibraryVersion:
             "This Track Study library was saved by a newer app version. Update Track Study before changing its contents."
+        case .storageUnavailable:
+            "Track Study could not confirm private file protection for this library. Your existing tracks remain available for playback, but changes are disabled."
         case .musicUnderstandingRequiresCurrentSDK:
             "Music analysis requires an iOS 27 SDK. This build still supports playback and practice markers."
         case .musicUnderstandingRequiresIOS27:

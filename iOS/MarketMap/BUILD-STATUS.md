@@ -13,8 +13,8 @@ Finish one app's local MVP before opening the next project: implement its core u
 | 1 | Meno Notes | `LifeStageJournal` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
 | 2 | Item Cabinet | `PersonalInventory` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
 | 3 | Creator Capture | `CreatorCapture` | Local MVP implemented; app and widget targets compiled successfully with the iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
-| 4 | Track Study | `TrackStudy` | Next |
-| 5 | Video Study | `VideoStudy` | Queued |
+| 4 | Track Study | `TrackStudy` | Local MVP implemented; app and widget targets compiled successfully with the iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
+| 5 | Video Study | `VideoStudy` | Next |
 | 6 | ConsentTape | `MeetingNotes` | Queued |
 | 7 | Gear Archive | `ReceiptVault` | Queued |
 | 8 | BriefStack | `PocketBrief` | Queued |
@@ -52,3 +52,14 @@ Finish one app's local MVP before opening the next project: implement its core u
 - Local project and media files use file protection and backup exclusion; the app uses an inactive-scene privacy cover. Its widget reports aggregate counts only and distinguishes unavailable snapshots.
 - Source-level data-flow review: `Utilities/CreatorCapture/PRIVACY-DATA-REVIEW.md`.
 - App and widget targets compiled for generic iOS Simulator with the installed iOS 27.2 SDK. No tests or device install; camera, DNG, permissions, on-device model, App Group/widget, export destinations, accessibility, localization, and release review remain unverified.
+
+## Track Study outcome
+
+- User-selected local audio import with ordered batch progress, stop-after-current-file control, partial-failure reporting, audio-track validation, and cleanup of failed/partial copies.
+- Local playback with pitch-preserving speed options; saved markers, A/B loops, search/sort, and navigation to optional analysis timestamps.
+- Optional cancellable iOS 27 Music Understanding analysis stays local, labels pace separately from BPM, describes exact matches as browsing aids, and does not claim streaming access or harmonic compatibility.
+- Complete file protection and backup-exclusion requests cover the app-managed library. If the library is unreadable or private-storage controls fail, existing files are preserved and writes are disabled.
+- Full practice-plan text is reviewed before Share or Save to Files. Audio is never part of that export. The Siri marker action reports a failed save accurately.
+- The widget stores only counts/status and distinguishes unavailable data from an empty library; private screens are covered while inactive.
+- Source-level data-flow review: `Utilities/TrackStudy/PRIVACY-DATA-REVIEW.md`.
+- App and widget targets compiled for generic iOS Simulator with the installed iOS 27.2 SDK. No tests or device install; file picker/playback, framework output, Siri, App Group/widget, export destinations, accessibility, localization, and release review remain runtime/release gates.

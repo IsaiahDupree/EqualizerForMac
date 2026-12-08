@@ -17,6 +17,9 @@ final class TrackStudyStore: ObservableObject {
     @Published private(set) var importStatusMessage: String?
     @Published private(set) var isAnalyzing = false
     @Published private(set) var activeLoopID: UUID?
+    @Published private(set) var isStorageProtected = true
+    @Published private(set) var canReadLibrary = true
+    @Published private(set) var storageWarning: String?
     @Published var errorMessage: String?
 
     private let player = AVPlayer()
@@ -40,7 +43,9 @@ final class TrackStudyStore: ObservableObject {
         do {
             try applyBackupExclusions()
         } catch {
-            errorMessage = "Some Track Study files could not be marked for backup exclusion: \(error.localizedDescription)"
+            isStorageProtected = false
+            storageWarning = "Some Track Study files could not be marked private. Existing tracks can play, but changes are disabled. \(error.localizedDescription)"
+            errorMessage = storageWarning
         }
         publishWidgetSnapshot()
         periodicTimeObserver = player.addPeriodicTimeObserver(
@@ -67,9 +72,16 @@ final class TrackStudyStore: ObservableObject {
     }
 
     var duration: TimeInterval { track?.duration ?? 0 }
+    var canModifyLibrary: Bool { isStorageProtected && canReadLibrary }
 
     func importTracks(from pickedURLs: [URL]) async {
         guard !pickedURLs.isEmpty, !isImporting else { return }
+        guard canModifyLibrary else {
+            if canReadLibrary {
+                errorMessage = TrackStudyError.storageUnavailable.localizedDescription
+            }
+            return
+        }
         isImporting = true
         importCancelRequested = false
         isCancellingImport = false
@@ -127,15 +139,19 @@ final class TrackStudyStore: ObservableObject {
             let identifier = UUID()
             let fileExtension = pickedURL.pathExtension.isEmpty ? "audio" : pickedURL.pathExtension
             let destination = try tracksDirectory().appendingPathComponent("\(identifier.uuidString).\(fileExtension)")
+            copiedURL = destination
             try await Task.detached(priority: .utility) {
                 try FileManager.default.copyItem(at: pickedURL, to: destination)
             }.value
-            copiedURL = destination
-            try markExcludedFromBackup(at: destination)
+            try markPrivateStorage(at: destination)
 
             let asset = AVURLAsset(url: destination)
             let duration = try await asset.load(.duration).seconds
-            guard duration.isFinite, duration > 0 else { throw TrackStudyError.invalidAudioFile }
+            let mediaTracks = try await asset.load(.tracks)
+            guard duration.isFinite, duration > 0,
+                  mediaTracks.contains(where: { $0.mediaType == .audio }) else {
+                throw TrackStudyError.invalidAudioFile
+            }
 
             let imported = PracticeTrack(
                 id: identifier,
@@ -227,8 +243,14 @@ final class TrackStudyStore: ObservableObject {
         currentTime = clamped
     }
 
-    func addMarker(title: String, at position: TimeInterval? = nil) {
-        guard var track else { return }
+    @discardableResult
+    func addMarker(title: String, at position: TimeInterval? = nil) -> Bool {
+        guard canReadLibrary else { return false }
+        guard isStorageProtected else {
+            errorMessage = TrackStudyError.storageUnavailable.localizedDescription
+            return false
+        }
+        guard var track else { return false }
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let position = position ?? currentTime
         let marker = PracticeMarker(
@@ -237,7 +259,7 @@ final class TrackStudyStore: ObservableObject {
         )
         track.markers.append(marker)
         track.markers.sort { $0.seconds < $1.seconds }
-        replaceSelectedTrack(with: track)
+        return replaceSelectedTrack(with: track)
     }
 
     func removeMarker(_ marker: PracticeMarker) {
@@ -288,7 +310,7 @@ final class TrackStudyStore: ObservableObject {
     }
 
     func analyzeTrack() async {
-        guard let sourceTrack = track, !isAnalyzing else { return }
+        guard canModifyLibrary, let sourceTrack = track, !isAnalyzing else { return }
         let analysisID = UUID()
         activeAnalysisID = analysisID
         isAnalyzing = true
@@ -401,6 +423,7 @@ final class TrackStudyStore: ObservableObject {
             tracks = []
             selectedTrackID = nil
         } catch {
+            canReadLibrary = false
             errorMessage = "The saved track library could not be read: \(error.localizedDescription)"
         }
     }
@@ -456,6 +479,8 @@ final class TrackStudyStore: ObservableObject {
     }
 
     private func saveLibrary() throws {
+        guard canReadLibrary else { throw TrackStudyError.unsupportedLibraryVersion }
+        guard isStorageProtected else { throw TrackStudyError.storageUnavailable }
         let document = PracticeLibraryDocument(tracks: tracks, selectedTrackID: selectedTrackID)
         let data = try encoder.encode(document)
         let destination = try indexURL()
@@ -465,13 +490,13 @@ final class TrackStudyStore: ObservableObject {
         } else {
             previousData = nil
         }
-        try data.write(to: destination, options: .atomic)
+        try data.write(to: destination, options: [.atomic, .completeFileProtection])
         do {
-            try markExcludedFromBackup(at: destination)
+            try markPrivateStorage(at: destination)
         } catch {
             if let previousData {
-                try? previousData.write(to: destination, options: .atomic)
-                try? markExcludedFromBackup(at: destination)
+                try? previousData.write(to: destination, options: [.atomic, .completeFileProtection])
+                try? markPrivateStorage(at: destination)
             } else {
                 try? FileManager.default.removeItem(at: destination)
             }
@@ -480,16 +505,19 @@ final class TrackStudyStore: ObservableObject {
         publishWidgetSnapshot()
     }
 
-    private func replaceSelectedTrack(with updatedTrack: PracticeTrack) {
-        guard let index = tracks.firstIndex(where: { $0.id == updatedTrack.id }) else { return }
+    @discardableResult
+    private func replaceSelectedTrack(with updatedTrack: PracticeTrack) -> Bool {
+        guard let index = tracks.firstIndex(where: { $0.id == updatedTrack.id }) else { return false }
         let previousTrack = tracks[index]
         tracks[index] = updatedTrack
         do {
             try saveLibrary()
             errorMessage = nil
+            return true
         } catch {
             tracks[index] = previousTrack
             errorMessage = error.localizedDescription
+            return false
         }
     }
 
@@ -500,7 +528,8 @@ final class TrackStudyStore: ObservableObject {
                 hasTrack: selectedTrack != nil,
                 markerCount: selectedTrack?.markers.count ?? 0,
                 loopCount: selectedTrack?.loops.count ?? 0,
-                hasAnalysis: selectedTrack?.analysis != nil
+                hasAnalysis: selectedTrack?.analysis != nil,
+                isAvailable: canReadLibrary
             )
         )
         WidgetCenter.shared.reloadTimelines(ofKind: TrackStudyWidgetBridge.kind)
@@ -521,14 +550,14 @@ final class TrackStudyStore: ObservableObject {
         )
         let directory = support.appendingPathComponent("TrackStudy", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try markExcludedFromBackup(at: directory)
+        try markPrivateStorage(at: directory)
         return directory
     }
 
     private func tracksDirectory() throws -> URL {
         let directory = try baseDirectory().appendingPathComponent("Tracks", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try markExcludedFromBackup(at: directory)
+        try markPrivateStorage(at: directory)
         return directory
     }
 
@@ -538,20 +567,24 @@ final class TrackStudyStore: ObservableObject {
         for track in tracks {
             let audioURL = try fileURL(for: track)
             if FileManager.default.fileExists(atPath: audioURL.path) {
-                try markExcludedFromBackup(at: audioURL)
+                try markPrivateStorage(at: audioURL)
             }
         }
         let index = try indexURL()
         if FileManager.default.fileExists(atPath: index.path) {
-            try markExcludedFromBackup(at: index)
+            try markPrivateStorage(at: index)
         }
     }
 
-    private func markExcludedFromBackup(at url: URL) throws {
+    private func markPrivateStorage(at url: URL) throws {
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         var localURL = url
         try localURL.setResourceValues(values)
+        try FileManager.default.setAttributes(
+            [.protectionKey: FileProtectionType.complete],
+            ofItemAtPath: url.path
+        )
     }
 
     private func indexURL() throws -> URL {

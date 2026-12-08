@@ -40,6 +40,7 @@ private struct TrackStudyWidgetView: View {
     let snapshot: TrackStudyWidgetSnapshot
 
     private var message: String {
+        guard snapshot.isAvailable else { return "Open Track Study to check the local library." }
         guard snapshot.hasTrack else { return "Import an audio file to start a practice shelf." }
         if snapshot.markerCount == 0, snapshot.loopCount == 0 {
             return snapshot.hasAnalysis ? "Your selected track is analyzed and ready." : "Your selected track is ready for practice."

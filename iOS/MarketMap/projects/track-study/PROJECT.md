@@ -3,7 +3,7 @@
 **Working app name:** Track Study
 **Local project:** `iOS/Utilities/TrackStudy` (`TrackStudy`)
 **Portfolio priority:** 4 of 13
-**Brief status:** build-ready local product brief; demand is directional, not validated.
+**Brief status:** local MVP implemented; demand is directional, not validated.
 
 ## Product and audience
 
@@ -62,11 +62,17 @@ Test whether the audience values one-time purchase, paid advanced workflows, or 
 
 ## Current local implementation and open gates
 
-**Already present:** Implemented local audio library, Music Understanding analysis, loop/marker workflow, search, App Shortcut, and content-minimal widget.
+**Local MVP implemented:** Private local audio library with batch Files import/cancel/partial-failure status; file protection and backup-exclusion handling; pitch-preserving practice playback with variable speed; ordered markers and saved A/B loops; local search/sort and exact metadata matches; optional cancellable iOS 27 Music Understanding; reviewable text export; App Shortcut; and a content-minimal widget with an unavailable state.
 
-**Still needs review:** Verify framework output and supported files on actual iOS 27 runtime hardware; build already compiles on the Mac per project history.
+**Capability boundaries:** Users select local files they own or may use. The app does not access Apple Music or other apps' protected streams, record microphone input, predict harmonic compatibility, or send audio to a service. Music Understanding results are approximate guidance. If local file protection or library reading fails, existing content remains available for playback and changes are disabled.
+
+**Privacy review:** Source-level data flow and residual risks are documented in `iOS/Utilities/TrackStudy/PRIVACY-DATA-REVIEW.md`.
+
+**Still needs review:** Verify framework output and supported files on actual iOS 27 runtime hardware; check document-picker and playback formats, system audio interruptions/background behavior, App Shortcut, App Group provisioning/widget refresh/deep link, export destinations, VoiceOver/Dynamic Type, and translations. These are device/runtime and release gates, not local build requirements.
 
 **Local build:** `bash iOS/MarketMap/build-portfolio-apps.sh --project TrackStudy` from the repository root. This compiles for the generic Simulator target only; it does not run tests, launch a simulator, install an app, sign for distribution, publish, deploy, or start a cloud build.
+
+**Build record:** Generic iOS Simulator compile succeeded for the app and widget targets with the installed iOS 27.2 SDK on 2026-12-08. Compilation only; runtime and release behavior were not verified.
 
 ## Product decision
 
