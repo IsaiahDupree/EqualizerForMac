@@ -14,8 +14,8 @@ Finish one app's local MVP before opening the next project: implement its core u
 | 2 | Item Cabinet | `PersonalInventory` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
 | 3 | Creator Capture | `CreatorCapture` | Local MVP implemented; app and widget targets compiled successfully with the iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
 | 4 | Track Study | `TrackStudy` | Local MVP implemented; app and widget targets compiled successfully with the iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
-| 5 | Video Study | `VideoStudy` | Next |
-| 6 | ConsentTape | `MeetingNotes` | Queued |
+| 5 | Video Study | `VideoStudy` | Local MVP implemented; compiled successfully with the iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
+| 6 | ConsentTape | `MeetingNotes` | Next |
 | 7 | Gear Archive | `ReceiptVault` | Queued |
 | 8 | BriefStack | `PocketBrief` | Queued |
 | 9 | ZoneTrace | `ZoneCoach` | Queued |
@@ -63,3 +63,13 @@ Finish one app's local MVP before opening the next project: implement its core u
 - The widget stores only counts/status and distinguishes unavailable data from an empty library; private screens are covered while inactive.
 - Source-level data-flow review: `Utilities/TrackStudy/PRIVACY-DATA-REVIEW.md`.
 - App and widget targets compiled for generic iOS Simulator with the installed iOS 27.2 SDK. No tests or device install; file picker/playback, framework output, Siri, App Group/widget, export destinations, accessibility, localization, and release review remain runtime/release gates.
+
+## Video Study outcome
+
+- User-selected video import with visible progress and cancel-after-current-step behavior; invalid and canceled copies are removed before a library record is committed.
+- AVPlayerViewController playback, timestamped notes, search, saved resume position, and explicit private-copy deletion. The app uses the system's subtitle selection and style controls and does not receive or save generated transcripts.
+- Opt-in Spotlight indexing includes only video titles and IDs; App Shortcuts can open a selected item or resume the latest imported video.
+- The video directory and JSON library request complete file protection and backup exclusion. Attribute failure makes library changes read-only; failed deletion restores the record when possible.
+- Study-note text is previewed with its fields and exact contents before Share or Save to Files; video, resume position, and captions are excluded.
+- Sensitive screens use an inactive-scene cover. Source-level data-flow review: `Utilities/VideoStudy/PRIVACY-DATA-REVIEW.md`.
+- Generic iOS Simulator compile passed with the installed iOS 27.2 SDK. No tests or device install; codec playback, subtitles/languages, progress/resume, Spotlight, App Shortcuts, export destinations, accessibility, localization, and release review remain runtime/release gates.

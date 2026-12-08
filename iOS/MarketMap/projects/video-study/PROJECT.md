@@ -3,7 +3,7 @@
 **Working app name:** Video Study
 **Local project:** `iOS/Utilities/VideoStudy` (`VideoStudy`)
 **Portfolio priority:** 5 of 13
-**Brief status:** build-ready local product brief; demand is directional, not validated.
+**Brief status:** local MVP implemented; demand is directional, not validated.
 
 ## Product and audience
 
@@ -62,11 +62,17 @@ Test whether the audience values one-time purchase, paid advanced workflows, or 
 
 ## Current local implementation and open gates
 
-**Already present:** Implemented local video player, resume, notes/bookmarks, search, title-only optional Spotlight, and note export.
+**Local implementation:** Private selected-file playback through AVKit; resume position; timestamped notes/search; opt-in title-only Spotlight; App Shortcuts; cancellable import with partial-copy cleanup; explicit delete-copy confirmation; reviewed note export; complete file protection and backup-exclusion recovery; and an inactive-scene privacy cover.
 
-**Still needs review:** Verify generated subtitle availability, locale, file-open flow, and playback behavior on supported runtime devices.
+**Capability boundary:** Generated subtitles and caption-style controls come from iOS during supported AVKit playback. Availability depends on playback path, device, language, and media. Video Study does not receive or save the transcript and cannot access videos from YouTube or other apps.
+
+**Privacy review:** Source-level data flow and runtime gates are documented in `iOS/Utilities/VideoStudy/PRIVACY-DATA-REVIEW.md`.
+
+**Still needs review:** Verify generated subtitle availability and locales, file-open flow, video formats, progress/resume behavior, Spotlight/App Shortcut invocation, share/save destinations, deletion recovery, accessibility, and localization on supported runtime devices.
 
 **Local build:** `bash iOS/MarketMap/build-portfolio-apps.sh --project VideoStudy` from the repository root. This compiles for the generic Simulator target only; it does not run tests, launch a simulator, install an app, sign for distribution, publish, deploy, or start a cloud build.
+
+**Build record:** Generic iOS Simulator compile succeeded for Video Study with the installed iOS 27.2 SDK on 2026-12-08. Compilation only; runtime and release behavior were not verified.
 
 ## Product decision
 

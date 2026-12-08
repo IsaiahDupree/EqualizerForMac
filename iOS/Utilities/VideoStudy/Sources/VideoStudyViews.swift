@@ -9,6 +9,7 @@ struct VideoStudyHomeView: View {
     @State private var noteDraft = ""
     @State private var searchText = ""
     @State private var videoToDelete: StudyVideo?
+    @State private var videoToExport: StudyVideo?
 
     private var filteredVideos: [StudyVideo] {
         guard !searchText.isEmpty else { return store.videos }
@@ -18,6 +19,26 @@ struct VideoStudyHomeView: View {
     var body: some View {
         NavigationStack {
             List {
+                if let warning = store.storageWarning {
+                    Section("Private storage") {
+                        Label(warning, systemImage: "exclamationmark.lock.fill")
+                            .foregroundStyle(.orange)
+                    }
+                }
+                if store.isImporting {
+                    Section("Import") {
+                        Text(store.importStatusMessage ?? "Preparing selected video…")
+                        Button(store.isCancellingImport ? "Stopping after current step…" : "Cancel import") {
+                            store.cancelImport()
+                        }
+                        .disabled(store.isCancellingImport)
+                    }
+                } else if let status = store.importStatusMessage {
+                    Section("Import") {
+                        Text(status)
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 if let video = store.currentVideo {
                     playbackSection(video)
                     notesSection(video)
@@ -30,6 +51,7 @@ struct VideoStudyHomeView: View {
                         } actions: {
                             Button("Choose Video") { showImporter = true }
                                 .buttonStyle(.borderedProminent)
+                                .disabled(!store.canModifyLibrary)
                         }
                         .frame(maxWidth: .infinity)
                         .listRowBackground(Color.clear)
@@ -55,6 +77,7 @@ struct VideoStudyHomeView: View {
                                 } label: {
                                     Label("Delete Copy", systemImage: "trash")
                                 }
+                                .disabled(!store.canModifyLibrary)
                             }
                         }
                     }
@@ -82,7 +105,7 @@ struct VideoStudyHomeView: View {
                     } label: {
                         Label("Import Video", systemImage: "plus")
                     }
-                    .disabled(store.isImporting)
+                    .disabled(store.isImporting || !store.canModifyLibrary)
                 }
             }
             .searchable(text: $searchText, prompt: "Search videos and notes")
@@ -129,6 +152,14 @@ struct VideoStudyHomeView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase != .active { store.saveProgress() }
             }
+            .sheet(item: $videoToExport) { video in
+                VideoStudyExportReviewView(
+                    videoTitle: video.title,
+                    noteCount: video.notes.count,
+                    text: store.markdownExport(for: video)
+                )
+            }
+            .protectsVideoStudyContent()
         }
     }
 
@@ -150,14 +181,16 @@ struct VideoStudyHomeView: View {
                             .lineLimit(2)
                     }
                     Spacer(minLength: 8)
-                    ShareLink(item: store.markdownExport(for: video), subject: Text("Study notes: \(video.title)")) {
-                        Label("Export Notes", systemImage: "square.and.arrow.up")
+                    Button {
+                        videoToExport = video
+                    } label: {
+                        Label("Review notes export", systemImage: "square.and.arrow.up")
                             .labelStyle(.iconOnly)
                     }
-                    .accessibilityLabel("Share study notes for \(video.title)")
+                    .accessibilityLabel("Review and export study notes for \(video.title)")
                 }
 
-                Label("Open the player's subtitle menu to choose available or generated subtitles and preview caption styles.", systemImage: "captions.bubble")
+                Label("Use the player's subtitle menu for available captions and caption styles. Generated subtitles depend on device, language, region, and media support; Video Study does not receive a transcript.", systemImage: "captions.bubble")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
 
@@ -170,14 +203,16 @@ struct VideoStudyHomeView: View {
                         .lineLimit(1...3)
                         .textFieldStyle(.roundedBorder)
                         .submitLabel(.done)
+                        .accessibilityLabel("Study note at the current video position")
                     Button {
-                        store.addNote(noteDraft)
-                        noteDraft = ""
+                        if store.addNote(noteDraft) {
+                            noteDraft = ""
+                        }
                     } label: {
                         Image(systemName: "plus.circle.fill")
                             .font(.title2)
                     }
-                    .disabled(noteDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(noteDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !store.canModifyLibrary)
                     .accessibilityLabel("Add note at current video position")
                 }
             }
@@ -214,6 +249,7 @@ struct VideoStudyHomeView: View {
                         } label: {
                             Label("Delete Note", systemImage: "trash")
                         }
+                        .disabled(!store.canModifyLibrary)
                     }
                 }
             }
