@@ -12,8 +12,8 @@ Finish one app's local MVP before opening the next project: implement its core u
 |---:|---|---|---|
 | 1 | Meno Notes | `LifeStageJournal` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
 | 2 | Item Cabinet | `PersonalInventory` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
-| 3 | Creator Capture | `CreatorCapture` | Next |
-| 4 | Track Study | `TrackStudy` | Queued |
+| 3 | Creator Capture | `CreatorCapture` | Local MVP implemented; app and widget targets compiled successfully with the iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
+| 4 | Track Study | `TrackStudy` | Next |
 | 5 | Video Study | `VideoStudy` | Queued |
 | 6 | ConsentTape | `MeetingNotes` | Queued |
 | 7 | Gear Archive | `ReceiptVault` | Queued |
@@ -43,3 +43,12 @@ Finish one app's local MVP before opening the next project: implement its core u
 - CSV preview and explicit share/save file export; metadata scope is disclosed and spreadsheet formula-like fields are prefixed for safer opening.
 - Source-level data-flow review: `Utilities/PersonalInventory/PRIVACY-DATA-REVIEW.md`.
 - Generic Simulator compile passed; camera/picker/Vision/model/export/Shortcut runtime behavior, accessibility, localization, and release review were not verified.
+
+## Creator Capture outcome
+
+- Private shoot briefs with reorderable shot lists; attach user-selected photos and clips or capture them in-app, and review/share/remove only the app's private copies.
+- Optional iOS 27 on-device scene-note suggestions are cancellable, editable, and saved only after explicit confirmation. DNG capture is surfaced only when supported by the active camera format.
+- CSV review shows the fields and first three ordered records before explicit share/save; it exports shot metadata only and prefixes formula-like text.
+- Local project and media files use file protection and backup exclusion; the app uses an inactive-scene privacy cover. Its widget reports aggregate counts only and distinguishes unavailable snapshots.
+- Source-level data-flow review: `Utilities/CreatorCapture/PRIVACY-DATA-REVIEW.md`.
+- App and widget targets compiled for generic iOS Simulator with the installed iOS 27.2 SDK. No tests or device install; camera, DNG, permissions, on-device model, App Group/widget, export destinations, accessibility, localization, and release review remain unverified.

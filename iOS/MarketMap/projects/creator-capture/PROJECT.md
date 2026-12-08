@@ -62,11 +62,17 @@ Test whether the audience values one-time purchase, paid advanced workflows, or 
 
 ## Current local implementation and open gates
 
-**Already present:** Implemented local projects/briefs, shot checklist, processed/RAW capture when supported, selected media attachments, CSV export, and count-only widget.
+**Local MVP implemented:** Private projects/briefs, reorderable shot checklist, selected/captured photos and clips, DNG capture when AVFoundation exposes it, selected-media preview/share/removal, optional editable iOS 27 scene-note suggestion, ordered metadata CSV review/export, and count-only widget.
 
-**Still needs review:** Review active camera formats/resolution, DNG preservation, import handoff, file storage, accessibility, and the chosen direct competitor workflow.
+**Boundaries:** DNG availability, camera format, and maximum capture dimensions vary by hardware. Scene suggestions depend on an available vision-capable on-device model and remain optional. Media is not published automatically; the user chooses each share destination. The widget stores only aggregate counts and availability status.
+
+**Privacy review:** Source-level data-flow notes are in `iOS/Utilities/CreatorCapture/PRIVACY-DATA-REVIEW.md`. Project/media files use complete file protection and backup exclusion; export fields and sample records are reviewed before the user shares or saves a CSV.
+
+**Still needs review before release:** Camera/microphone and Photos authorization, DNG capture/maximum dimensions, selected-media import, share-sheet destinations (including the library-search and DNG utilities), Foundation Models availability/output/cancellation, App Group provisioning/widget refresh/deep link, VoiceOver/dynamic type, and native-language store copy.
 
 **Local build:** `bash iOS/MarketMap/build-portfolio-apps.sh --project CreatorCapture` from the repository root. This compiles for the generic Simulator target only; it does not run tests, launch a simulator, install an app, sign for distribution, publish, deploy, or start a cloud build.
+
+**Build record:** Generic iOS Simulator compile succeeded for the app and widget targets with the installed iOS 27.2 SDK on 2026-12-08. Compilation only; runtime and release behavior were not verified.
 
 ## Product decision
 

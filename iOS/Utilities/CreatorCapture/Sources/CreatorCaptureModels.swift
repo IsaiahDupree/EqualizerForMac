@@ -141,7 +141,7 @@ enum CreatorCaptureError: LocalizedError {
         case .invalidVideo:
             return "Creator Capture couldn't read that video. Choose another clip or record a new one."
         case .invalidRAW:
-            return "Creator Capture couldn't save that RAW image. Try another capture or open the DNG in RAW Studio."
+            return "Creator Capture couldn't save that RAW image. Try another capture or open the DNG in DNG Desk."
         case .imageEncodingFailed:
             return "Creator Capture couldn't prepare a local image copy."
         case .missingProject:
@@ -266,7 +266,10 @@ enum CreatorImageSuggester {
 @MainActor
 final class CreatorCaptureStore: ObservableObject {
     @Published private(set) var projects: [CaptureProject] = []
+    @Published private(set) var libraryMessage: String?
     @Published var errorMessage: String?
+
+    var isLibraryAvailable: Bool { canWriteIndex }
 
     private let fileManager = FileManager.default
     private let rootDirectory: URL
@@ -284,12 +287,26 @@ final class CreatorCaptureStore: ObservableObject {
         rawDirectory = rootDirectory.appending(path: "RAW", directoryHint: .isDirectory)
         indexURL = rootDirectory.appending(path: "projects.json")
         do {
+            try fileManager.createDirectory(at: rootDirectory, withIntermediateDirectories: true)
+            try applyPrivateStorage(to: rootDirectory)
             try fileManager.createDirectory(at: imagesDirectory, withIntermediateDirectories: true)
+            try applyPrivateStorage(to: imagesDirectory)
             try fileManager.createDirectory(at: videosDirectory, withIntermediateDirectories: true)
+            try applyPrivateStorage(to: videosDirectory)
             try fileManager.createDirectory(at: rawDirectory, withIntermediateDirectories: true)
+            try applyPrivateStorage(to: rawDirectory)
+            if fileManager.fileExists(atPath: indexURL.path) {
+                try applyPrivateStorage(to: indexURL)
+            }
+            for directory in [imagesDirectory, videosDirectory, rawDirectory] {
+                for url in try fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) {
+                    try applyPrivateStorage(to: url)
+                }
+            }
             try loadIndex()
         } catch {
             canWriteIndex = false
+            libraryMessage = error.localizedDescription
             errorMessage = error.localizedDescription
         }
         publishWidgetSnapshot()
@@ -388,6 +405,25 @@ final class CreatorCaptureStore: ObservableObject {
         return shot.id
     }
 
+    func moveShots(projectID: UUID, fromOffsets: IndexSet, toOffset: Int) throws {
+        guard canWriteIndex else { throw CreatorCaptureError.damagedLibrary }
+        guard var project = project(id: projectID) else { throw CreatorCaptureError.missingProject }
+        let sourceOffsets = fromOffsets.sorted()
+        guard !sourceOffsets.isEmpty,
+              sourceOffsets.allSatisfy(project.shots.indices.contains) else { return }
+
+        let movingShots = sourceOffsets.map { project.shots[$0] }
+        var reorderedShots = project.shots.enumerated()
+            .filter { !fromOffsets.contains($0.offset) }
+            .map(\.element)
+        let removedBeforeDestination = sourceOffsets.filter { $0 < toOffset }.count
+        let destination = min(max(0, toOffset - removedBeforeDestination), reorderedShots.count)
+        reorderedShots.insert(contentsOf: movingShots, at: destination)
+        project.shots = reorderedShots
+        project.updatedAt = .now
+        try replace(project)
+    }
+
     func updateShot(projectID: UUID, shotID: UUID, title: String, notes: String) throws {
         guard canWriteIndex else { throw CreatorCaptureError.damagedLibrary }
         guard var project = project(id: projectID) else { throw CreatorCaptureError.missingProject }
@@ -415,7 +451,13 @@ final class CreatorCaptureStore: ObservableObject {
 
         let newFilename = "\(UUID().uuidString).jpg"
         let newURL = imagesDirectory.appending(path: newFilename)
-        try jpegData.write(to: newURL, options: .atomic)
+        do {
+            try jpegData.write(to: newURL, options: [.atomic, .completeFileProtection])
+            try applyPrivateStorage(to: newURL)
+        } catch {
+            try? fileManager.removeItem(at: newURL)
+            throw error
+        }
         let asset = CaptureMediaAsset(
             filename: newFilename,
             kind: .image,
@@ -443,6 +485,7 @@ final class CreatorCaptureStore: ObservableObject {
         guard canWriteIndex else { throw CreatorCaptureError.damagedLibrary }
         guard project(id: projectID) != nil else { throw CreatorCaptureError.missingProject }
         guard shot(projectID: projectID, shotID: shotID) != nil else { throw CreatorCaptureError.missingShot }
+        try Task.checkCancellation()
         guard let type = UTType(filenameExtension: sourceURL.pathExtension), type.conforms(to: .rawImage) else {
             throw CreatorCaptureError.invalidRAW
         }
@@ -465,11 +508,13 @@ final class CreatorCaptureStore: ObservableObject {
             try await Task.detached(priority: .utility) {
                 try FileManager.default.copyItem(at: sourceURL, to: rawURL)
             }.value
+            try Task.checkCancellation()
             try applyPrivateStorage(to: rawURL)
             if let previewJPEG, let previewURL {
-                try previewJPEG.write(to: previewURL, options: .atomic)
+                try previewJPEG.write(to: previewURL, options: [.atomic, .completeFileProtection])
                 try applyPrivateStorage(to: previewURL)
             }
+            try Task.checkCancellation()
             let attributes = try fileManager.attributesOfItem(atPath: rawURL.path)
             let byteCount = (attributes[.size] as? NSNumber)?.int64Value ?? sourceByteCount
             try appendAsset(
@@ -500,17 +545,19 @@ final class CreatorCaptureStore: ObservableObject {
         guard canWriteIndex else { throw CreatorCaptureError.damagedLibrary }
         guard project(id: projectID) != nil else { throw CreatorCaptureError.missingProject }
         guard shot(projectID: projectID, shotID: shotID) != nil else { throw CreatorCaptureError.missingShot }
+        try Task.checkCancellation()
 
         let didStartAccess = sourceURL.startAccessingSecurityScopedResource()
         defer { if didStartAccess { sourceURL.stopAccessingSecurityScopedResource() } }
         try fileManager.createDirectory(at: videosDirectory, withIntermediateDirectories: true)
         let suffix = sourceURL.pathExtension.isEmpty ? "mov" : sourceURL.pathExtension.lowercased()
         let destination = videosDirectory.appending(path: "\(UUID().uuidString).\(suffix)")
-        try await Task.detached(priority: .utility) {
-            try FileManager.default.copyItem(at: sourceURL, to: destination)
-        }.value
-
         do {
+            try await Task.detached(priority: .utility) {
+                try FileManager.default.copyItem(at: sourceURL, to: destination)
+            }.value
+            try Task.checkCancellation()
+            try applyPrivateStorage(to: destination)
             let assetFile = AVURLAsset(url: destination)
             let duration = try await assetFile.load(.duration).seconds
             let tracks = try await assetFile.load(.tracks)
@@ -520,6 +567,7 @@ final class CreatorCaptureStore: ObservableObject {
             }
             let attributes = try fileManager.attributesOfItem(atPath: destination.path)
             let byteCount = (attributes[.size] as? NSNumber)?.int64Value ?? 0
+            try Task.checkCancellation()
             try appendAsset(
                 CaptureMediaAsset(
                     filename: destination.lastPathComponent,
@@ -589,10 +637,11 @@ final class CreatorCaptureStore: ObservableObject {
 
     func csvExport(projectID: UUID) -> String? {
         guard let project = project(id: projectID) else { return nil }
-        let headings = ["Project", "Shot", "Notes", "Media count", "Media types", "Created"]
-        let rows = project.shots.map { shot in
+        let headings = ["Project", "Order", "Shot", "Notes", "Media count", "Media types", "Created"]
+        let rows = project.shots.enumerated().map { index, shot in
             [
                 project.name,
+                String(index + 1),
                 shot.title,
                 shot.notes,
                 String(shot.mediaAssets.count),
@@ -629,7 +678,8 @@ final class CreatorCaptureStore: ObservableObject {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
-        try encoder.encode(newProjects).write(to: indexURL, options: .atomic)
+        try encoder.encode(newProjects).write(to: indexURL, options: [.atomic, .completeFileProtection])
+        try applyPrivateStorage(to: indexURL)
         projects = newProjects.sorted { $0.updatedAt > $1.updatedAt }
         publishWidgetSnapshot()
     }
@@ -695,6 +745,10 @@ final class CreatorCaptureStore: ObservableObject {
     }
 
     private static func csvEscape(_ value: String) -> String {
-        "\"\(value.replacingOccurrences(of: "\"", with: "\"\""))\""
+        let firstNonWhitespace = value.first { !$0.isWhitespace && !$0.isNewline }
+        let beginsWithControl = value.first.map { $0 == "\t" || $0 == "\r" || $0 == "\n" } ?? false
+        let formulaLike = firstNonWhitespace.map { "=+-@".contains($0) } ?? false
+        let safeValue = beginsWithControl || formulaLike ? "'\(value)" : value
+        return "\"\(safeValue.replacingOccurrences(of: "\"", with: "\"\""))\""
     }
 }

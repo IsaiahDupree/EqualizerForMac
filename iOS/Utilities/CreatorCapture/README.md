@@ -1,7 +1,7 @@
 # Creator Capture
 
 Creator Capture is a local shoot-planning utility. A person creates a project
-and brief, adds shot reminders, then attaches multiple photos and video clips to
+and brief, adds and reorders shot reminders, then attaches multiple photos and video clips to
 each shot. They can take a processed still, capture a camera RAW DNG when the
 active camera exposes a supported DNG format, record a clip up to 60 seconds, or
 select up to 20 mixed images and videos from Photos in one import. Every item
@@ -23,8 +23,8 @@ single `imageFilename` field are migrated when decoded. Creator Capture makes
 no network calls and does not write to Photos. Removing an item or project
 only removes Creator Capture's private copies.
 
-Each RAW card can share its original DNG through the system share sheet. RAW
-Studio declares support for DNG files and imports the user-selected handoff as
+Each RAW card can share its original DNG through the system share sheet. DNG
+Desk declares support for DNG files and imports the user-selected handoff as
 its own protected local copy. Creator Capture does not convert the DNG to
 JPEG for that handoff. Camera RAW support depends on the active camera's
 AVFoundation capabilities; the app reports when DNG capture is unavailable.
@@ -40,9 +40,20 @@ compiled on Mac; their runtime behavior has not been verified.
 
 The Creator Capture Home Screen widget shows only aggregate project, shot, and
 media counts. It shares those integers and a library-availability flag through
-an App Group; it never shares project names, briefs, shot titles, or images. The
-widget opens the app's shoot list. Entitlement registration, widget refresh,
-and deep-link behavior require supported-runtime validation.
+an App Group; it never shares project names, briefs, shot titles, or images. If
+the App Group data cannot be read, the widget shows a recovery message instead
+of presenting zero counts as current. The widget opens the app's shoot list.
+Entitlement registration, widget refresh, and deep-link behavior require
+supported-runtime validation.
+
+Project metadata and private image, video, and RAW folders use complete file
+protection and backup exclusion. The app marks sensitive screens and covers
+them while inactive. CSV export shows the fields and the first three ordered
+shot records before the user chooses Share or Save. The CSV contains project,
+order, title, notes, media count/types, and creation date; it contains no media
+files or file paths. Formula-like fields are prefixed before export. Sharing an
+individual image, clip, or DNG sends only that selected asset through the
+system share UI. `PRIVACY-DATA-REVIEW.md` records the source-level data flow.
 
 Apple references: [AVCapturePhotoOutput](https://developer.apple.com/documentation/avfoundation/avcapturephotooutput), [RAW pixel formats](https://developer.apple.com/documentation/avfoundation/avcapturephotooutput/supportedrawphotopixelformattypes%28for%3A%29), [maximum photo dimensions](https://developer.apple.com/documentation/avfoundation/avcapturephotooutput/maxphotodimensions), [DNG uniform type](https://developer.apple.com/documentation/uniformtypeidentifiers/uttype-swift.struct/dng), [WidgetKit](https://developer.apple.com/documentation/widgetkit).
 
@@ -61,10 +72,12 @@ Or build the utility portfolio with:
 bash iOS/build-utilities.sh
 ```
 
-The project, shot list, multi-media import, previews, local storage, transfer,
-CSV export, and count-only widget target iOS 17. On-device scene suggestions
-are gated to iOS 27.
+The project, reorderable shot list, multi-media import, previews, local storage,
+transfer, CSV file export, and count-only widget target iOS 17. On-device scene
+suggestions are gated to iOS 27, are based on the first attached image, can be
+cancelled, and are added only after the user's action.
 A Mac build confirms compilation only; it does not verify device-specific
-camera behavior, share-sheet discovery, import completion, Foundation Models
-availability, suggestion quality, App Group entitlement provisioning, widget
-refresh, or widget-to-app navigation.
+camera behavior, DNG availability/maximum dimensions, share-sheet discovery,
+import completion, Foundation Models availability/output, App Group entitlement
+provisioning, widget refresh, or widget-to-app navigation. The current UI is
+English; localized interface and store copy need native-language review.

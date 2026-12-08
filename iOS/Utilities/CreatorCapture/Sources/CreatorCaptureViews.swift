@@ -11,7 +11,13 @@ struct CreatorProjectListView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if store.projects.isEmpty {
+                if let libraryMessage = store.libraryMessage {
+                    ContentUnavailableView(
+                        "Shoot library unavailable",
+                        systemImage: "externaldrive.badge.exclamationmark",
+                        description: Text(libraryMessage)
+                    )
+                } else if store.projects.isEmpty {
                     ContentUnavailableView {
                         Label("No shoots yet", systemImage: "camera")
                     } description: {
@@ -19,6 +25,7 @@ struct CreatorProjectListView: View {
                     } actions: {
                         Button("Create Project") { isCreatingProject = true }
                             .buttonStyle(.borderedProminent)
+                            .disabled(!store.isLibraryAvailable)
                     }
                 } else {
                     List {
@@ -42,6 +49,7 @@ struct CreatorProjectListView: View {
                         Label("New project", systemImage: "plus")
                     }
                     .accessibilityLabel("Create project")
+                    .disabled(!store.isLibraryAvailable)
                 }
             }
             .sheet(isPresented: $isCreatingProject) {
@@ -65,6 +73,7 @@ struct CreatorProjectListView: View {
             } message: {
                 Text(store.errorMessage ?? "")
             }
+            .protectsPrivateCreatorContent()
         }
     }
 }
@@ -136,6 +145,7 @@ private struct CreatorProjectEditorView: View {
                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
+        .protectsPrivateCreatorContent()
     }
 }
 
@@ -144,6 +154,7 @@ private struct CreatorProjectDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var isAddingShot = false
     @State private var isEditingProject = false
+    @State private var isReviewingCSV = false
     @State private var confirmsProjectDeletion = false
 
     let projectID: UUID
@@ -179,6 +190,13 @@ private struct CreatorProjectDetailView: View {
                                     CreatorShotRow(shot: shot)
                                 }
                             }
+                            .onMove { source, destination in
+                                do {
+                                    try store.moveShots(projectID: project.id, fromOffsets: source, toOffset: destination)
+                                } catch {
+                                    store.errorMessage = error.localizedDescription
+                                }
+                            }
                         }
                     } header: {
                         Text("Shot list")
@@ -190,19 +208,25 @@ private struct CreatorProjectDetailView: View {
                 .navigationTitle(project.name)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
+                    if !project.shots.isEmpty {
+                        ToolbarItem(placement: .topBarLeading) {
+                            EditButton()
+                                .disabled(!store.isLibraryAvailable)
+                        }
+                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
                             Button("Edit project", systemImage: "pencil") {
                                 isEditingProject = true
                             }
-                            if let export = store.csvExport(projectID: project.id) {
-                                ShareLink(item: export) {
-                                    Label("Share shot list CSV", systemImage: "square.and.arrow.up")
-                                }
+                            .disabled(!store.isLibraryAvailable)
+                            Button("Export shot list CSV", systemImage: "square.and.arrow.up") {
+                                isReviewingCSV = true
                             }
                             Button("Delete project", systemImage: "trash", role: .destructive) {
                                 confirmsProjectDeletion = true
                             }
+                            .disabled(!store.isLibraryAvailable)
                         } label: {
                             Label("Project actions", systemImage: "ellipsis.circle")
                         }
@@ -214,6 +238,7 @@ private struct CreatorProjectDetailView: View {
                             Label("Add Shot", systemImage: "plus")
                         }
                         .frame(maxWidth: .infinity)
+                        .disabled(!store.isLibraryAvailable)
                     }
                 }
                 .sheet(isPresented: $isAddingShot) {
@@ -224,6 +249,9 @@ private struct CreatorProjectDetailView: View {
                         )
                     }
                     .presentationDetents([.medium, .large])
+                }
+                .sheet(isPresented: $isReviewingCSV) {
+                    CreatorCSVExportReviewView(projectID: project.id)
                 }
                 .sheet(isPresented: $isEditingProject) {
                     NavigationStack {
@@ -238,8 +266,9 @@ private struct CreatorProjectDetailView: View {
                     }
                     .presentationDetents([.medium, .large])
                 }
+                .protectsPrivateCreatorContent()
                 .confirmationDialog(
-                    "Delete this project and its private image copies?",
+                    "Delete this project and its private media copies?",
                     isPresented: $confirmsProjectDeletion,
                     titleVisibility: .visible
                 ) {
@@ -253,12 +282,13 @@ private struct CreatorProjectDetailView: View {
                     }
                     Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text("This removes the shot list and Creator Capture's saved image copies. It does not delete Photos originals.")
+                    Text("This removes the shot list and Creator Capture's saved photos, videos, and RAW files. Photos originals are unchanged.")
                 }
             } else {
                 ContentUnavailableView("Project unavailable", systemImage: "folder.badge.questionmark")
             }
         }
+        .protectsPrivateCreatorContent()
     }
 }
 
@@ -333,8 +363,10 @@ private struct CreatorShotEditorView: View {
                         store.errorMessage = error.localizedDescription
                     }
                 }
+                .disabled(!store.isLibraryAvailable)
             }
         }
+        .protectsPrivateCreatorContent()
     }
 }
 
@@ -348,7 +380,9 @@ private struct CreatorShotDetailView: View {
     @State private var isRAWCameraPresented = false
     @State private var cameraMode: CreatorCameraMode = .photo
     @State private var isPreparingImage = false
+    @State private var importTask: Task<Void, Never>?
     @State private var isSuggesting = false
+    @State private var suggestionTask: Task<Void, Never>?
     @State private var suggestedNote: String?
     @State private var suggestionRequestID = UUID()
     @State private var activeImportID = UUID()
@@ -411,14 +445,14 @@ private struct CreatorShotDetailView: View {
                         } label: {
                             Label("Take Photo", systemImage: "camera")
                         }
-                        .disabled(isPreparingImage || isSuggesting || !UIImagePickerController.isSourceTypeAvailable(.camera))
+                        .disabled(isPreparingImage || isSuggesting || !store.isLibraryAvailable || !UIImagePickerController.isSourceTypeAvailable(.camera))
 
                         Button {
                             isRAWCameraPresented = true
                         } label: {
                             Label("Capture RAW · DNG", systemImage: "camera.aperture")
                         }
-                        .disabled(isPreparingImage || isSuggesting || !UIImagePickerController.isSourceTypeAvailable(.camera))
+                        .disabled(isPreparingImage || isSuggesting || !store.isLibraryAvailable || !UIImagePickerController.isSourceTypeAvailable(.camera))
 
                         Button {
                             cameraMode = .video
@@ -426,7 +460,7 @@ private struct CreatorShotDetailView: View {
                         } label: {
                             Label("Record a Clip · up to 60 seconds", systemImage: "video.badge.plus")
                         }
-                        .disabled(isPreparingImage || isSuggesting || !UIImagePickerController.isSourceTypeAvailable(.camera))
+                        .disabled(isPreparingImage || isSuggesting || !store.isLibraryAvailable || !UIImagePickerController.isSourceTypeAvailable(.camera))
 
                         PhotosPicker(
                             selection: $selectedMedia,
@@ -435,7 +469,7 @@ private struct CreatorShotDetailView: View {
                         ) {
                             Label("Add Photos or Videos", systemImage: "photo.stack")
                         }
-                        .disabled(isPreparingImage || isSuggesting)
+                        .disabled(isPreparingImage || isSuggesting || !store.isLibraryAvailable)
 
                         if isPreparingImage {
                             HStack {
@@ -448,16 +482,20 @@ private struct CreatorShotDetailView: View {
                     }
 
                     Section {
-                        Button {
-                            Task { await suggestNote() }
-                        } label: {
-                            if isSuggesting {
-                                Label("Reviewing image…", systemImage: "sparkles")
-                            } else {
+                        if isSuggesting {
+                            HStack {
+                                ProgressView("Preparing on-device suggestion…")
+                                Spacer(minLength: 8)
+                                Button("Cancel") { cancelSuggestion() }
+                            }
+                        } else {
+                            Button {
+                                suggestionTask = Task { await suggestNote() }
+                            } label: {
                                 Label("Suggest a shot note on device", systemImage: "sparkles")
                             }
+                            .disabled(isPreparingImage || currentImageURL == nil || !CreatorImageSuggester.isAvailable)
                         }
-                        .disabled(isSuggesting || isPreparingImage || currentImageURL == nil || !CreatorImageSuggester.isAvailable)
 
                         if let suggestedNote {
                             Text(suggestedNote)
@@ -477,7 +515,7 @@ private struct CreatorShotDetailView: View {
                     } header: {
                         Text("Optional on-device suggestion")
                     } footer: {
-                        Text("Suggestions are editable. Review the image and note before saving.")
+                        Text("Suggestions use the first attached image. Review and edit the note; it is added to your shot only when you choose that action and then Save.")
                     }
                 }
                 .navigationTitle(shot.title)
@@ -488,6 +526,7 @@ private struct CreatorShotDetailView: View {
                             Button("Delete shot", systemImage: "trash", role: .destructive) {
                                 confirmsShotRemoval = true
                             }
+                            .disabled(!store.isLibraryAvailable)
                         } label: {
                             Label("Shot actions", systemImage: "ellipsis.circle")
                         }
@@ -495,12 +534,12 @@ private struct CreatorShotDetailView: View {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Save") { saveDetails() }
                             .fontWeight(.semibold)
-                            .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !store.isLibraryAvailable)
                     }
                 }
                 .onChange(of: selectedMedia) { _, items in
                     guard !items.isEmpty else { return }
-                    Task {
+                    importTask = Task {
                         await importSelectedMedia(items)
                         selectedMedia = []
                     }
@@ -509,7 +548,7 @@ private struct CreatorShotDetailView: View {
                     CreatorCameraPicker(mode: cameraMode) { media in
                         isCameraPresented = false
                         guard let media else { return }
-                        Task { await importCapturedMedia(media) }
+                        importTask = Task { await importCapturedMedia(media) }
                     }
                     .ignoresSafeArea()
                 }
@@ -517,7 +556,7 @@ private struct CreatorShotDetailView: View {
                     CreatorRAWCameraView { rawURL, previewJPEG in
                         isRAWCameraPresented = false
                         guard let rawURL else { return }
-                        Task { await importCapturedRAW(rawURL, previewJPEG: previewJPEG) }
+                        importTask = Task { await importCapturedRAW(rawURL, previewJPEG: previewJPEG) }
                     }
                     .ignoresSafeArea()
                 }
@@ -561,8 +600,13 @@ private struct CreatorShotDetailView: View {
                 }
                 .onDisappear {
                     activeImportID = UUID()
+                    importTask?.cancel()
+                    importTask = nil
                     suggestionRequestID = UUID()
+                    suggestionTask?.cancel()
+                    suggestionTask = nil
                 }
+                .protectsPrivateCreatorContent()
             } else {
                 ContentUnavailableView("Shot unavailable", systemImage: "camera.macro")
             }
@@ -627,7 +671,7 @@ private struct CreatorShotDetailView: View {
                         item: SharedCreatorRAW(url: url),
                         preview: SharePreview(media.displayName)
                     ) {
-                        Label("Open in RAW Studio", systemImage: "arrow.up.forward.app")
+                        Label("Share DNG with DNG Desk", systemImage: "arrow.up.forward.app")
                     }
                 } else {
                     ShareLink(
@@ -639,6 +683,7 @@ private struct CreatorShotDetailView: View {
                 }
                 Spacer()
                 Button("Remove", role: .destructive) { mediaToRemove = media }
+                    .disabled(!store.isLibraryAvailable)
             }
             .font(.footnote)
         }
@@ -648,12 +693,15 @@ private struct CreatorShotDetailView: View {
     private func importSelectedMedia(_ items: [PhotosPickerItem]) async {
         let importID = beginImport()
         defer {
-            if activeImportID == importID { isPreparingImage = false }
+            if activeImportID == importID {
+                isPreparingImage = false
+                importTask = nil
+            }
         }
         var added = 0
         var failures: [String] = []
         for item in items {
-            guard activeImportID == importID else { break }
+            guard activeImportID == importID, !Task.isCancelled else { break }
             do {
                 let isVideo = item.supportedContentTypes.contains {
                     $0.conforms(to: .movie) || $0.conforms(to: .video)
@@ -663,7 +711,7 @@ private struct CreatorShotDetailView: View {
                         throw CreatorCaptureError.invalidVideo
                     }
                     defer { try? FileManager.default.removeItem(at: movie.url) }
-                    guard activeImportID == importID else { break }
+                    guard activeImportID == importID, !Task.isCancelled else { break }
                     try await store.addVideoCapture(
                         projectID: projectID,
                         shotID: shotID,
@@ -674,9 +722,9 @@ private struct CreatorShotDetailView: View {
                     guard let data = try await item.loadTransferable(type: Data.self), !data.isEmpty else {
                         throw CreatorCaptureError.invalidImage
                     }
-                    guard activeImportID == importID else { break }
+                    guard activeImportID == importID, !Task.isCancelled else { break }
                     let prepared = try await CaptureImageProcessor.prepare(data)
-                    guard activeImportID == importID else { break }
+                    guard activeImportID == importID, !Task.isCancelled else { break }
                     try store.addPhotoCapture(
                         projectID: projectID,
                         shotID: shotID,
@@ -686,10 +734,11 @@ private struct CreatorShotDetailView: View {
                 }
                 added += 1
             } catch {
+                if Task.isCancelled || activeImportID != importID { break }
                 failures.append(error.localizedDescription)
             }
         }
-        if !failures.isEmpty {
+        if activeImportID == importID, !failures.isEmpty {
             store.errorMessage = "\(added) item\(added == 1 ? "" : "s") added. Some selected media could not be imported: " + failures.prefix(3).joined(separator: " · ")
         }
     }
@@ -697,7 +746,10 @@ private struct CreatorShotDetailView: View {
     private func importCapturedMedia(_ media: CapturedMedia) async {
         let importID = beginImport()
         defer {
-            if activeImportID == importID { isPreparingImage = false }
+            if activeImportID == importID {
+                isPreparingImage = false
+                importTask = nil
+            }
         }
         do {
             switch media {
@@ -722,7 +774,10 @@ private struct CreatorShotDetailView: View {
         let importID = beginImport()
         defer {
             try? FileManager.default.removeItem(at: rawURL)
-            if activeImportID == importID { isPreparingImage = false }
+            if activeImportID == importID {
+                isPreparingImage = false
+                importTask = nil
+            }
         }
         do {
             try await store.addRAWCapture(
@@ -741,6 +796,8 @@ private struct CreatorShotDetailView: View {
         let importID = UUID()
         activeImportID = importID
         suggestionRequestID = UUID()
+        suggestionTask?.cancel()
+        suggestionTask = nil
         suggestedNote = nil
         isPreparingImage = true
         return importID
@@ -748,7 +805,11 @@ private struct CreatorShotDetailView: View {
 
     private func cancelImport() {
         activeImportID = UUID()
+        importTask?.cancel()
+        importTask = nil
         suggestionRequestID = UUID()
+        suggestionTask?.cancel()
+        suggestionTask = nil
         suggestedNote = nil
         isPreparingImage = false
     }
@@ -774,11 +835,20 @@ private struct CreatorShotDetailView: View {
             guard suggestionRequestID == requestID else { return }
             suggestedNote = note
             isSuggesting = false
+            suggestionTask = nil
         } catch {
             guard suggestionRequestID == requestID else { return }
             isSuggesting = false
+            suggestionTask = nil
             store.errorMessage = error.localizedDescription
         }
+    }
+
+    private func cancelSuggestion() {
+        suggestionRequestID = UUID()
+        suggestionTask?.cancel()
+        suggestionTask = nil
+        isSuggesting = false
     }
 }
 
@@ -901,14 +971,19 @@ private struct CreatorCameraPicker: UIViewControllerRepresentable {
                 let image = info[.originalImage] as? UIImage
                 onCapture(image?.jpegData(compressionQuality: 0.92).map(CapturedMedia.photo))
             } else if let sourceURL = info[.mediaURL] as? URL {
+                let suffix = sourceURL.pathExtension.isEmpty ? "mov" : sourceURL.pathExtension
+                let retainedURL = FileManager.default.temporaryDirectory
+                    .appending(path: UUID().uuidString)
+                    .appendingPathExtension(suffix)
                 do {
-                    let suffix = sourceURL.pathExtension.isEmpty ? "mov" : sourceURL.pathExtension
-                    let retainedURL = FileManager.default.temporaryDirectory
-                        .appending(path: UUID().uuidString)
-                        .appendingPathExtension(suffix)
                     try FileManager.default.copyItem(at: sourceURL, to: retainedURL)
+                    try FileManager.default.setAttributes(
+                        [.protectionKey: FileProtectionType.complete],
+                        ofItemAtPath: retainedURL.path
+                    )
                     onCapture(.video(retainedURL))
                 } catch {
+                    try? FileManager.default.removeItem(at: retainedURL)
                     onCapture(nil)
                 }
             } else {

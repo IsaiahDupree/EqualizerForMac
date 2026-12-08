@@ -241,7 +241,7 @@ final class CreatorRAWCameraViewController: UIViewController, AVCapturePhotoCapt
             .appending(path: UUID().uuidString)
             .appendingPathExtension("dng")
         do {
-            try data.write(to: destination, options: .atomic)
+            try data.write(to: destination, options: [.atomic, .completeFileProtection])
         } catch {
             finishCapture(with: error.localizedDescription)
             return

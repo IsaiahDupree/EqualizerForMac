@@ -10,7 +10,7 @@ struct CreatorCaptureWidgetSnapshot: Codable {
         projectCount: 0,
         shotCount: 0,
         mediaCount: 0,
-        isAvailable: true
+        isAvailable: false
     )
 }
 

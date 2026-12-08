@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		11D2DBDCA194F7ABDD0AAFD8 /* CreatorCaptureViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08107CD5DE93EA595E3771DD /* CreatorCaptureViews.swift */; };
 		168B438DCB0FFA0628BDAE5D /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 36F82AB547D77ABDBDF15CDD /* UniformTypeIdentifiers.framework */; };
+		1FABD82072E1348359B5A854 /* CreatorPrivacyCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 147F225327400B2CF9D23878 /* CreatorPrivacyCover.swift */; };
 		2A6FBEB7D4098CE7B8279D62 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5CA65F0D64816F3F49D8E986 /* WidgetKit.framework */; };
 		3BE24C0721825050D9F9DAAB /* CreatorCaptureApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC679054A68AA062F132FFA4 /* CreatorCaptureApp.swift */; };
 		496D1E130BD30DA91DB27AA4 /* CreatorCaptureModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69CF15F321F94BF4F808540B /* CreatorCaptureModels.swift */; };
@@ -20,6 +21,7 @@
 		DF5744E878FB80076B303B75 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5CA65F0D64816F3F49D8E986 /* WidgetKit.framework */; };
 		E58715D6A41F9E77B6FEAD62 /* PhotosUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 97C5C179BFD7F0D889B148C0 /* PhotosUI.framework */; };
 		F2527136817237E5B5303B63 /* CreatorCaptureWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 07F31F881CD4621F83CBB5A6 /* CreatorCaptureWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F560AFDF512455E58ABCD3BC /* CreatorCSVExportReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84A7AA745F0383414CFC7B2F /* CreatorCSVExportReviewView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -50,12 +52,14 @@
 		026BE1EF9DACDB8A98C74972 /* ImageIO.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ImageIO.framework; path = System/Library/Frameworks/ImageIO.framework; sourceTree = SDKROOT; };
 		07F31F881CD4621F83CBB5A6 /* CreatorCaptureWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = CreatorCaptureWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		08107CD5DE93EA595E3771DD /* CreatorCaptureViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorCaptureViews.swift; sourceTree = "<group>"; };
+		147F225327400B2CF9D23878 /* CreatorPrivacyCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorPrivacyCover.swift; sourceTree = "<group>"; };
 		160EA178949C89807601C403 /* CreatorCaptureWidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorCaptureWidgetBridge.swift; sourceTree = "<group>"; };
 		36F82AB547D77ABDBDF15CDD /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
 		4FCE24CED46052F5CC9F5839 /* CreatorCaptureWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CreatorCaptureWidget.entitlements; sourceTree = "<group>"; };
 		5CA65F0D64816F3F49D8E986 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		69CF15F321F94BF4F808540B /* CreatorCaptureModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorCaptureModels.swift; sourceTree = "<group>"; };
 		80CE89C3504FEA036D53AA33 /* CreatorCapture.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CreatorCapture.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		84A7AA745F0383414CFC7B2F /* CreatorCSVExportReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorCSVExportReviewView.swift; sourceTree = "<group>"; };
 		97C5C179BFD7F0D889B148C0 /* PhotosUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PhotosUI.framework; path = System/Library/Frameworks/PhotosUI.framework; sourceTree = SDKROOT; };
 		BC679054A68AA062F132FFA4 /* CreatorCaptureApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorCaptureApp.swift; sourceTree = "<group>"; };
 		D5DD897C339952387AF0AFF4 /* CreatorRAWCameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorRAWCameraView.swift; sourceTree = "<group>"; };
@@ -92,6 +96,8 @@
 				69CF15F321F94BF4F808540B /* CreatorCaptureModels.swift */,
 				08107CD5DE93EA595E3771DD /* CreatorCaptureViews.swift */,
 				160EA178949C89807601C403 /* CreatorCaptureWidgetBridge.swift */,
+				84A7AA745F0383414CFC7B2F /* CreatorCSVExportReviewView.swift */,
+				147F225327400B2CF9D23878 /* CreatorPrivacyCover.swift */,
 				D5DD897C339952387AF0AFF4 /* CreatorRAWCameraView.swift */,
 			);
 			path = Sources;
@@ -213,10 +219,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F560AFDF512455E58ABCD3BC /* CreatorCSVExportReviewView.swift in Sources */,
 				3BE24C0721825050D9F9DAAB /* CreatorCaptureApp.swift in Sources */,
 				496D1E130BD30DA91DB27AA4 /* CreatorCaptureModels.swift in Sources */,
 				11D2DBDCA194F7ABDD0AAFD8 /* CreatorCaptureViews.swift in Sources */,
 				B23258D6A3222B84425EEB2B /* CreatorCaptureWidgetBridge.swift in Sources */,
+				1FABD82072E1348359B5A854 /* CreatorPrivacyCover.swift in Sources */,
 				9384D4BEBF2ED49A4BC52972 /* CreatorRAWCameraView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
