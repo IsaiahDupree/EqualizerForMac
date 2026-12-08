@@ -25,7 +25,10 @@ enum JournalTopic: String, CaseIterable, Identifiable {
     case sleep = "Sleep"
     case energy = "Energy"
     case mood = "Mood"
-    case comfort = "Comfort"
+    case temperatureChanges = "Temperature changes"
+    case bleeding = "Bleeding"
+    case painOrDiscomfort = "Pain or discomfort"
+    case dailyContext = "Daily context"
     case personalNote = "Personal note"
 
     var id: String { rawValue }

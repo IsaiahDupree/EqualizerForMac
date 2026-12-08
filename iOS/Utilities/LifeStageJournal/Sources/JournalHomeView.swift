@@ -2,7 +2,10 @@ import SwiftUI
 
 struct JournalHomeView: View {
     @EnvironmentObject private var store: LifeStageJournalStore
-    @State private var isAddingEntry = false
+    @State private var presentedForm: JournalFormContext?
+    @State private var isPreparingAppointmentNote = false
+    @State private var entryPendingDeletion: JournalEntry?
+    @State private var showingDeleteConfirmation = false
 
     var body: some View {
         NavigationStack {
@@ -18,19 +21,56 @@ struct JournalHomeView: View {
                     .listRowBackground(Color.clear)
                 }
 
+                if let storageMessage = store.storageMessage {
+                    Section("Journal unavailable") {
+                        Text(storageMessage)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
                 Section("Your journal") {
                     if store.sortedEntries.isEmpty {
                         ContentUnavailableView("No entries yet", systemImage: "book.closed", description: Text("Add a note whenever you want to keep a personal record."))
                     } else {
                         ForEach(store.sortedEntries) { entry in
-                            JournalEntryRow(entry: entry)
-                                .swipeActions {
-                                    Button("Delete", systemImage: "trash", role: .destructive) {
-                                        store.deleteEntry(entry)
-                                    }
+                            Button {
+                                presentedForm = JournalFormContext(entry: entry)
+                            } label: {
+                                JournalEntryRow(entry: entry)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .swipeActions {
+                                Button("Delete", systemImage: "trash", role: .destructive) {
+                                    entryPendingDeletion = entry
+                                    showingDeleteConfirmation = true
                                 }
+                            }
                         }
                     }
+                }
+
+                Section {
+                    JournalTrendView(entries: store.sortedEntries)
+                } header: {
+                    Text("Patterns in your notes")
+                } footer: {
+                    Text("These are counts of notes and tags you entered. They do not measure symptoms or indicate a health condition.")
+                }
+
+                Section {
+                    Button {
+                        isPreparingAppointmentNote = true
+                    } label: {
+                        Label("Prepare appointment note", systemImage: "doc.text")
+                    }
+                    .disabled(store.sortedEntries.isEmpty || !store.storageAvailable)
+                    Text("Review and edit the note before choosing to share or save it.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } header: {
+                    Text("Appointment")
                 }
 
                 Section {
@@ -43,6 +83,10 @@ struct JournalHomeView: View {
 
                     if let message = store.healthMessage {
                         Text(message)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    } else if !store.healthKitAvailable {
+                        Text("HealthKit is not available on this device. You can continue using your manual journal.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     } else {
@@ -70,22 +114,51 @@ struct JournalHomeView: View {
             }
             .navigationTitle("Meno Notes")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        isPreparingAppointmentNote = true
+                    } label: {
+                        Label("Appointment note", systemImage: "doc.text")
+                    }
+                    .disabled(store.sortedEntries.isEmpty || !store.storageAvailable)
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        isAddingEntry = true
+                        presentedForm = JournalFormContext(entry: nil)
                     } label: {
                         Label("New entry", systemImage: "square.and.pencil")
                     }
+                    .disabled(!store.storageAvailable)
                 }
             }
-            .sheet(isPresented: $isAddingEntry) {
-                JournalEntryForm()
+            .sheet(item: $presentedForm) { context in
+                JournalEntryForm(entry: context.entry)
+            }
+            .sheet(isPresented: $isPreparingAppointmentNote) {
+                AppointmentNoteView(entries: store.sortedEntries)
+            }
+            .confirmationDialog(
+                "Delete this journal entry?",
+                isPresented: $showingDeleteConfirmation,
+                titleVisibility: .visible,
+                presenting: entryPendingDeletion
+            ) { entry in
+                Button("Delete entry", role: .destructive) {
+                    store.deleteEntry(entry)
+                    entryPendingDeletion = nil
+                }
+                Button("Cancel", role: .cancel) {
+                    entryPendingDeletion = nil
+                }
+            } message: { _ in
+                Text("This permanently removes the entry from this device. Health records are not affected.")
             }
             .alert("Journal error", isPresented: errorPresented) {
                 Button("OK", role: .cancel) { store.errorMessage = nil }
             } message: {
                 Text(store.errorMessage ?? "")
             }
+            .protectsPrivateJournalContent()
         }
     }
 
@@ -97,13 +170,25 @@ struct JournalHomeView: View {
     }
 }
 
+private struct JournalFormContext: Identifiable {
+    let id = UUID()
+    let entry: JournalEntry?
+}
+
 private struct JournalEntryRow: View {
     let entry: JournalEntry
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(entry.date.formatted(date: .long, time: .omitted))
-                .font(.headline)
+            HStack {
+                Text(entry.date.formatted(date: .long, time: .omitted))
+                    .font(.headline)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
             if !entry.topics.isEmpty {
                 Text(entry.topics.joined(separator: " · "))
                     .font(.subheadline)
@@ -112,11 +197,13 @@ private struct JournalEntryRow: View {
             if !entry.note.isEmpty {
                 Text(entry.note)
                     .font(.body)
+                    .lineLimit(4)
                     .textSelection(.enabled)
             }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens this entry for editing")
     }
 }
 
@@ -143,9 +230,17 @@ private struct HealthRecordRow: View {
 private struct JournalEntryForm: View {
     @EnvironmentObject private var store: LifeStageJournalStore
     @Environment(\.dismiss) private var dismiss
-    @State private var date = Date()
-    @State private var selectedTopics: Set<JournalTopic> = []
-    @State private var note = ""
+    private let entry: JournalEntry?
+    @State private var date: Date
+    @State private var selectedTopics: Set<String>
+    @State private var note: String
+
+    init(entry: JournalEntry?) {
+        self.entry = entry
+        _date = State(initialValue: entry?.date ?? .now)
+        _selectedTopics = State(initialValue: Set(entry?.topics ?? []))
+        _note = State(initialValue: entry?.note ?? "")
+    }
 
     var body: some View {
         NavigationStack {
@@ -155,7 +250,7 @@ private struct JournalEntryForm: View {
                 }
                 Section("Topics (optional)") {
                     ForEach(JournalTopic.allCases) { topic in
-                        Toggle(topic.rawValue, isOn: topicBinding(for: topic))
+                        Toggle(topic.rawValue, isOn: topicBinding(for: topic.rawValue))
                     }
                 }
                 Section("Your note (optional)") {
@@ -169,7 +264,7 @@ private struct JournalEntryForm: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle("New entry")
+            .navigationTitle(entry == nil ? "New entry" : "Edit entry")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -177,13 +272,18 @@ private struct JournalEntryForm: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { save() }
-                        .disabled(selectedTopics.isEmpty && note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .disabled(!hasContent || !store.storageAvailable)
                 }
             }
+            .protectsPrivateJournalContent()
         }
     }
 
-    private func topicBinding(for topic: JournalTopic) -> Binding<Bool> {
+    private var hasContent: Bool {
+        !selectedTopics.isEmpty || !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private func topicBinding(for topic: String) -> Binding<Bool> {
         Binding(
             get: { selectedTopics.contains(topic) },
             set: { isSelected in
@@ -195,7 +295,11 @@ private struct JournalEntryForm: View {
 
     private func save() {
         do {
-            try store.addEntry(date: date, topics: selectedTopics.map(\.rawValue), note: note)
+            if let entry {
+                try store.updateEntry(JournalEntry(id: entry.id, date: date, topics: Array(selectedTopics), note: note))
+            } else {
+                try store.addEntry(date: date, topics: Array(selectedTopics), note: note)
+            }
             dismiss()
         } catch {
             store.errorMessage = "The entry could not be saved locally: \(error.localizedDescription)"

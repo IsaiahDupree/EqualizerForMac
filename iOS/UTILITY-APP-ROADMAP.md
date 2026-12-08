@@ -1,6 +1,6 @@
 # iOS utility app roadmap
 
-Updated 2026-12-06. The active portfolio goal is to map customer niches and localizations, screen store discovery with public no-paid evidence, and build the local iOS utility projects. The completed research and app briefs are in [`MarketMap/`](MarketMap/README.md).
+Updated 2026-12-08. The active portfolio goal is to map customer niches and localizations, screen store discovery with public no-paid evidence, and build the local iOS utility projects. The completed research and app briefs are in [`MarketMap/`](MarketMap/README.md); sequential implementation progress is in [`MarketMap/BUILD-STATUS.md`](MarketMap/BUILD-STATUS.md).
 
 ## Scope
 

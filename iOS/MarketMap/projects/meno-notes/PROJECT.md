@@ -62,9 +62,11 @@ Test whether the audience values one-time purchase, paid advanced workflows, or 
 
 ## Current local implementation and open gates
 
-**Already present:** Implemented local protected journal and optional read-only HealthKit category view; no account, server, analytics, or cloud sync.
+**Local MVP implemented:** Create, edit, review, and confirmed delete of dated notes; optional context tags; six-month self-recorded note counts; tag counts; a user-edited appointment note with an explicit review confirmation before share/save; and optional read-only HealthKit category display. No account, server, analytics, or cloud sync.
 
-**Still needs review:** Complete privacy threat review, sensitive-health App Store copy review, accessibility review, and human review of any generated summary before considering release.
+**Boundaries:** The appointment draft reproduces user-entered journal material for the selected dates; it does not use a model, assign meaning, or include HealthKit data. Share/save is initiated by an explicit user action. If local journal storage cannot be opened, the app disables writes and leaves the unreadable file untouched.
+
+**Still needs review before release:** Runtime review on supported hardware and Health data, a qualified human review of privacy/data handling and health-sensitive store copy, accessibility review with VoiceOver and larger text, German health-language localization, and trademark review. The privacy/data-flow review is in `iOS/Utilities/LifeStageJournal/PRIVACY-DATA-REVIEW.md`. These are not claimed complete based on a Simulator compile.
 
 **Local build:** `bash iOS/MarketMap/build-portfolio-apps.sh --project LifeStageJournal` from the repository root. This compiles for the generic Simulator target only; it does not run tests, launch a simulator, install an app, sign for distribution, publish, deploy, or start a cloud build.
 

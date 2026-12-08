@@ -12,6 +12,8 @@ final class LifeStageJournalStore: ObservableObject {
     @Published private(set) var entries: [JournalEntry] = []
     @Published private(set) var healthRecords: [HealthRecord] = []
     @Published private(set) var isRefreshingHealth = false
+    @Published private(set) var storageAvailable = false
+    @Published private(set) var storageMessage: String?
     @Published var healthMessage: String?
     @Published var errorMessage: String?
 
@@ -36,8 +38,9 @@ final class LifeStageJournalStore: ObservableObject {
                 try fileManager.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: fileURL.path)
                 entries = try decoder.decode([JournalEntry].self, from: Data(contentsOf: fileURL))
             }
+            storageAvailable = true
         } catch {
-            errorMessage = "The private journal could not be opened: \(error.localizedDescription)"
+            storageMessage = "The private journal could not be opened. Existing journal data has not been replaced. \(error.localizedDescription)"
         }
     }
 
@@ -50,6 +53,7 @@ final class LifeStageJournalStore: ObservableObject {
     }
 
     func addEntry(date: Date, topics: [String], note: String) throws {
+        try requireAvailableStorage()
         let cleanNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanTopics = Array(Set(topics)).sorted()
         guard !cleanTopics.isEmpty || !cleanNote.isEmpty else { return }
@@ -64,7 +68,27 @@ final class LifeStageJournalStore: ObservableObject {
         }
     }
 
+    func updateEntry(_ entry: JournalEntry) throws {
+        try requireAvailableStorage()
+        let cleanNote = entry.note.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanTopics = Array(Set(entry.topics)).sorted()
+        guard !cleanTopics.isEmpty || !cleanNote.isEmpty else {
+            throw JournalStorageError.emptyEntry
+        }
+
+        let previous = entries
+        guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        entries[index] = JournalEntry(id: entry.id, date: entry.date, topics: cleanTopics, note: cleanNote)
+        do {
+            try saveEntries()
+        } catch {
+            entries = previous
+            throw error
+        }
+    }
+
     func deleteEntry(_ entry: JournalEntry) {
+        guard storageAvailable else { return }
         let previous = entries
         entries.removeAll { $0.id == entry.id }
         do {
@@ -150,6 +174,7 @@ final class LifeStageJournalStore: ObservableObject {
     }
 
     private func saveEntries() throws {
+        try requireAvailableStorage()
         let data = try encoder.encode(entries)
         try data.write(to: fileURL, options: [.atomic, .completeFileProtection])
         try protectFromBackup(fileURL)
@@ -161,5 +186,25 @@ final class LifeStageJournalStore: ObservableObject {
         values.isExcludedFromBackup = true
         var mutableURL = url
         try mutableURL.setResourceValues(values)
+    }
+
+    private func requireAvailableStorage() throws {
+        guard storageAvailable else {
+            throw JournalStorageError.unavailable
+        }
+    }
+}
+
+private enum JournalStorageError: LocalizedError {
+    case unavailable
+    case emptyEntry
+
+    var errorDescription: String? {
+        switch self {
+        case .unavailable:
+            "The private journal is unavailable. Existing data was not changed."
+        case .emptyEntry:
+            "Add a tag or note before saving this entry."
+        }
     }
 }
