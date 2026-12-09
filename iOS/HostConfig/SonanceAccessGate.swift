@@ -33,10 +33,12 @@ final class SonanceAccessStore {
 
     func load() async {
         guard isLoading else { return }
-        await refreshProducts()
         await refreshEntitlements()
         isLoading = false
         observeTransactions()
+        // Existing customers and trial users should not wait for the product
+        // catalog before opening the app. Fetch it separately for the paywall.
+        await refreshProducts()
     }
 
     func refreshProducts() async {
