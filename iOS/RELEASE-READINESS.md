@@ -2,6 +2,13 @@
 
 ## Release blockers identified on 2026-12-09
 
+- The version-text helper `iOS/Tools/appstore-version-metadata.py` requires an
+  exact App Store app, bundle ID, editable version and `IOS` platform. A real
+  read-only test against the existing Mac version rejected it before any write.
+  The iOS create/update path cannot be tested until an iOS version exists.
+  It deliberately leaves shared app information, review notes, screenshots,
+  privacy labels and submission for separate handling. Do not use AppFleet's
+  older `asc/metadata.py`: it selects the first version without a platform guard.
 - Build 48 adds required-reason privacy manifests for the host, the integrated
   player framework and the audio-unit extension. The unsigned iPhoneOS build
   passed and all three manifests were checked inside their actual bundles:
