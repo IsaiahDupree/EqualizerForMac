@@ -4,6 +4,20 @@ import XCTest
 /// The routing case launches with a disposable seeded chain on the simulator.
 final class EffectDeckParitySmokeTests: XCTestCase {
     @MainActor
+    func testSystemRoutePickerButtonIsTappable() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        let route = app.descendants(matching: .any)["sonanceRoutePicker"].firstMatch
+        XCTAssertTrue(route.waitForExistence(timeout: 20))
+        XCTAssertTrue(route.isHittable)
+        let airPlay = route.buttons["AirPlay"]
+        XCTAssertTrue(airPlay.waitForExistence(timeout: 5))
+        airPlay.tap()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
+    }
+
+    @MainActor
     func testSonancePlayerFeedsLiveSpectrumInCombinedHost() {
         continueAfterFailure = false
         let app = XCUIApplication()

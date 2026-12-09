@@ -7,6 +7,11 @@
   combined-host UI check. The generic iOS Release configuration compiled with
   signing disabled. The missing AudioUnit App Group profile still prevents a
   signed build and physical verification.
+- The system AirPlay button can be tapped in the iPhone simulator, but a capture
+  after tapping showed no output menu. This check does not establish that the
+  requested route list opens on hardware. The evidence image is in the Review
+  Captures `Evidence/route-picker-simulator-after-tap.png`; verify actual menu
+  presentation and route selection on the iPhone before claiming success.
 - Actual Debug simulator captures for medium and large iPhone and 13-inch iPad
   are stored in `~/Library/Application Support/SonanceEQ/Review Captures/2026-12-09/`.
   They need review against the final signed build before upload.
