@@ -2,6 +2,11 @@
 
 ## Release blockers identified on 2026-12-09
 
+- Build 44 corrects iPhone preset deduplication to compare the full portable
+  preset, including Side curve and phase mode. Seven simulator preset-library
+  tests passed, including import of the real browser-exported Mac collection,
+  persistence of variants, and repeated import without duplication. Device
+  signing and file-picker transfer remain unverified.
 - The combined host's simulator test played a real local test tone, measured
   its Live output, dragged the 500 Hz point on the main EQ graph, and measured
   an increase greater than 4 dB in output peak. This verifies the main editor

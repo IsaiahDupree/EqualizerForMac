@@ -2,6 +2,37 @@ import XCTest
 @testable import SonanceEQiOS
 
 final class PresetLibraryTests: XCTestCase {
+    @MainActor
+    func testBrowserExportedMacCollectionKeepsDifferentSideCurves() throws {
+        // This collection was encoded by the Mac model, imported and exported
+        // by the website in WebKit, and then bundled unchanged for this test.
+        let file = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "browser-exported-mac-preset", withExtension: "json"))
+        let result = PresetImport.read([file])
+        XCTAssertTrue(result.problems.isEmpty, "\(result.problems)")
+        let original = try XCTUnwrap(result.files.first)
+        XCTAssertEqual(result.files.count, 1)
+        let settings = try MobileEQSettings(preset: original)
+        XCTAssertEqual(settings.bands.first?.frequency, 700)
+        XCTAssertEqual(settings.sideBands.first?.frequency, 2_500)
+        XCTAssertEqual(settings.sideBands.first?.gain, -4)
+        XCTAssertTrue(settings.midSideEnabled)
+        XCTAssertTrue(settings.linearPhaseEnabled)
+
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let library = PresetLibrary(url: directory.appending(path: "presets.json"))
+        var differentSide = original
+        differentSide.sideBands?[0].gain = -8
+        var differentPhase = original
+        differentPhase.linearPhaseEnabled = false
+        XCTAssertEqual(try library.append([original, differentSide, differentPhase]), 3)
+        XCTAssertEqual(try library.append([original, differentSide, differentPhase]), 0)
+        let reloaded = PresetLibrary(url: directory.appending(path: "presets.json"))
+        XCTAssertEqual(reloaded.entries.map(\.file.name), ["Portable Verification", "Portable Verification (2)", "Portable Verification (3)"])
+        XCTAssertEqual(reloaded.entries[1].file.sideBands?[0].gain, -8)
+        XCTAssertEqual(reloaded.entries[2].file.linearPhaseEnabled, false)
+    }
+
     func testPresetRoundTripPreservesIndependentMidSideCurves() throws {
         var settings = MobileEQSettings(bands: [EQBand(frequency: 800, gain: 3, q: 1.2, type: .peaking)])
         settings.sideBands = [EQBand(frequency: 2_400, gain: -5, q: 0.8, type: .peaking)]

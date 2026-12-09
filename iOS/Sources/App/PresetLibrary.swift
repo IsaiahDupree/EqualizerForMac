@@ -159,11 +159,16 @@ final class PresetLibrary {
         for var file in files {
             let base = try Self.validName(file.name)
             _ = try MobileEQSettings(preset: file)
-            let tuning = try encoder.encode(file.bands)
+            func tuningData(_ preset: PresetFile) throws -> Data {
+                var withoutName = preset
+                withoutName.name = ""
+                return try encoder.encode(withoutName)
+            }
+            let tuning = try tuningData(file)
             var suffix = 2
             file.name = base
             while let existing = updated.first(where: { Self.sameName($0.file.name, file.name) }) {
-                if existing.file.preampDb == file.preampDb, try encoder.encode(existing.file.bands) == tuning { break }
+                if try tuningData(existing.file) == tuning { break }
                 let annotation = " (\(suffix))"
                 file.name = String(base.prefix(100 - annotation.count)) + annotation
                 suffix += 1

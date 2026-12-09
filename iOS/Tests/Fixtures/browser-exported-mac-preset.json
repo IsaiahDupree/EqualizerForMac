@@ -1,0 +1,34 @@
+{
+  "app": "SonanceEQ",
+  "version": 1,
+  "presets": [
+    {
+      "linearPhaseEnabled": true,
+      "version": 1,
+      "name": "Portable Verification",
+      "preampDb": -2,
+      "app": "SonanceEQ",
+      "bands": [
+        {
+          "q": 1.1,
+          "slopeDbPerOct": 12,
+          "gain": 3,
+          "enabled": true,
+          "type": "peaking",
+          "frequency": 700
+        }
+      ],
+      "midSideEnabled": true,
+      "sideBands": [
+        {
+          "enabled": true,
+          "slopeDbPerOct": 12,
+          "gain": -4,
+          "type": "peaking",
+          "q": 0.8,
+          "frequency": 2500
+        }
+      ]
+    }
+  ]
+}
