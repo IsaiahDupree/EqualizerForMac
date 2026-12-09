@@ -2,6 +2,11 @@
 
 ## Sonance EQ iOS 1.0.0 (37) — 2026-12-09
 
+- The standalone iOS editor's existing simulator UI test passed on iPhone 18
+  Pro (iOS 27): it selected and dragged an EQ point, observed the frequency and
+  gain change, and confirmed both persisted after relaunch. This does not
+  demonstrate audible output or test the combined host on a physical phone.
+  Log: `/tmp/sonance-eq-gesture-test.log`.
 - The standalone iOS project's focused simulator checks passed on iPhone 18 Pro
   (iOS 27): 11 AudioUnitIntegrationTests, 11 EqualizerSessionTests and 6
   PresetLibraryTests, with zero failures. This exercises the shared EQ/player
