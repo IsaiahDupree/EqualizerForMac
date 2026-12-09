@@ -12,6 +12,8 @@ struct MeetingLibraryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     hero
+                    Link("Privacy Policy", destination: URL(string: "https://github.com/IsaiahDupree/EqualizerForMac/blob/115137c/iOS/MarketMap/projects/consent-tape/STORE-PRIVACY.md")!)
+                        .font(.footnote)
                     if store.needsIndexSaveRetry { pendingIndexSaveCard }
                     else if let warning = store.storageWarning { errorCard(warning, dismissible: false) }
                     else if let error = store.errorMessage { errorCard(error) }

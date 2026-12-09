@@ -67,6 +67,11 @@ struct ReceiptLibraryView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
+                    Link(destination: URL(string: "https://github.com/IsaiahDupree/EqualizerForMac/blob/115137c/iOS/MarketMap/projects/gear-archive/STORE-PRIVACY.md")!) {
+                        Label("Privacy Policy", systemImage: "hand.raised")
+                    }
+                }
+                ToolbarItem(placement: .topBarLeading) {
                     if !store.entries.isEmpty {
                         Button {
                             showingCSVPreview = true

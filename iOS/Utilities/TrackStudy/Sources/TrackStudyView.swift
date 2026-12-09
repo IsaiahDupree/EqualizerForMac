@@ -35,6 +35,8 @@ struct TrackStudyView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     hero
+                    Link("Privacy Policy", destination: URL(string: "https://github.com/IsaiahDupree/EqualizerForMac/blob/115137c/iOS/MarketMap/projects/track-study/STORE-PRIVACY.md")!)
+                        .font(.footnote)
                     if let error = store.errorMessage, error != store.storageWarning { errorCard(error) }
                     if let warning = store.storageWarning { errorCard(warning) }
                     if let status = store.importStatusMessage {

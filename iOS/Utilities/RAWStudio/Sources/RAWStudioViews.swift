@@ -28,6 +28,11 @@ struct RAWStudioHomeView: View {
             }
             .navigationTitle("DNG Desk")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Link(destination: URL(string: "https://github.com/IsaiahDupree/EqualizerForMac/blob/115137c/iOS/MarketMap/projects/dng-desk/STORE-PRIVACY.md")!) {
+                        Label("Privacy Policy", systemImage: "hand.raised")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showingImporter = true

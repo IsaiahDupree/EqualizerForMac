@@ -42,6 +42,11 @@ struct CreatorProjectListView: View {
             }
             .navigationTitle("Creator Capture")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Link(destination: URL(string: "https://github.com/IsaiahDupree/EqualizerForMac/blob/115137c/iOS/MarketMap/projects/creator-capture/STORE-PRIVACY.md")!) {
+                        Label("Privacy Policy", systemImage: "hand.raised")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         isCreatingProject = true

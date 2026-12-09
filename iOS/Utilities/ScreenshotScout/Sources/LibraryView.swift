@@ -97,6 +97,8 @@ struct LibraryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     hero
+                    Link("Privacy Policy", destination: URL(string: "https://github.com/IsaiahDupree/EqualizerForMac/blob/115137c/iOS/MarketMap/projects/screenshot-scout/STORE-PRIVACY.md")!)
+                        .font(.footnote)
                     if let storageMessage = library.storageMessage {
                         storageWarningBanner(storageMessage)
                     }

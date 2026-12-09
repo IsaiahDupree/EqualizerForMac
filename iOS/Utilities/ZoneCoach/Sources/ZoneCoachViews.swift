@@ -52,6 +52,11 @@ struct ZoneCoachHomeView: View {
             .listStyle(.insetGrouped)
             .navigationTitle("ZoneTrace")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Link(destination: URL(string: "https://github.com/IsaiahDupree/EqualizerForMac/blob/115137c/iOS/MarketMap/projects/zone-trace/STORE-PRIVACY.md")!) {
+                        Label("Privacy Policy", systemImage: "hand.raised")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingManualLog = true } label: {
                         Label("Log workout", systemImage: "plus")

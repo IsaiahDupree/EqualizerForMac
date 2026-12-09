@@ -49,6 +49,11 @@ struct SpokenStudyLibraryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Link(destination: URL(string: "https://github.com/IsaiahDupree/EqualizerForMac/blob/115137c/iOS/MarketMap/projects/spoken-study/STORE-PRIVACY.md")!) {
+                        Label("Privacy Policy", systemImage: "hand.raised")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingAudioImporter = true } label: {
                         Image(systemName: "plus")

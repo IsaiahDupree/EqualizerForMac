@@ -115,6 +115,11 @@ struct JournalHomeView: View {
             .navigationTitle("Meno Notes")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
+                    Link(destination: URL(string: "https://github.com/IsaiahDupree/EqualizerForMac/blob/115137c/iOS/MarketMap/projects/meno-notes/STORE-PRIVACY.md")!) {
+                        Label("Privacy Policy", systemImage: "hand.raised")
+                    }
+                }
+                ToolbarItem(placement: .topBarLeading) {
                     Button {
                         isPreparingAppointmentNote = true
                     } label: {
