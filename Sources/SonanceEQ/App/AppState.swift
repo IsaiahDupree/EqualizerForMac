@@ -340,14 +340,10 @@ final class AppState {
             guard file.app == "SonanceEQ", file.version == 1 else { throw CocoaError(.fileReadCorruptFile) }
             let imported = file.eqBands()
             let importedSide = file.eqSideBands() ?? Presets.flat
-            guard !imported.isEmpty || (file.midSideEnabled == true && !importedSide.isEmpty) else {
-                errorMessage = EQText.string("That file has no EQ bands."); return
-            }
             bands = imported
             sideBands = importedSide
             preampDb = file.preampDb
             midSideEnabled = file.midSideEnabled ?? false
-            linearPhase = file.linearPhaseEnabled ?? false
             linearPhase = file.linearPhaseEnabled ?? false
             activePresetName = file.name
             pushSettings()
