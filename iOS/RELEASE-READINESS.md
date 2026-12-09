@@ -2,6 +2,12 @@
 
 ## Release blockers identified on 2026-12-09
 
+- A local WebKit browser exercised the website feature branch with a preset
+  encoded by the Mac's `PresetFile` model: import, browser persistence, single
+  and collection export, delete, reload, and collection reimport all passed.
+  The Mac model decoded both browser exports with their preamp, Mid-Side curves,
+  and linear-phase values intact. This validates the local website source, not
+  the currently deployed website or an iPhone file-picker transfer.
 - Build 43 separates the route picker and headphone correction into distinct
   toolbar items. Both were visible in simulator captures and hittable in the
   combined-host UI check. The generic iOS Release configuration compiled with
