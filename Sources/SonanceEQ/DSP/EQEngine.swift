@@ -19,8 +19,9 @@ import os
 final class EQEngine {
     static let maxChannels = 8
     static let maxBands = 32
+    private static let maxSections = maxBands * 8 // 96 dB/oct cuts use eight sections.
     private static let coeffsPerSection = 5            // b0, b1, b2, a1, a2
-    private static var coeffCount: Int { coeffsPerSection * maxBands }
+    private static var coeffCount: Int { coeffsPerSection * maxSections }
     static let maxFrames = 8192
 
     private let interpolationRate: Float = 0.005
@@ -48,6 +49,7 @@ final class EQEngine {
     private var renderMidSide = false
     private let renderMid: UnsafeMutablePointer<Double>
     private let renderSide: UnsafeMutablePointer<Double>
+    private let activeSections: UnsafeMutablePointer<Bool>
     private let midScratch: UnsafeMutablePointer<Float>  // M signal for processMidSide
     private let sideScratch: UnsafeMutablePointer<Float> // S signal
 
@@ -61,6 +63,7 @@ final class EQEngine {
                                                               sideCoeffs: Self.identityCoeffs()))
         renderMid = .allocate(capacity: Self.coeffCount); renderMid.initialize(repeating: 0, count: Self.coeffCount)
         renderSide = .allocate(capacity: Self.coeffCount); renderSide.initialize(repeating: 0, count: Self.coeffCount)
+        activeSections = .allocate(capacity: Self.maxSections); activeSections.initialize(repeating: false, count: Self.maxSections)
         midScratch = .allocate(capacity: Self.maxFrames); midScratch.initialize(repeating: 0, count: Self.maxFrames)
         sideScratch = .allocate(capacity: Self.maxFrames); sideScratch.initialize(repeating: 0, count: Self.maxFrames)
         setups = Array(repeating: nil, count: Self.maxChannels)
@@ -70,12 +73,13 @@ final class EQEngine {
     deinit {
         destroySetups()
         renderMid.deallocate(); renderSide.deallocate()
+        activeSections.deallocate()
         midScratch.deallocate(); sideScratch.deallocate()
     }
 
     private static func identityCoeffs() -> [Double] {
         var c = [Double](repeating: 0, count: coeffCount)
-        for s in 0..<maxBands { c[coeffsPerSection * s] = 1 }
+        for s in 0..<maxSections { c[coeffsPerSection * s] = 1 }
         return c
     }
 
@@ -83,12 +87,22 @@ final class EQEngine {
     /// misleading — verified empirically, see Tools/verify_biquad.swift). Even channels get the Mid chain,
     /// odd channels the Side chain (identical in plain stereo).
     private func createSetups(mid: [Double], side: [Double]) {
+        for section in 0..<Self.maxSections {
+            let i = section * Self.coeffsPerSection
+            activeSections[section] = section == 0 || Self.needsFiltering(mid, at: i) || Self.needsFiltering(side, at: i)
+        }
         for ch in 0..<Self.maxChannels {
             let coeffs = (ch % 2 == 0) ? mid : side
             coeffs.withUnsafeBufferPointer {
-                setups[ch] = vDSP_biquadm_CreateSetup($0.baseAddress!, vDSP_Length(Self.maxBands), 1)
+                setups[ch] = vDSP_biquadm_CreateSetup($0.baseAddress!, vDSP_Length(Self.maxSections), 1)
             }
+            if let setup = setups[ch] { vDSP_biquadm_SetActiveFilters(setup, activeSections) }
         }
+    }
+
+    private static func needsFiltering(_ coefficients: [Double], at i: Int) -> Bool {
+        coefficients[i] != 1 || coefficients[i + 1] != 0 || coefficients[i + 2] != 0 ||
+            coefficients[i + 3] != 0 || coefficients[i + 4] != 0
     }
 
     private func destroySetups() {
@@ -116,10 +130,10 @@ final class EQEngine {
         var coeffs = Self.identityCoeffs()
         guard !bypassed else { return coeffs }
         var section = 0
-        outer: for band in bands where band.enabled {
+        outer: for band in bands.prefix(Self.maxBands) where band.enabled {
             // A band may expand into several sections (e.g. a steep Low/High Cut).
             for c in FilterDesigner.sections(for: band, sampleRate: sampleRate) {
-                if section >= Self.maxBands { break outer }
+                if section >= Self.maxSections { break outer }
                 let b = Self.coeffsPerSection * section
                 coeffs[b + 0] = Double(c.b0); coeffs[b + 1] = Double(c.b1); coeffs[b + 2] = Double(c.b2)
                 coeffs[b + 3] = Double(c.a1); coeffs[b + 4] = Double(c.a2)
@@ -179,11 +193,22 @@ final class EQEngine {
         renderMidSide = pickup.midSide
         guard pickup.changed else { return }
         appliedGeneration = pickup.generation
+        var activated = false
+        for section in 1..<Self.maxSections where !activeSections[section] {
+            let i = section * Self.coeffsPerSection
+            if renderMid[i] != 1 || renderMid[i + 1] != 0 || renderMid[i + 2] != 0 || renderMid[i + 3] != 0 || renderMid[i + 4] != 0 ||
+                renderSide[i] != 1 || renderSide[i + 1] != 0 || renderSide[i + 2] != 0 || renderSide[i + 3] != 0 || renderSide[i + 4] != 0 {
+                activeSections[section] = true
+                activated = true
+            }
+        }
         for ch in 0..<Self.maxChannels where setups[ch] != nil {
             let target = (ch % 2 == 0) ? renderMid : renderSide
             vDSP_biquadm_SetTargetsDouble(setups[ch]!, target,
                                           interpolationRate, coeffThreshold,
-                                          0, 0, vDSP_Length(Self.maxBands), 1)
+                                          0, 0, vDSP_Length(Self.maxSections), 1)
+            // Keep previously active filters running while their targets ramp back to identity.
+            if activated { vDSP_biquadm_SetActiveFilters(setups[ch]!, activeSections) }
         }
     }
 

@@ -86,6 +86,28 @@ func engineMidSideGain(mid: [EQBand], side: [EQBand], l: (Int) -> Float, r: (Int
         #expect(engineMonoGainDb(eq, toneHz: 1000).isFinite)
     }
 
+    @Test func peakAfterThirtyTwoCutSectionsIsNotDropped() {
+        let cuts = (0..<31).map { _ in EQBand(frequency: 15000, gain: 0, q: 1, type: .lowPass, slopeDbPerOct: 96) }
+        let peak = EQBand(frequency: 1000, gain: 6, q: 1, type: .peaking)
+        let eq = EQEngine()
+        eq.update(bands: cuts + [peak], preampDb: 0, bypassed: false, sampleRate: kFs)
+        eq.resetState(); eq.beginRender()
+        #expect(abs(engineMonoGainDb(eq, toneHz: 1000) - 6) < 0.4)
+    }
+
+    @Test func addingSectionsDuringPlaybackActivatesThem() {
+        let cuts = (0..<31).map { _ in EQBand(frequency: 15000, gain: 0, q: 1, type: .lowPass, slopeDbPerOct: 96) }
+        let peak = EQBand(frequency: 1000, gain: 6, q: 1, type: .peaking)
+        let eq = EQEngine()
+        eq.resetState(); eq.beginRender()
+        eq.update(bands: cuts + [peak], preampDb: 0, bypassed: false, sampleRate: kFs)
+        eq.beginRender()
+        #expect(abs(engineMonoGainDb(eq, toneHz: 1000) - 6) < 0.4)
+        eq.update(bands: [], preampDb: 0, bypassed: false, sampleRate: kFs)
+        eq.beginRender()
+        #expect(abs(engineMonoGainDb(eq, toneHz: 1000)) < 0.4)
+    }
+
     // Mid-Side decomposition: Mid EQ acts on mono content, Side EQ on the stereo difference.
     static let midSideCases: [(Bool, Bool)] = [(true, false), (false, true)]  // (mono-signal, mid-eq)
 

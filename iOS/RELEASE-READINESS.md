@@ -2,6 +2,12 @@
 
 ## Release blockers identified on 2026-12-09
 
+- The Mac EQ engine now reserves eight biquad sections per portable filter,
+  matching the iOS 32-filter limit instead of truncating after 32 sections.
+  Its real audio-engine tests pass with 31 steep cuts followed by a peaking
+  filter, both on reset and during playback, including removal back to flat.
+  Previously used sections remain active while their coefficients ramp to
+  identity. Physical output and sustained-load behavior remain unverified.
 - The listing draft declares third-party content and identifies the bundled
   catalog and effects-host licenses. It also explains the user-importable JSFX
   effects and portable interpreter to App Review. Before asserting the app is
