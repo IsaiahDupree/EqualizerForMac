@@ -2,6 +2,12 @@
 
 ## Release blockers identified on 2026-12-09
 
+- Build 46 redirects the Effects settings' privacy and support links to
+  Sonance while retaining EffectDeck and EffeTune attribution. The listing
+  draft distinguishes the local player, Effects chain and AUv3. The live
+  support and privacy URLs returned HTTP 200 on 2026-12-09, but still describe
+  the Mac release: iOS-specific support and privacy changes are committed on
+  the website feature branch and must be deployed before submitting the iOS app.
 - An isolated signed iPhone simulator StoreKit configuration passed purchase,
   reopening, restore, refund, and shared audio-extension access checks using
   the app's real access store and a local $9.99 non-consumable. This is Apple's

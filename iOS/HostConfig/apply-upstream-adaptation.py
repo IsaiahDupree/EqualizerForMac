@@ -51,6 +51,14 @@ changes = {
     root / "Sources/EffeTuneLive/Views/SettingsView.swift": {
         'Data on this device was erased. EffectDeck will erase its iCloud copy the next time it starts.':
         'Data on this device was erased. Sonance EQ will erase its iCloud copy the next time it starts.',
+        'This app is a separate project by \\\n                 nemut.ai. It is not affiliated with, endorsed by, or supported by \\\n                 EffeTune or its author. \\\n                 [Privacy policy](https://effectdeck.nemut.ai/privacy)':
+        'Sonance EQ includes components from the EffectDeck project by nemut.ai. \\\n                 It is a separate app and is not affiliated with, endorsed by, or supported by \\\n                 EffeTune or its author. \\\n                 [Privacy policy](https://isaiahdupree.github.io/sonance-apps/privacy/)',
+        '            ETReportDestinationButton(title: "Ask on Discord", detail: "EffectDeck Base") {\n                URL(string: "https://fxdb.nemut.ai")\n            }\n            ETReportDestinationButton(title: "Ask on Twitter", detail: "@ainemut") {\n                URL(string: "https://twitter.com/ainemut")\n            }':
+        '            // Sonance support is available from Report a problem above.',
+        '                ETReportDestinationButton(title: "Open an issue", detail: "GitHub") {\n                    ETReportLink.github(ETDiagnostics.current(io: io, dsp: dsp, prefs: prefs).text)\n                }\n                ETReportDestinationButton(title: "Email", detail: "support@nemut.ai") {':
+        '                ETReportDestinationButton(title: "Email", detail: "isaiahdupree33@gmail.com") {',
+        'URL(string: "mailto:support@nemut.ai"': 'URL(string: "mailto:isaiahdupree33@gmail.com"',
+        '+ "?subject=" + encode("EffectDeck")': '+ "?subject=" + encode("Sonance EQ support")',
     },
     root / "Sources/EffeTuneLive/Views/PipelineView.swift": {
         'Image(systemName: restartNeeded ? "exclamationmark.triangle.fill" : "airplayaudio")':
