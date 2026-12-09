@@ -7,12 +7,15 @@
   host simulator check played a local test tone, detected a Live spectrum,
   switched to Effects, returned, and resumed playback. A second check opened
   the Effects routing and effect browser. Physical audio remains unverified.
-- The seven-day access gate currently applies to the app UI. The Sonance AUv3
-  extension runs in another process and its renderer does not check the trial
-  or purchase entitlement. The requested hard paywall is therefore incomplete
-  for hosts that load the extension directly. A shared, verified entitlement
-  and real-time-safe enforcement path must be designed and tested before
-  claiming all features are gated; the user must retain a clear restore path.
+- The AUv3 extension now reads the main app's shared trial deadline and cached
+  verified purchase state off the render thread. When access is unavailable,
+  the renderer passes the host's audio through unchanged, and the editor asks
+  the user to open Sonance EQ. Twelve simulator audio-unit tests passed with
+  App Group entitlements, including measured active-trial, expired-trial, and
+  cached-purchase states. Actual StoreKit purchase, restore and revocation
+  remain unverified. The extension App ID has APP_GROUPS enabled, but Apple's
+  generated development profile does not yet include the Sonance group; Xcode
+  has no signed-in account to assign it. Build 42 is not signed for device.
 - The iPhone 15 is currently unavailable to CoreDevice. App Store Connect has
   no iOS app record, so upload, purchase creation, review assets and final
   listing readiness remain pending the Apple sign-in and record creation.

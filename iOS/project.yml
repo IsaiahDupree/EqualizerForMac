@@ -32,6 +32,7 @@ targets:
       - path: Sources/App
         excludes:
           - Info.plist
+      - path: HostConfig/SonanceAccessGate.swift
       - Sources/Shared
       - ../Sources/SonanceEQ/Models/EQBand.swift
       - ../Sources/SonanceEQ/Models/Presets.swift
@@ -92,6 +93,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.SonanceEQ.iOSPrototype.AudioUnit
+        CODE_SIGN_ENTITLEMENTS: HostConfig/Share.entitlements
         CODE_SIGN_STYLE: Automatic
         APPLICATION_EXTENSION_API_ONLY: YES
         OTHER_LDFLAGS: "$(inherited) -lsqlite3"

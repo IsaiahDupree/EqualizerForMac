@@ -39,6 +39,7 @@ struct SonanceRender {
     atomic_uint_fast64_t deadlineMisses;
     atomic_uint_fast64_t maximumProcessingNanoseconds;
     atomic_uint_fast64_t lastDeadlineNanoseconds;
+    atomic_bool accessAllowed;
 };
 
 SonanceRender *SonanceRenderCreate(void) {
@@ -55,7 +56,8 @@ SonanceRender *SonanceRenderCreate(void) {
         atomic_init(&render->deadlineMisses, 0);
         atomic_init(&render->maximumProcessingNanoseconds, 0);
         atomic_init(&render->lastDeadlineNanoseconds, 0);
-        if (!atomic_is_lock_free(&render->completedBlocks)) {
+        atomic_init(&render->accessAllowed, false);
+        if (!atomic_is_lock_free(&render->completedBlocks) || !atomic_is_lock_free(&render->accessAllowed)) {
             SonanceAnalysisDestroy(render->analysis);
             free(render);
             return NULL;
@@ -70,6 +72,14 @@ SonanceRender *SonanceRenderCreate(void) {
         render->renderSideFIR[(SonanceFIRLength - 1) / 2] = 1;
     }
     return render;
+}
+
+void SonanceRenderSetAccess(SonanceRender *render, bool allowed) {
+    atomic_store_explicit(&render->accessAllowed, allowed, memory_order_relaxed);
+}
+
+bool SonanceRenderHasAccess(SonanceRender *render) {
+    return atomic_load_explicit(&render->accessAllowed, memory_order_relaxed);
 }
 
 void SonanceRenderReleaseResources(SonanceRender *render) {
@@ -310,6 +320,14 @@ AUInternalRenderBlock SonanceRenderMakeBlock(SonanceRender *render) {
             output->mBuffers[channel].mDataByteSize = bytes;
         }
 
+        if (!SonanceRenderHasAccess(render)) {
+            for (uint32_t channel = 0; channel < channels; ++channel) {
+                if (outputs[channel] != inputs[channel]) { memmove(outputs[channel], inputs[channel], bytes); }
+            }
+            *flags = (*flags & ~kAudioUnitRenderAction_OutputIsSilence) |
+                (inputFlags & kAudioUnitRenderAction_OutputIsSilence);
+            return noErr;
+        }
         applyUpdate(render);
         if (render->renderMidSide && channels == 2) {
             float *left = render->midSideScratch;

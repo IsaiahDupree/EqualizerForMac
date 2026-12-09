@@ -24,6 +24,8 @@ uint64_t SonanceRenderMaximumProcessingNanoseconds(SonanceRender *render);
 uint64_t SonanceRenderLastDeadlineNanoseconds(SonanceRender *render);
 void SonanceRenderReleaseResources(SonanceRender *render);
 void SonanceRenderReset(SonanceRender *render);
+void SonanceRenderSetAccess(SonanceRender *render, bool allowed);
+bool SonanceRenderHasAccess(SonanceRender *render);
 AUInternalRenderBlock SonanceRenderMakeBlock(SonanceRender *render);
 
 NS_ASSUME_NONNULL_END

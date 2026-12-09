@@ -17,7 +17,9 @@ final class SonanceAccessStore {
     var message: String?
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
 
-    init() { firstUseDate = Self.loadOrCreateFirstUseDate() }
+    init() {
+        firstUseDate = Self.loadOrCreateFirstUseDate()
+    }
     deinit { updatesTask?.cancel() }
 
     var freePeriodEndsAt: Date { firstUseDate.addingTimeInterval(Self.freePeriod) }
@@ -105,6 +107,7 @@ final class SonanceAccessStore {
             }
         }
         hasPro = pro
+        SonanceSharedAccess.write(trialEnd: freePeriodEndsAt, verifiedPro: pro)
     }
 
     private func observeTransactions() {

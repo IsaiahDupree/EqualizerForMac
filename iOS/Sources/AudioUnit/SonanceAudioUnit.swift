@@ -61,6 +61,7 @@ final class SonanceAudioUnit: AUAudioUnit {
     private var inputs: AUAudioUnitBusArray!
     private var outputs: AUAudioUnitBusArray!
     private var telemetryTimer: DispatchSourceTimer?
+    private var accessTimer: DispatchSourceTimer?
 
     override init(componentDescription: AudioComponentDescription,
                   options: AudioComponentInstantiationOptions = []) throws {
@@ -80,7 +81,21 @@ final class SonanceAudioUnit: AUAudioUnit {
         inputs = AUAudioUnitBusArray(audioUnit: self, busType: .input, busses: [inputBus])
         outputs = AUAudioUnitBusArray(audioUnit: self, busType: .output, busses: [outputBus])
         parameterTree = makeParameterTree()
+        refreshAccess()
+        let timer = DispatchSource.makeTimerSource(queue: .main)
+        timer.schedule(deadline: .now() + .seconds(1), repeating: .seconds(1))
+        timer.setEventHandler { [weak self] in self?.refreshAccess() }
+        timer.resume()
+        accessTimer = timer
     }
+
+    deinit { accessTimer?.cancel() }
+
+    private func refreshAccess() {
+        SonanceRenderSetAccess(storage.pointer, SonanceSharedAccess.hasAccess())
+    }
+
+    var accessAllowed: Bool { SonanceRenderHasAccess(storage.pointer) }
 
     override var inputBusses: AUAudioUnitBusArray { inputs }
     override var outputBusses: AUAudioUnitBusArray { outputs }

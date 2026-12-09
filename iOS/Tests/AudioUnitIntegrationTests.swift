@@ -6,6 +6,43 @@ import XCTest
 @testable import SonanceEQiOS
 
 final class AudioUnitIntegrationTests: XCTestCase {
+    private var previousAccessSnapshot: Any?
+
+    override func setUpWithError() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: SonanceSharedAccess.group))
+        previousAccessSnapshot = defaults.object(forKey: "sonance.access.snapshot.v1")
+        SonanceSharedAccess.write(trialEnd: Date().addingTimeInterval(3600), verifiedPro: false)
+    }
+
+    override func tearDownWithError() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: SonanceSharedAccess.group))
+        if let previousAccessSnapshot { defaults.set(previousAccessSnapshot, forKey: "sonance.access.snapshot.v1") }
+        else { defaults.removeObject(forKey: "sonance.access.snapshot.v1") }
+    }
+
+    @MainActor
+    func testExpiredTrialPassesAudioThroughAndActiveTrialRestoresProcessing() async throws {
+        let effect = try await installedEffect()
+        let gain = try XCTUnwrap(effect.auAudioUnit.parameterTree?.parameter(withAddress: MobileEQ.address(.gain, band: 5)))
+        gain.value = 9
+        let stream = try RenderStream(effect: effect, frequencies: [1_000])
+        XCTAssertEqual(try stream.measure()[0], 9, accuracy: 0.4)
+
+        SonanceSharedAccess.write(trialEnd: Date().addingTimeInterval(-60), verifiedPro: false)
+        try await Task.sleep(for: .seconds(3))
+        XCTAssertEqual(try stream.measure()[0], 0, accuracy: 0.1)
+
+        SonanceSharedAccess.write(trialEnd: Date().addingTimeInterval(3600), verifiedPro: false)
+        try await Task.sleep(for: .seconds(3))
+        XCTAssertEqual(try stream.measure()[0], 9, accuracy: 0.4)
+
+        // Exercise the extension's cached-access branch. StoreKit verification
+        // itself belongs to the separately tested app purchase flow.
+        SonanceSharedAccess.write(trialEnd: Date().addingTimeInterval(-60), verifiedPro: true)
+        try await Task.sleep(for: .seconds(3))
+        XCTAssertEqual(try stream.measure()[0], 9, accuracy: 0.4)
+    }
+
     @MainActor
     func testInstalledEffectProcessesStereoAndBypassesDuringPlayback() async throws {
         let effect = try await installedEffect()

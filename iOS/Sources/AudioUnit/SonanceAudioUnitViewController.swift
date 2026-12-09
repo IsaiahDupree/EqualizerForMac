@@ -41,6 +41,7 @@ private final class HostedEqualizer {
     private(set) var settings = MobileEQSettings()
     private(set) var sampleRate = 48_000.0
     private(set) var isReady = false
+    private(set) var accessAllowed = false
     var selectedBand: Int? = 5
 
     @ObservationIgnored private var unit: SonanceAudioUnit?
@@ -53,6 +54,7 @@ private final class HostedEqualizer {
         guard self.unit !== unit, let tree = unit.parameterTree else { return }
         if let token { self.tree?.removeParameterObserver(token) }
         self.unit = unit
+        accessAllowed = unit.accessAllowed
         self.tree = tree
         token = tree.token(byAddingParameterObserver: { [weak self] _, _ in
             Task { @MainActor in self?.refresh() }
@@ -63,6 +65,8 @@ private final class HostedEqualizer {
         refresh()
         isReady = true
     }
+
+    func refreshAccess() { accessAllowed = unit?.accessAllowed ?? false }
 
     func apply(_ updated: MobileEQSettings) {
         guard let tree else { return }
@@ -99,7 +103,16 @@ private struct HostedEditorView: View {
 
     var body: some View {
         Group {
-            if editor.isReady {
+            if editor.isReady && !editor.accessAllowed {
+                VStack(spacing: 12) {
+                    Image(systemName: "waveform.path").font(.largeTitle)
+                    Text("Open Sonance EQ to continue using this effect.")
+                        .multilineTextAlignment(.center)
+                    Text("Audio passes through unchanged until access is available.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }.padding()
+            } else if editor.isReady {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         AudioWorkspacePicker(workspace: $workspace)
@@ -122,6 +135,12 @@ private struct HostedEditorView: View {
             }
         }
         .background(Color(uiColor: .systemGroupedBackground))
+        .task {
+            while !Task.isCancelled {
+                editor.refreshAccess()
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
         .tint(EqualizerEditor.accent)
         .sheet(isPresented: $showingHeadphoneCatalog) {
             HostedHeadphoneCorrectionCatalog { settings in editor.apply(settings) }
