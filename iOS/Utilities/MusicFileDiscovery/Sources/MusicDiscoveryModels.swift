@@ -3,6 +3,9 @@ import Combine
 import Foundation
 import UniformTypeIdentifiers
 
+let maximumTuneIndexAudioFileBytes = 500 * 1_024 * 1_024
+let maximumTuneIndexBatchImportCount = 20
+
 #if compiler(>=6.4) && canImport(MusicUnderstanding)
 import MusicUnderstanding
 #endif
@@ -99,6 +102,8 @@ struct DiscoveryInstrumentSpan: Codable, Hashable, Sendable, Identifiable {
 
 enum DiscoveryError: LocalizedError {
     case unreadableAudio
+    case audioFileTooLarge
+    case importCleanupFailed(importFailure: String, cleanupFailure: String)
     case missingAudio
     case unsupportedLibraryVersion
     case damagedLibrary
@@ -109,6 +114,10 @@ enum DiscoveryError: LocalizedError {
         switch self {
         case .unreadableAudio:
             return "This file does not contain a readable audio track."
+        case .audioFileTooLarge:
+            return "This audio file is larger than TuneIndex's 500 MB per-file import limit."
+        case .importCleanupFailed(let importFailure, let cleanupFailure):
+            return "TuneIndex could not complete the import (\(importFailure)) or remove its partial private copy (\(cleanupFailure)). A partial private file may remain; no catalog entry was saved."
         case .missingAudio:
             return "The saved audio file is missing. Import the track again to continue."
         case .unsupportedLibraryVersion:
@@ -145,6 +154,45 @@ enum MusicUnderstandingAnalyzer {
         #else
         throw DiscoveryError.currentSDKRequired
         #endif
+    }
+}
+
+private enum TuneIndexAudioCopier {
+    static func copy(from source: URL, to destination: URL) throws {
+        let coordinator = NSFileCoordinator(filePresenter: nil)
+        var coordinationError: NSError?
+        var copyError: Error?
+        coordinator.coordinate(readingItemAt: source, options: [], error: &coordinationError) { coordinatedURL in
+            do {
+                guard FileManager.default.createFile(
+                    atPath: destination.path,
+                    contents: nil,
+                    attributes: [.protectionKey: FileProtectionType.complete]
+                ) else {
+                    throw CocoaError(.fileWriteUnknown)
+                }
+                let input = try FileHandle(forReadingFrom: coordinatedURL)
+                defer { try? input.close() }
+                let output = try FileHandle(forWritingTo: destination)
+                defer { try? output.close() }
+
+                var totalBytes = 0
+                while let data = try input.read(upToCount: 1_048_576), !data.isEmpty {
+                    totalBytes += data.count
+                    guard totalBytes <= maximumTuneIndexAudioFileBytes else {
+                        throw DiscoveryError.audioFileTooLarge
+                    }
+                    try output.write(contentsOf: data)
+                }
+            } catch {
+                copyError = error
+            }
+        }
+        if let coordinationError { throw coordinationError }
+        if let copyError { throw copyError }
+        guard FileManager.default.fileExists(atPath: destination.path) else {
+            throw DiscoveryError.unreadableAudio
+        }
     }
 }
 
@@ -225,6 +273,9 @@ final class MusicDiscoveryStore: ObservableObject {
     @Published private(set) var isAnalyzing = false
     @Published private(set) var isCancellingAnalysis = false
     @Published private(set) var analysisStatus: String?
+    @Published private(set) var canModifyLibrary = true
+    @Published private(set) var storageMessage: String?
+    @Published private(set) var canSearchWithIntent = true
     @Published var errorMessage: String?
 
     private let fileManager = FileManager.default
@@ -233,7 +284,6 @@ final class MusicDiscoveryStore: ObservableObject {
     private let indexURL: URL
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
-    private var canWriteLibrary = true
     private var importCancelRequested = false
     private var analysisCancelRequested = false
     private var activeOperation: (any DiscoveryAnalysisOperation)?
@@ -248,25 +298,18 @@ final class MusicDiscoveryStore: ObservableObject {
         decoder.dateDecodingStrategy = .iso8601
         do {
             try fileManager.createDirectory(at: audioDirectory, withIntermediateDirectories: true)
-            try loadLibrary()
         } catch {
-            canWriteLibrary = false
-            errorMessage = error.localizedDescription
+            disableLibraryChanges("TuneIndex could not prepare private local storage. Existing files were preserved and library changes are disabled. \(error.localizedDescription)")
         }
-        do {
-            try markExcludedFromBackup(directory)
-            try markExcludedFromBackup(audioDirectory)
-            if fileManager.fileExists(atPath: indexURL.path) { try markExcludedFromBackup(indexURL) }
-        } catch {
-            errorMessage = "The library is available, but iOS could not exclude its files from device backup: \(error.localizedDescription)"
-        }
+        do { try loadLibrary() }
+        catch { disableLibraryChanges(error.localizedDescription, libraryIsReadable: false) }
+        do { try protectManagedStorage() }
+        catch { disableLibraryChanges("TuneIndex could not confirm file protection and backup settings. Existing tracks remain available, but library changes are disabled. \(error.localizedDescription)") }
     }
 
     func track(id: UUID) -> DiscoveryTrack? {
         tracks.first { $0.id == id }
     }
-
-    var canSearchWithIntent: Bool { canWriteLibrary }
 
     func findIntentMatches(for query: String, limit: Int = 5) -> [String] {
         let terms = query.lowercased().split(whereSeparator: \.isWhitespace).map(String.init)
@@ -281,16 +324,27 @@ final class MusicDiscoveryStore: ObservableObject {
     }
 
     func audioURL(for track: DiscoveryTrack) -> URL? {
-        guard !track.storedFilename.isEmpty,
-              URL(fileURLWithPath: track.storedFilename).lastPathComponent == track.storedFilename else {
+        guard isSafeStoredFilename(track.storedFilename) else {
             return nil
         }
-        let url = audioDirectory.appending(path: track.storedFilename)
-        return fileManager.fileExists(atPath: url.path) ? url : nil
+        let rootPath = audioDirectory.standardizedFileURL.resolvingSymlinksInPath().path + "/"
+        let localURL = audioDirectory.appending(path: track.storedFilename).standardizedFileURL
+        let resolvedURL = localURL.resolvingSymlinksInPath()
+        guard resolvedURL.path.hasPrefix(rootPath),
+              fileManager.fileExists(atPath: localURL.path),
+              let attributes = try? fileManager.attributesOfItem(atPath: localURL.path),
+              let type = attributes[.type] as? FileAttributeType,
+              type != .typeSymbolicLink else { return nil }
+        return localURL
     }
 
     func importTracks(from pickedURLs: [URL]) async {
-        guard canWriteLibrary, !pickedURLs.isEmpty, !isImporting else { return }
+        guard canModifyLibrary, !pickedURLs.isEmpty, !isImporting else { return }
+        guard pickedURLs.count <= maximumTuneIndexBatchImportCount else {
+            errorMessage = "Choose no more than \(maximumTuneIndexBatchImportCount) audio files per import."
+            return
+        }
+        let selectedURLs = pickedURLs
         isImporting = true
         isCancellingImport = false
         importCancelRequested = false
@@ -303,7 +357,7 @@ final class MusicDiscoveryStore: ObservableObject {
             importCancelRequested = false
         }
 
-        for (index, pickedURL) in pickedURLs.enumerated() {
+        for (index, pickedURL) in selectedURLs.enumerated() {
             guard !importCancelRequested else { break }
             importStatus = "Importing file \(index + 1) of \(pickedURLs.count)…"
             do {
@@ -319,9 +373,10 @@ final class MusicDiscoveryStore: ObservableObject {
         let stopped = importCancelRequested
         importStatus = stopped
             ? "\(importedCount) added · stopped after the current file."
-            : "\(importedCount) of \(pickedURLs.count) audio files added."
+            : "\(importedCount) of \(selectedURLs.count) audio files added."
         if !failures.isEmpty {
-            errorMessage = "Some files could not be imported: " + failures.prefix(3).joined(separator: " · ")
+            let details = "Some files could not be imported: " + failures.prefix(3).joined(separator: " · ")
+            errorMessage = errorMessage.map { $0 + " " + details } ?? details
         }
     }
 
@@ -335,15 +390,42 @@ final class MusicDiscoveryStore: ObservableObject {
         let didStartAccess = pickedURL.startAccessingSecurityScopedResource()
         defer { if didStartAccess { pickedURL.stopAccessingSecurityScopedResource() } }
 
+        let sourceValues = try pickedURL.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
+        guard sourceValues.isRegularFile != false else { throw DiscoveryError.unreadableAudio }
+        if let size = sourceValues.fileSize, size > maximumTuneIndexAudioFileBytes {
+            throw DiscoveryError.audioFileTooLarge
+        }
+
         let id = UUID()
-        let suffix = pickedURL.pathExtension.isEmpty ? "audio" : pickedURL.pathExtension
+        let candidateSuffix = pickedURL.pathExtension.lowercased()
+        let suffix = !candidateSuffix.isEmpty
+            && candidateSuffix.count <= 12
+            && candidateSuffix.unicodeScalars.allSatisfy({ CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789").contains($0) })
+            ? candidateSuffix
+            : "audio"
         let destination = audioDirectory.appending(path: "\(id.uuidString).\(suffix)")
-        try await Task.detached(priority: .utility) {
-            try FileManager.default.copyItem(at: pickedURL, to: destination)
-        }.value
+        do {
+            try await Task.detached(priority: .utility) {
+                try TuneIndexAudioCopier.copy(from: pickedURL, to: destination)
+            }.value
+        } catch let importFailure {
+            if fileManager.fileExists(atPath: destination.path) {
+                do { try fileManager.removeItem(at: destination) }
+                catch {
+                    disableLibraryChanges("TuneIndex could not remove a partial private import. Existing catalog data was preserved and library changes are disabled. \(error.localizedDescription)")
+                    throw DiscoveryError.importCleanupFailed(
+                        importFailure: importFailure.localizedDescription,
+                        cleanupFailure: error.localizedDescription
+                    )
+                }
+            }
+            throw importFailure
+        }
 
         do {
-            try markExcludedFromBackup(destination)
+            let copiedSize = try destination.resourceValues(forKeys: [.fileSizeKey]).fileSize
+            if let copiedSize, copiedSize > maximumTuneIndexAudioFileBytes { throw DiscoveryError.audioFileTooLarge }
+            try applyStorageAttributes(to: destination)
             let asset = AVURLAsset(url: destination)
             let duration = try await asset.load(.duration).seconds
             let mediaTracks = try await asset.load(.tracks)
@@ -363,13 +445,26 @@ final class MusicDiscoveryStore: ObservableObject {
             var replacement = tracks
             replacement.insert(imported, at: 0)
             try saveLibrary(replacement)
-        } catch {
-            try? fileManager.removeItem(at: destination)
-            throw error
+        } catch let importFailure {
+            if fileManager.fileExists(atPath: destination.path) {
+                do { try fileManager.removeItem(at: destination) }
+                catch {
+                    disableLibraryChanges("TuneIndex could not remove a partial private import. Existing catalog data was preserved and library changes are disabled. \(error.localizedDescription)")
+                    throw DiscoveryError.importCleanupFailed(
+                        importFailure: importFailure.localizedDescription,
+                        cleanupFailure: error.localizedDescription
+                    )
+                }
+            }
+            throw importFailure
         }
     }
 
     func toggleFavorite(id: UUID) {
+        guard canModifyLibrary else {
+            errorMessage = storageMessage ?? "The TuneIndex library is read-only. Existing files were preserved."
+            return
+        }
         guard var track = track(id: id) else { return }
         track.isFavorite.toggle()
         do {
@@ -381,7 +476,7 @@ final class MusicDiscoveryStore: ObservableObject {
     }
 
     func analyzeLibrary() async {
-        guard canWriteLibrary, MusicUnderstandingAnalyzer.isAvailable, !isAnalyzing else { return }
+        guard canModifyLibrary, MusicUnderstandingAnalyzer.isAvailable, !isAnalyzing else { return }
         let pendingTracks = tracks.filter { $0.analysis == nil }
         guard !pendingTracks.isEmpty else {
             analysisStatus = "Every imported track already has analysis."
@@ -453,9 +548,13 @@ final class MusicDiscoveryStore: ObservableObject {
         Task { await activeOperation.cancel() }
     }
 
-    func remove(_ track: DiscoveryTrack) throws {
-        guard canWriteLibrary else { throw DiscoveryError.damagedLibrary }
-        if activeAnalysisTrackID == track.id { cancelAnalysis() }
+    func remove(_ track: DiscoveryTrack) async throws {
+        guard canModifyLibrary else { throw DiscoveryError.damagedLibrary }
+        if activeAnalysisTrackID == track.id {
+            analysisCancelRequested = true
+            isCancellingAnalysis = true
+            await activeOperation?.cancel()
+        }
         try saveLibrary(tracks.filter { $0.id != track.id })
         guard let url = audioURL(for: track) else { return }
         do {
@@ -484,7 +583,7 @@ final class MusicDiscoveryStore: ObservableObject {
         let instrumentsText = track.analysis?.uniqueInstruments.joined(separator: "; ") ?? ""
         let loudnessText = track.analysis?.integratedLoudnessLUFS.map { String(format: "%.1f", $0) } ?? ""
         let peakText = track.analysis?.peakDecibels.map { String(format: "%.1f", $0) } ?? ""
-        return [track.title, durationText, favoriteText, tempoText, keysText, sectionText, paceText, instrumentsText, loudnessText, peakText]
+        return [Self.spreadsheetSafeText(track.title), durationText, favoriteText, tempoText, keysText, sectionText, paceText, instrumentsText, loudnessText, peakText]
     }
 
     private func update(_ track: DiscoveryTrack) throws {
@@ -500,26 +599,60 @@ final class MusicDiscoveryStore: ObservableObject {
             guard document.schemaVersion == 1 else { throw DiscoveryError.unsupportedLibraryVersion }
             tracks = document.tracks.sorted { $0.importedAt > $1.importedAt }
         } catch DiscoveryError.unsupportedLibraryVersion {
-            canWriteLibrary = false
+            canSearchWithIntent = false
             throw DiscoveryError.unsupportedLibraryVersion
         } catch {
-            canWriteLibrary = false
+            canSearchWithIntent = false
             throw DiscoveryError.damagedLibrary
         }
     }
 
     private func saveLibrary(_ newTracks: [DiscoveryTrack]) throws {
-        guard canWriteLibrary else { throw DiscoveryError.damagedLibrary }
+        guard canModifyLibrary else { throw DiscoveryError.damagedLibrary }
         let data = try encoder.encode(DiscoveryLibraryDocument(tracks: newTracks))
-        try data.write(to: indexURL, options: .atomic)
+        try data.write(to: indexURL, options: [.atomic, .completeFileProtection])
         tracks = newTracks.sorted { $0.importedAt > $1.importedAt }
+        do { try applyStorageAttributes(to: indexURL) }
+        catch {
+            disableLibraryChanges("TuneIndex saved the latest catalog, but could not confirm its file protection and backup settings. Changes are now disabled. \(error.localizedDescription)")
+        }
     }
 
-    private func markExcludedFromBackup(_ url: URL) throws {
+    private func protectManagedStorage() throws {
+        try fileManager.createDirectory(at: audioDirectory, withIntermediateDirectories: true)
+        try applyStorageAttributes(to: directory)
+        try applyStorageAttributes(to: audioDirectory)
+        if fileManager.fileExists(atPath: indexURL.path) { try applyStorageAttributes(to: indexURL) }
+        for track in tracks {
+            if let url = audioURL(for: track) { try applyStorageAttributes(to: url) }
+        }
+    }
+
+    private func applyStorageAttributes(to url: URL) throws {
+        try fileManager.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: url.path)
         var mutableURL = url
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         try mutableURL.setResourceValues(values)
+    }
+
+    private func isSafeStoredFilename(_ filename: String) -> Bool {
+        guard !filename.isEmpty, filename != ".", filename != "..", !filename.contains("\0"),
+              URL(fileURLWithPath: filename).lastPathComponent == filename else { return false }
+        return true
+    }
+
+    private func disableLibraryChanges(_ message: String, libraryIsReadable: Bool = true) {
+        canModifyLibrary = false
+        storageMessage = message
+        errorMessage = message
+        if !libraryIsReadable { canSearchWithIntent = false }
+    }
+
+    private static func spreadsheetSafeText(_ value: String) -> String {
+        let significant = value.drop(while: { $0.isWhitespace || $0 == "\u{FEFF}" })
+        guard let first = significant.first, "=+-@\t\r".contains(first) else { return value }
+        return "'" + value
     }
 
     private static func csvEscape(_ value: String) -> String {

@@ -4,6 +4,7 @@ import Foundation
 struct SearchSavedMusicIntent: AppIntent {
     static var title: LocalizedStringResource = "Search Saved Music"
     static var description = IntentDescription("Search the musical descriptors of audio files you imported into TuneIndex on this device.")
+    static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(title: "Search terms", requestValueDialog: "What should I search for in your saved music?")
     var searchTerms: String

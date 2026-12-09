@@ -21,6 +21,10 @@ struct MusicDiscoveryLibraryView: View {
     @EnvironmentObject private var store: MusicDiscoveryStore
     @State private var showingImporter = false
     @State private var showingExporter = false
+    @State private var showingExportPreview = false
+    @State private var startExportAfterPreview = false
+    @State private var exportText = ""
+    @State private var exportRecordCount = 0
     @State private var selectedTrackID: UUID?
     @State private var trackToRemove: DiscoveryTrack?
     @State private var query = ""
@@ -51,6 +55,9 @@ struct MusicDiscoveryLibraryView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         hero
+                        if let storageMessage = store.storageMessage {
+                            storageWarningBanner(storageMessage)
+                        }
                         importPanel
                         analysisPanel
                         searchPanel
@@ -61,13 +68,15 @@ struct MusicDiscoveryLibraryView: View {
                     .padding(.bottom, 36)
                 }
             }
-            .navigationTitle("Music Discovery")
+            .navigationTitle("TuneIndex")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        showingExporter = true
+                        exportText = store.csvExport(visibleTracks)
+                        exportRecordCount = visibleTracks.count
+                        showingExportPreview = true
                     } label: {
                         Image(systemName: "square.and.arrow.up")
                     }
@@ -87,11 +96,24 @@ struct MusicDiscoveryLibraryView: View {
                     store.errorMessage = error.localizedDescription
                 }
             }
+            .sheet(isPresented: $showingExportPreview, onDismiss: {
+                if startExportAfterPreview {
+                    startExportAfterPreview = false
+                    showingExporter = true
+                }
+            }) {
+                MusicDiscoveryExportPreview(text: exportText, recordCount: exportRecordCount) {
+                    startExportAfterPreview = true
+                    showingExportPreview = false
+                }
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+            }
             .fileExporter(
                 isPresented: $showingExporter,
-                document: MusicDiscoveryCSVDocument(text: store.csvExport(visibleTracks)),
+                document: MusicDiscoveryCSVDocument(text: exportText),
                 contentType: .commaSeparatedText,
-                defaultFilename: "music-discovery-library"
+                defaultFilename: "tuneindex-library"
             ) { result in
                 if case .failure(let error) = result { store.errorMessage = error.localizedDescription }
             }
@@ -109,18 +131,19 @@ struct MusicDiscoveryLibraryView: View {
                 titleVisibility: .visible
             ) {
                 Button("Remove local copy", role: .destructive) {
-                    if let trackToRemove {
-                        do { try store.remove(trackToRemove) }
+                    guard let target = trackToRemove else { return }
+                    trackToRemove = nil
+                    Task {
+                        do { try await store.remove(target) }
                         catch { store.errorMessage = error.localizedDescription }
                     }
-                    trackToRemove = nil
                 }
                 Button("Cancel", role: .cancel) { trackToRemove = nil }
             } message: {
-                Text("This deletes only the private copy inside Music Discovery. The original file you selected stays where it is.")
+                Text("This deletes only the private copy inside TuneIndex. The original file you selected stays where it is.")
             }
             .alert(
-                "Music Discovery",
+                "TuneIndex",
                 isPresented: Binding(
                     get: { store.errorMessage != nil },
                     set: { if !$0 { store.errorMessage = nil } }
@@ -131,6 +154,7 @@ struct MusicDiscoveryLibraryView: View {
                 Text(store.errorMessage ?? "")
             }
             .preferredColorScheme(.dark)
+            .protectsTuneIndexContent()
         }
     }
 
@@ -141,16 +165,35 @@ struct MusicDiscoveryLibraryView: View {
         )
     }
 
+    private func storageWarningBanner(_ message: String) -> some View {
+        Label {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Library changes are disabled")
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                Text(message)
+                    .font(.system(.caption, design: .rounded))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } icon: {
+            Image(systemName: "lock.trianglebadge.exclamationmark")
+        }
+        .foregroundStyle(.white)
+        .padding(13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.orange.opacity(0.18), in: RoundedRectangle(cornerRadius: 14))
+        .accessibilityElement(children: .combine)
+    }
+
     private var hero: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("MUSIC FILE DISCOVERY")
-                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                    Text("TUNEINDEX · LOCAL MUSIC CATALOG")
+                        .font(.system(.caption2, design: .rounded, weight: .bold))
                         .tracking(2.2)
                         .foregroundStyle(accent)
                     Text("Find the right\nsound, faster.")
-                        .font(.system(size: 34, weight: .bold, design: .rounded))
+                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
                         .tracking(-0.7)
                         .foregroundStyle(.white)
                 }
@@ -162,7 +205,7 @@ struct MusicDiscoveryLibraryView: View {
                     .background(accent.opacity(0.13), in: RoundedRectangle(cornerRadius: 20))
             }
             Text("Build a private catalog of audio you choose, then find tracks by key, tempo, musical sections, pace, instrument activity, and loudness.")
-                .font(.system(size: 14, design: .rounded))
+                .font(.system(.subheadline, design: .rounded, weight: .regular))
                 .foregroundStyle(.white.opacity(0.68))
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
@@ -181,7 +224,7 @@ struct MusicDiscoveryLibraryView: View {
 
     private func descriptorChip(_ title: String, symbol: String) -> some View {
         Label(title, systemImage: symbol)
-            .font(.system(size: 9, weight: .bold, design: .rounded))
+            .font(.system(.caption2, design: .rounded, weight: .bold))
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .foregroundStyle(accent.opacity(0.95))
@@ -193,23 +236,23 @@ struct MusicDiscoveryLibraryView: View {
     private var importPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Your selected audio stays private", systemImage: "lock.shield")
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                .font(.system(.body, design: .rounded, weight: .semibold))
                 .foregroundStyle(.white)
-            Text("Choose audio files you own or have permission to use. Music Discovery analyzes those files on this device and does not connect to streaming catalogs or read audio from other apps.")
-                .font(.system(size: 12, design: .rounded))
+            Text("Choose audio files you own or have permission to use. TuneIndex analyzes those files on this device and does not connect to streaming catalogs or read audio from other apps. Each file can be up to 500 MB; choose up to 20 at a time.")
+                .font(.system(.caption, design: .rounded, weight: .regular))
                 .foregroundStyle(.white.opacity(0.67))
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 showingImporter = true
             } label: {
                 Label(store.isImporting ? "Importing files…" : "Choose audio files", systemImage: "folder.badge.plus")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.system(.subheadline, design: .rounded, weight: .bold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
                     .foregroundStyle(ink)
                     .background(accent, in: RoundedRectangle(cornerRadius: 14))
             }
-            .disabled(store.isImporting)
+            .disabled(!store.canModifyLibrary || store.isImporting)
             if store.isImporting {
                 HStack {
                     Text(store.importStatus ?? "Importing selected files…")
@@ -217,11 +260,11 @@ struct MusicDiscoveryLibraryView: View {
                     Button("Stop") { store.cancelImport() }
                         .disabled(store.isCancellingImport)
                 }
-                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .font(.system(.caption, design: .rounded, weight: .medium))
                 .foregroundStyle(.white.opacity(0.72))
             } else if let importStatus = store.importStatus {
                 Text(importStatus)
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.system(.caption, design: .rounded, weight: .regular))
                     .foregroundStyle(.white.opacity(0.63))
             }
         }
@@ -234,40 +277,40 @@ struct MusicDiscoveryLibraryView: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("On-device music analysis")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .font(.system(.body, design: .rounded, weight: .semibold))
                         .foregroundStyle(.white)
                     Text(analysisAvailabilityMessage)
-                        .font(.system(size: 11, design: .rounded))
+                        .font(.system(.caption, design: .rounded, weight: .regular))
                         .foregroundStyle(.white.opacity(0.62))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 6)
                 if store.isAnalyzing {
                     Button("Stop") { store.cancelAnalysis() }
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(.system(.caption, design: .rounded, weight: .semibold))
                         .disabled(store.isCancellingAnalysis)
                 } else {
                     Button {
                         Task { await store.analyzeLibrary() }
                     } label: {
                         Text("Analyze")
-                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .font(.system(.caption, design: .rounded, weight: .bold))
                             .padding(.horizontal, 13)
                             .padding(.vertical, 9)
                             .background(accent.opacity(0.17), in: Capsule())
                     }
-                    .disabled(store.tracks.allSatisfy { $0.analysis != nil } || !MusicUnderstandingAnalyzer.isAvailable)
+                    .disabled(!store.canModifyLibrary || store.tracks.allSatisfy { $0.analysis != nil } || !MusicUnderstandingAnalyzer.isAvailable)
                 }
             }
             if store.isAnalyzing, let status = store.analysisStatus {
                 ProgressView(value: analysisProgress)
                     .tint(accent)
                 Text(status)
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.system(.caption, design: .rounded, weight: .regular))
                     .foregroundStyle(.white.opacity(0.63))
             } else if let status = store.analysisStatus {
                 Text(status)
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.system(.caption, design: .rounded, weight: .regular))
                     .foregroundStyle(.white.opacity(0.63))
             }
         }
@@ -295,7 +338,7 @@ struct MusicDiscoveryLibraryView: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(accent)
                 TextField("Search key, tempo, instrument, pace…", text: $query)
-                    .font(.system(size: 13, design: .rounded))
+                    .font(.system(.subheadline, design: .rounded, weight: .regular))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .accessibilityLabel("Search local tracks by title, key, tempo, structure, pace, instrument, or loudness")
@@ -331,7 +374,7 @@ struct MusicDiscoveryLibraryView: View {
     private func filterToggle(_ title: String, symbol: String, isOn: Binding<Bool>) -> some View {
         Button { isOn.wrappedValue.toggle() } label: {
             Label(title, systemImage: symbol)
-                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                .font(.system(.caption2, design: .rounded, weight: .semibold))
                 .foregroundStyle(isOn.wrappedValue ? ink : .white.opacity(0.78))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
@@ -344,12 +387,12 @@ struct MusicDiscoveryLibraryView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("YOUR LIBRARY")
-                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                    .font(.system(.caption2, design: .rounded, weight: .bold))
                     .tracking(1.8)
                     .foregroundStyle(accent)
                 Spacer()
                 Text(query.isEmpty && !favoritesOnly && !analyzedOnly ? "\(store.tracks.count) tracks" : "\(visibleTracks.count) of \(store.tracks.count)")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .font(.system(.caption, design: .rounded, weight: .medium))
                     .foregroundStyle(.white.opacity(0.55))
             }
             if visibleTracks.isEmpty {
@@ -358,10 +401,10 @@ struct MusicDiscoveryLibraryView: View {
                         .font(.system(size: 25))
                         .foregroundStyle(accent.opacity(0.8))
                     Text(store.tracks.isEmpty ? "Your music catalog starts here" : "No tracks match these filters")
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
                         .foregroundStyle(.white)
                     Text(store.tracks.isEmpty ? "Choose audio files above to build a searchable, on-device catalog." : "Try another key, instrument, tempo, or search term.")
-                        .font(.system(size: 11, design: .rounded))
+                        .font(.system(.caption, design: .rounded, weight: .regular))
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.white.opacity(0.58))
                 }
@@ -379,58 +422,61 @@ struct MusicDiscoveryLibraryView: View {
     }
 
     private func trackRow(_ track: DiscoveryTrack) -> some View {
-        Button { selectedTrackID = track.id } label: {
-            HStack(alignment: .center, spacing: 12) {
-                Image(systemName: track.analysis == nil ? "waveform" : "waveform.path")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(accent)
-                    .frame(width: 39, height: 39)
-                    .background(accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(track.title)
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    Text(rowSummary(track))
-                        .font(.system(size: 10, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.58))
-                        .lineLimit(1)
-                    if let descriptors = descriptorSummary(track) {
-                        Text(descriptors)
-                            .font(.system(size: 10, weight: .medium, design: .rounded))
-                            .foregroundStyle(accent.opacity(0.88))
+        HStack(alignment: .center, spacing: 12) {
+            Button { selectedTrackID = track.id } label: {
+                HStack(alignment: .center, spacing: 12) {
+                    Image(systemName: track.analysis == nil ? "waveform" : "waveform.path")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(accent)
+                        .frame(width: 39, height: 39)
+                        .background(accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(track.title)
+                            .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                            .foregroundStyle(.white)
                             .lineLimit(1)
+                        Text(rowSummary(track))
+                            .font(.system(.caption2, design: .rounded, weight: .regular))
+                            .foregroundStyle(.white.opacity(0.58))
+                            .lineLimit(1)
+                        if let descriptors = descriptorSummary(track) {
+                            Text(descriptors)
+                                .font(.system(.caption2, design: .rounded, weight: .medium))
+                                .foregroundStyle(accent.opacity(0.88))
+                                .lineLimit(1)
+                        }
                     }
+                    Spacer(minLength: 3)
                 }
-                Spacer(minLength: 3)
-                Menu {
-                    Button {
-                        store.toggleFavorite(id: track.id)
-                    } label: {
-                        Label(track.isFavorite ? "Remove favorite" : "Add favorite", systemImage: track.isFavorite ? "star.slash" : "star")
-                    }
-                    Button(role: .destructive) { trackToRemove = track } label: {
-                        Label("Remove local copy", systemImage: "trash")
-                    }
-                } label: {
-                    Image(systemName: track.isFavorite ? "star.fill" : "ellipsis")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(track.isFavorite ? accent : .white.opacity(0.62))
-                        .frame(width: 29, height: 34)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel(track.isFavorite ? "Favorite track actions" : "Track actions")
             }
-            .contentShape(Rectangle())
-            .padding(.vertical, 5)
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(track.title), \(rowSummary(track))\(track.isFavorite ? ", favorite" : "")")
+            .accessibilityHint("Shows the track’s analysis details")
+
+            Menu {
+                Button {
+                    store.toggleFavorite(id: track.id)
+                } label: {
+                    Label(track.isFavorite ? "Remove favorite" : "Add favorite", systemImage: track.isFavorite ? "star.slash" : "star")
+                }
+                Button(role: .destructive) { trackToRemove = track } label: {
+                    Label("Remove local copy", systemImage: "trash")
+                }
+            } label: {
+                Image(systemName: track.isFavorite ? "star.fill" : "ellipsis")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(track.isFavorite ? accent : .white.opacity(0.62))
+                    .frame(width: 36, height: 40)
+                    .contentShape(Rectangle())
+            }
+            .disabled(!store.canModifyLibrary)
+            .accessibilityLabel(track.isFavorite ? "Favorite track actions" : "Track actions")
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(track.title), \(rowSummary(track))\(track.isFavorite ? ", favorite" : "")")
-        .accessibilityHint("Shows the track’s analysis details")
+        .padding(.vertical, 5)
     }
 
     private func rowSummary(_ track: DiscoveryTrack) -> String {
+        guard store.audioURL(for: track) != nil else { return "Audio file missing" }
         var values = [durationString(track.duration)]
         if let bpm = track.analysis?.tempoBPM { values.append("\(bpm) BPM") }
         else { values.append(track.analysis == nil ? "Not analyzed" : "Tempo unavailable") }
@@ -481,15 +527,15 @@ private struct DiscoveryTrackDetail: View {
                         HStack(alignment: .top) {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text("TRACK PROFILE")
-                                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                                    .font(.system(.caption2, design: .rounded, weight: .bold))
                                     .tracking(2)
                                     .foregroundStyle(Color(red: 0.96, green: 0.69, blue: 0.37))
                                 Text(track.title)
-                                    .font(.system(size: 24, weight: .bold, design: .rounded))
+                                    .font(.system(.title2, design: .rounded, weight: .bold))
                                     .foregroundStyle(.white)
                                     .fixedSize(horizontal: false, vertical: true)
                                 Text("\(durationString(track.duration)) · added \(track.importedAt.formatted(date: .abbreviated, time: .omitted))")
-                                    .font(.system(size: 11, design: .rounded))
+                                    .font(.system(.caption, design: .rounded, weight: .regular))
                                     .foregroundStyle(.white.opacity(0.56))
                             }
                             Spacer(minLength: 8)
@@ -501,6 +547,16 @@ private struct DiscoveryTrackDetail: View {
                                     .background(.white.opacity(0.08), in: Circle())
                             }
                             .accessibilityLabel(track.isFavorite ? "Remove favorite" : "Add favorite")
+                            .disabled(!store.canModifyLibrary)
+                        }
+                        if store.audioURL(for: track) == nil {
+                            Label("Audio copy unavailable", systemImage: "exclamationmark.triangle")
+                                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                                .foregroundStyle(.orange)
+                            Text("This track’s saved audio file is missing or outside TuneIndex storage. Use the track menu to remove the stale entry, then choose the original file again.")
+                                .font(.system(.footnote, design: .rounded))
+                                .foregroundStyle(.white.opacity(0.7))
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         if let analysis = track.analysis {
                             metricGrid(analysis)
@@ -509,7 +565,7 @@ private struct DiscoveryTrackDetail: View {
                             descriptorSection(title: "INSTRUMENT ACTIVITY", symbol: "pianokeys", values: analysis.uniqueInstruments)
                             descriptorSection(title: "PACE", symbol: "speedometer", values: analysis.paceSpans.prefix(18).map { "\(String(format: "%.0f", $0.pace)) events/min · \(timeString($0.startSeconds))" })
                             Text("Descriptors are suggestions produced by on-device analysis. Results may vary by recording and are not a substitute for listening.")
-                                .font(.system(size: 10, design: .rounded))
+                                .font(.system(.caption2, design: .rounded, weight: .regular))
                                 .foregroundStyle(.white.opacity(0.5))
                         } else {
                             ContentUnavailableView("No analysis yet", systemImage: "waveform", description: Text("Run Analyze from the library to add musical descriptors for this file."))
@@ -524,6 +580,7 @@ private struct DiscoveryTrackDetail: View {
             }
         }
         .preferredColorScheme(.dark)
+        .protectsTuneIndexContent()
     }
 
     private func metricGrid(_ analysis: DiscoveryAnalysis) -> some View {
@@ -539,11 +596,11 @@ private struct DiscoveryTrackDetail: View {
             ForEach(metrics) { item in
                 VStack(alignment: .leading, spacing: 8) {
                     Label(item.id, systemImage: item.symbol)
-                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .font(.system(.caption2, design: .rounded, weight: .bold))
                         .tracking(0.7)
                         .foregroundStyle(Color(red: 0.96, green: 0.69, blue: 0.37))
                     Text(item.value)
-                        .font(.system(size: 16, weight: .semibold, design: .rounded))
+                        .font(.system(.body, design: .rounded, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -558,16 +615,16 @@ private struct DiscoveryTrackDetail: View {
     private func descriptorSection(title: String, symbol: String, values: [String]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(title, systemImage: symbol)
-                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .font(.system(.caption2, design: .rounded, weight: .bold))
                 .tracking(1.2)
                 .foregroundStyle(Color(red: 0.96, green: 0.69, blue: 0.37))
             if values.isEmpty {
                 Text("No descriptors available")
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.system(.caption, design: .rounded, weight: .regular))
                     .foregroundStyle(.white.opacity(0.55))
             } else {
                 Text(values.joined(separator: "  ·  "))
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.system(.caption, design: .rounded, weight: .regular))
                     .foregroundStyle(.white.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -601,5 +658,47 @@ private struct MusicDiscoveryCSVDocument: FileDocument {
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
         FileWrapper(regularFileWithContents: Data(text.utf8))
+    }
+}
+
+private struct MusicDiscoveryExportPreview: View {
+    @Environment(\.dismiss) private var dismiss
+    let text: String
+    let recordCount: Int
+    let onSave: () -> Void
+
+    private let previewLimit = 16_000
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("CSV contains only the \(recordCount) tracks currently visible in TuneIndex. It includes title, duration, favorite status, and any saved musical descriptors. Audio files and file paths are never included.")
+                    .font(.system(.subheadline, design: .rounded))
+                    .fixedSize(horizontal: false, vertical: true)
+                if text.count > previewLimit {
+                    Text("Preview shows the first \(previewLimit.formatted()) characters; Save includes every visible track.")
+                        .font(.system(.caption, design: .rounded, weight: .medium))
+                        .foregroundStyle(.secondary)
+                }
+                ScrollView([.horizontal, .vertical]) {
+                    Text(String(text.prefix(previewLimit)))
+                        .font(.system(.caption, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                }
+                .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
+                HStack {
+                    Button("Cancel", role: .cancel) { dismiss() }
+                    Spacer()
+                    Button("Save CSV", action: onSave)
+                        .buttonStyle(.borderedProminent)
+                }
+            }
+            .padding()
+            .navigationTitle("Review CSV export")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .protectsTuneIndexContent()
     }
 }

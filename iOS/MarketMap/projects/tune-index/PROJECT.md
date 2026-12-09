@@ -62,11 +62,11 @@ Test whether the audience values one-time purchase, paid advanced workflows, or 
 
 ## Current local implementation and open gates
 
-**Already present:** Implemented a searchable private file catalog, six Music Understanding descriptors, favorites, cancellation, CSV export, and a catalog-search shortcut.
+**Local MVP implementation:** User-selected audio import through coordinated, 500 MB-bounded copies (20 files per batch), local audio validation, six on-device Music Understanding dimensions when available, cancellable sequential analysis, multi-field search/filter/sort, favorites, descriptor detail, authenticated App Shortcut search, and CSV preview/export of visible catalog metadata. Complete file protection and backup-exclusion requests are applied to app storage and re-applied after writes. Damaged/newer indexes and storage-protection failures preserve data and switch to a visible read-only state; missing/unsafe audio paths remain visible with recovery guidance. The app has Dynamic Type-aware text, VoiceOver actions, a scene privacy cover, and a source-level [privacy/data-flow review](../../Utilities/MusicFileDiscovery/PRIVACY-DATA-REVIEW.md).
 
-**Still needs review:** Decide whether this remains standalone or becomes the catalog mode in Track Study after customer workflow interviews.
+**Runtime/release gates:** Test coordinated file-provider imports, size limits and cancellation, codecs, framework readiness/output/performance, App Intent authentication and Siri response, file protection while locked, actual backup treatment, export destinations, accessibility, localized DJ vocabulary, and privacy/store declarations on supported devices. Apple's current documentation marks `analyze(for:)` Beta. The product question of keeping TuneIndex standalone or combining its catalog with Track Study still requires DJ/teacher workflow interviews.
 
-**Local build:** `bash iOS/MarketMap/build-portfolio-apps.sh --project MusicFileDiscovery` from the repository root. This compiles for the generic Simulator target only; it does not run tests, launch a simulator, install an app, sign for distribution, publish, deploy, or start a cloud build.
+**Local build:** `bash iOS/MarketMap/build-portfolio-apps.sh --project MusicFileDiscovery` from the repository root. This compiles for the generic Simulator target only; it does not run tests, launch a simulator, install an app, sign for distribution, publish, deploy, or start a cloud build. The local MVP is complete and this bounded build passed with the installed iOS 27.2 SDK on 2026-12-08; no tests or device install were performed.
 
 ## Product decision
 

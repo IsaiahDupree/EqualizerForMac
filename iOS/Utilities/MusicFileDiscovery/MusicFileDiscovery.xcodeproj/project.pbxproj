@@ -13,6 +13,7 @@
 		9A2D7EB8D8A38EDC19F77A12 /* MusicDiscoveryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93994D381B2C4A39D4C5B278 /* MusicDiscoveryView.swift */; };
 		9B900CA8860700634454E47F /* MusicDiscoveryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC3EC82678654EF4F41F25A /* MusicDiscoveryModels.swift */; };
 		B86E076F67685E96A1E82645 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 61A5D90FD65D5FB8CD9EEA90 /* AVFoundation.framework */; };
+		D064C1ADDEB6CCA8F1FB72E6 /* TuneIndexPrivacyCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1C606302D7898DFE21D19F1 /* TuneIndexPrivacyCover.swift */; };
 		E4294DBC2CD8CB2A523A67B5 /* MusicDiscoveryAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30E9FD2872F761EF0F62AA4F /* MusicDiscoveryAppIntents.swift */; };
 		F865ED67C0F9301037E298DF /* MusicUnderstanding.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E813357E3D24B3367179ACE6 /* MusicUnderstanding.framework */; };
 /* End PBXBuildFile section */
@@ -26,6 +27,7 @@
 		93994D381B2C4A39D4C5B278 /* MusicDiscoveryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicDiscoveryView.swift; sourceTree = "<group>"; };
 		9E7D65FD9D5B0E8635BC99C7 /* MusicFileDiscovery.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MusicFileDiscovery.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DAC3EC82678654EF4F41F25A /* MusicDiscoveryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicDiscoveryModels.swift; sourceTree = "<group>"; };
+		E1C606302D7898DFE21D19F1 /* TuneIndexPrivacyCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuneIndexPrivacyCover.swift; sourceTree = "<group>"; };
 		E813357E3D24B3367179ACE6 /* MusicUnderstanding.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MusicUnderstanding.framework; path = System/Library/Frameworks/MusicUnderstanding.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -79,6 +81,7 @@
 				DAC3EC82678654EF4F41F25A /* MusicDiscoveryModels.swift */,
 				93994D381B2C4A39D4C5B278 /* MusicDiscoveryView.swift */,
 				8AC9C9329A9E308DEF9A3C3F /* MusicFileDiscoveryApp.swift */,
+				E1C606302D7898DFE21D19F1 /* TuneIndexPrivacyCover.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -143,6 +146,7 @@
 				9B900CA8860700634454E47F /* MusicDiscoveryModels.swift in Sources */,
 				9A2D7EB8D8A38EDC19F77A12 /* MusicDiscoveryView.swift in Sources */,
 				6D6C02322420A93AA938B3BD /* MusicFileDiscoveryApp.swift in Sources */,
+				D064C1ADDEB6CCA8F1FB72E6 /* TuneIndexPrivacyCover.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -21,8 +21,8 @@ Finish one app's local MVP before opening the next project: implement its core u
 | 9 | ZoneTrace | `ZoneCoach` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
 | 10 | Spoken Study | `SpokenStudy` | Local MVP implemented; generic Simulator build succeeded with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
 | 11 | Screenshot Scout | `ScreenshotScout` | Local MVP implemented; generic Simulator build succeeded with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
-| 12 | TuneIndex | `MusicFileDiscovery` | In progress |
-| 13 | DNG Desk | `RAWStudio` | Queued |
+| 12 | TuneIndex | `MusicFileDiscovery` | Local MVP implemented; generic Simulator build succeeded with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
+| 13 | DNG Desk | `RAWStudio` | In progress |
 
 ## Meno Notes outcome
 
@@ -135,3 +135,12 @@ Finish one app's local MVP before opening the next project: implement its core u
 - Library data requests complete file protection and backup exclusion. Unreadable indexes, unsafe index paths, and failed rollback preserve existing files and disable changes. App content is obscured when inactive.
 - Source-level data-flow review: `Utilities/ScreenshotScout/PRIVACY-DATA-REVIEW.md`.
 - Generic Simulator compile passed with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install; Photos/File provider behavior, Vision/model quality, locked-device protection, backup behavior, share/export destinations, accessibility, localization, and release review remain gates.
+
+## TuneIndex outcome
+
+- Imports user-selected audio through coordinated, bounded 1 MB copies, rejecting files over 500 MB and batches above 20. AVFoundation confirms an audio track and duration before the local index is updated.
+- Uses Music Understanding on device for rhythm/BPM, key, structure, pace, instrument activity, and loudness when the iOS 27 SDK/runtime is available. Analysis is sequential and cancellable; fields are kept distinct, with pace shown separately from BPM and no key-compatibility claims.
+- Provides multi-field search, favorite/analyzed filters, sorting, descriptor detail, and an authenticated App Shortcut that returns up to five matching titles. CSV export previews its scope and content and excludes audio paths/files.
+- App-managed audio/index files request complete file protection and backup exclusion; the app reapplies them after writes. Damaged/newer indexes, unsafe paths, storage-attribute errors, and failed partial-copy cleanup preserve existing records and disable mutations. Missing audio remains visible; confirmed removal touches only the private copy. Catalog content is covered while the app is inactive.
+- Source-level data-flow review: `Utilities/MusicFileDiscovery/PRIVACY-DATA-REVIEW.md`.
+- Generic Simulator compile passed with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install. Music Understanding is documented as Beta; file-provider behavior, codec/model output, Siri authentication/response, locked-device protection, backup behavior, exports, accessibility, localization, and release review remain gates.
