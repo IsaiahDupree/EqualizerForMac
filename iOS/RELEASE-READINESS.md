@@ -2,6 +2,13 @@
 
 ## Release blockers identified on 2026-12-09
 
+- Build 48 adds required-reason privacy manifests for the host, the integrated
+  player framework and the audio-unit extension. The unsigned iPhoneOS build
+  passed and all three manifests were checked inside their actual bundles:
+  they cover elapsed timing, app/group preferences and (where used) metadata
+  for user-selected files. App Store privacy-label answers still require review
+  against the final app record and the Mac app's existing RevenueCat and
+  optional analytics practices; the manifests do not complete that form.
 - **App record and purchase decision:** App Store Connect already has the
   Mac app “Sonance EQ” under `com.isaiahdupree.SonanceEQ`, with an approved
   non-consumable `com.isaiahdupree.SonanceEQ.pro`. The current iOS build uses
