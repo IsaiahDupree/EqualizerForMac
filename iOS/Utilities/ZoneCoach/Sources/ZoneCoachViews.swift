@@ -56,6 +56,7 @@ struct ZoneCoachHomeView: View {
                     Button { showingManualLog = true } label: {
                         Label("Log workout", systemImage: "plus")
                     }
+                    .disabled(!store.canModifyManualLog)
                 }
             }
             .sheet(isPresented: $showingManualLog) {
@@ -87,6 +88,7 @@ struct ZoneCoachHomeView: View {
                 if store.didRequestAccess { await store.refreshHealthData() }
             }
         }
+        .protectsZoneTraceContent()
     }
 
     private var introCard: some View {
@@ -195,7 +197,7 @@ struct ZoneCoachHomeView: View {
     private var manualSessionsSection: some View {
         Section {
             if store.visibleManualSessions.isEmpty {
-                Text("Manual logs are stored only in this app’s local container.")
+                Text("Manual logs are stored on this device and excluded from device backups.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } else {
@@ -208,6 +210,12 @@ struct ZoneCoachHomeView: View {
             }
             Button { showingManualLog = true } label: {
                 Label("Add manual workout", systemImage: "plus.circle")
+            }
+            .disabled(!store.canModifyManualLog)
+            if let warning = store.manualLogStorageMessage {
+                Label("Manual log is read-only. \(warning)", systemImage: "lock.trianglebadge.exclamationmark")
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
             }
         } header: {
             Text("MANUAL \(store.selectedMetric.title.uppercased()) LOGS")
@@ -262,7 +270,7 @@ private struct ManualSessionRow: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            Text("\(session.totalZoneMinutes.formatted(.number.precision(.fractionLength(0...1)))) min zoned")
+            Text(session.zoneTimeDescription)
                 .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
         }
         .contentShape(Rectangle())
@@ -305,6 +313,9 @@ private struct HealthWorkoutDetailView: View {
                     LabeledContent("Date", value: workout.date.formatted(date: .complete, time: .shortened))
                     LabeledContent("Workout time", value: workout.duration.formattedDuration)
                     LabeledContent("Zone scope", value: workout.zoneScope)
+                    if !workout.sourceName.isEmpty {
+                        LabeledContent("Recorded by", value: workout.sourceName)
+                    }
                     if let source = workout.configurationSource {
                         LabeledContent("Threshold source", value: source)
                     }
@@ -329,6 +340,7 @@ private struct HealthWorkoutDetailView: View {
             .navigationTitle(workout.activity)
             .navigationBarTitleDisplayMode(.inline)
         }
+        .protectsZoneTraceContent()
     }
 }
 
@@ -423,9 +435,13 @@ private struct ManualZoneLogView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Save") { save() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { save() }
+                        .disabled(!store.canModifyManualLog)
+                }
             }
         }
+        .protectsZoneTraceContent()
     }
 
     private func save() {
@@ -433,11 +449,11 @@ private struct ManualZoneLogView: View {
             validationMessage = "Enter the total workout duration in minutes."
             return
         }
-        var values: [Double] = []
+        var values: [Double?] = []
         for (index, text) in zoneInputs.enumerated() {
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             if trimmed.isEmpty {
-                values.append(0)
+                values.append(nil)
             } else if let value = Double(trimmed.replacingOccurrences(of: ",", with: ".")) {
                 values.append(value)
             } else {
@@ -461,6 +477,7 @@ private struct ManualZoneLogView: View {
 }
 
 private struct ManualZoneDetailView: View {
+    @EnvironmentObject private var store: ZoneCoachStore
     let session: ManualZoneSession
     let onDelete: () -> Void
     @Environment(\.dismiss) private var dismiss
@@ -480,7 +497,7 @@ private struct ManualZoneDetailView: View {
                         HStack {
                             Text("Zone \(index + 1)")
                             Spacer()
-                            Text("\(minutes.formatted(.number.precision(.fractionLength(0...1)))) min")
+                            Text(minutes.map { "\($0.formatted(.number.precision(.fractionLength(0...1)))) min" } ?? "Not entered")
                                 .monospacedDigit().foregroundStyle(.secondary)
                         }
                     }
@@ -490,6 +507,7 @@ private struct ManualZoneDetailView: View {
                 }
                 Section {
                     Button("Delete manual log", role: .destructive) { confirmDelete = true }
+                        .disabled(!store.canModifyManualLog)
                 }
             }
             .navigationTitle(session.activity)
@@ -501,6 +519,7 @@ private struct ManualZoneDetailView: View {
                 }
             }
         }
+        .protectsZoneTraceContent()
     }
 }
 

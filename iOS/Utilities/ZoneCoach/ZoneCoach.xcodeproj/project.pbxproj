@@ -11,6 +11,7 @@
 		3FF3BFD1EC576A38FD7AE120 /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1C295BA261690780172F2267 /* HealthKit.framework */; };
 		5090BF66DF3717C055F1CCEA /* ZoneCoachViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADF42766F3EE887343B980E8 /* ZoneCoachViews.swift */; };
 		AFB627E11E8D05FC8E791680 /* ZoneCoachModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6D6E6AAD68A489E0397F019 /* ZoneCoachModels.swift */; };
+		DBAB2775E4FB406CCF3D880D /* ZoneTracePrivacyCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82168C3DE4F9AA014B5C4556 /* ZoneTracePrivacyCover.swift */; };
 		FAC796E60236D90D32CB7B04 /* ZoneCoachStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 323DB7014A43B43E623BA79B /* ZoneCoachStore.swift */; };
 /* End PBXBuildFile section */
 
@@ -20,6 +21,7 @@
 		678A3C56EE79EAF9A0C0347F /* ZoneCoach.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ZoneCoach.entitlements; sourceTree = "<group>"; };
 		7123DD88EDCE551E90E5CC97 /* ZoneCoach.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ZoneCoach.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A476ABF2AB2CDF100CB9D66 /* ZoneCoachApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneCoachApp.swift; sourceTree = "<group>"; };
+		82168C3DE4F9AA014B5C4556 /* ZoneTracePrivacyCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneTracePrivacyCover.swift; sourceTree = "<group>"; };
 		ADF42766F3EE887343B980E8 /* ZoneCoachViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneCoachViews.swift; sourceTree = "<group>"; };
 		B6D6E6AAD68A489E0397F019 /* ZoneCoachModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneCoachModels.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -69,6 +71,7 @@
 				B6D6E6AAD68A489E0397F019 /* ZoneCoachModels.swift */,
 				323DB7014A43B43E623BA79B /* ZoneCoachStore.swift */,
 				ADF42766F3EE887343B980E8 /* ZoneCoachViews.swift */,
+				82168C3DE4F9AA014B5C4556 /* ZoneTracePrivacyCover.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -133,6 +136,7 @@
 				AFB627E11E8D05FC8E791680 /* ZoneCoachModels.swift in Sources */,
 				FAC796E60236D90D32CB7B04 /* ZoneCoachStore.swift in Sources */,
 				5090BF66DF3717C055F1CCEA /* ZoneCoachViews.swift in Sources */,
+				DBAB2775E4FB406CCF3D880D /* ZoneTracePrivacyCover.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -148,7 +152,6 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = ZoneTrace;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Read completed workouts and the heart-rate or cycling-power zone summaries that HealthKit makes available.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "ZoneTrace does not write health data.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -173,7 +176,6 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = ZoneTrace;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Read completed workouts and the heart-rate or cycling-power zone summaries that HealthKit makes available.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "ZoneTrace does not write health data.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";

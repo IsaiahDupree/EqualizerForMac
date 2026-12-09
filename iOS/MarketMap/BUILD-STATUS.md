@@ -18,8 +18,8 @@ Finish one app's local MVP before opening the next project: implement its core u
 | 6 | ConsentTape | `MeetingNotes` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
 | 7 | Gear Archive | `ReceiptVault` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
 | 8 | BriefStack | `PocketBrief` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
-| 9 | ZoneTrace | `ZoneCoach` | In progress — next in the sequential portfolio |
-| 10 | Spoken Study | `SpokenStudy` | Queued |
+| 9 | ZoneTrace | `ZoneCoach` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
+| 10 | Spoken Study | `SpokenStudy` | In progress — next in the sequential portfolio |
 | 11 | Screenshot Scout | `ScreenshotScout` | Queued |
 | 12 | TuneIndex | `MusicFileDiscovery` | Queued |
 | 13 | DNG Desk | `RAWStudio` | Queued |
@@ -105,3 +105,13 @@ Finish one app's local MVP before opening the next project: implement its core u
 - Source-level data-flow review: `Utilities/PocketBrief/PRIVACY-DATA-REVIEW.md`.
 - No tests or device install. Foundation Models availability/quality, picker providers, App Group/widget, Spotlight/App Intents, locked-device protection, exports, accessibility, localization, and release review remain gates.
 - Generic Simulator build passed with Xcode/iOS Simulator SDK 27.2 on 2026-12-08. No tests or device install.
+
+## ZoneTrace outcome
+
+- User-initiated, read-only HealthKit access for workouts, heart rate, and cycling power. Up to 100 recent workouts show HealthKit's zone durations, thresholds, workout source, activity scope, and threshold configuration source; absent zone groups are displayed as missing rather than inferred.
+- Preferred heart-rate or cycling-power thresholds are shown when HealthKit provides them. Empty HealthKit results are explicitly ambiguous because the API does not reveal whether read access was denied.
+- Separate manual workout logs allow one to ten zones. Blank time values persist as unknown rather than zero; known zone time is capped at workout duration.
+- Manual JSON data requests complete file protection and backup exclusion. Damaged/unprotectable logs are preserved and read-only. HealthKit records remain in memory and are never copied into manual records.
+- Health and manual details use an inactive-scene privacy cover. No account, network client, telemetry, HealthKit writes, export, or model dependency.
+- Source-level data-flow review: `Utilities/ZoneCoach/PRIVACY-DATA-REVIEW.md`.
+- Generic Simulator build passed with Xcode/iOS Simulator SDK 27.2 on 2026-12-08. No tests or device install; HealthKit permission/source coverage, locked-device protection, accessibility, localization, and release privacy declarations remain gates.

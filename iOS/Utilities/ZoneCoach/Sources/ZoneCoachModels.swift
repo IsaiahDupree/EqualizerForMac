@@ -46,6 +46,7 @@ struct WorkoutZoneSlice: Identifiable {
 struct ZoneWorkoutRecord: Identifiable {
     let id: String
     let activity: String
+    let sourceName: String
     let date: Date
     let duration: TimeInterval
     let zoneScope: String
@@ -61,8 +62,16 @@ struct ManualZoneSession: Identifiable, Codable, Hashable {
     var date: Date
     var durationMinutes: Double
     var metric: ZoneMetric
-    var minutesByZone: [Double]
+    var minutesByZone: [Double?]
     var note: String
 
-    var totalZoneMinutes: Double { minutesByZone.reduce(0, +) }
+    var totalZoneMinutes: Double { minutesByZone.compactMap { $0 }.reduce(0, +) }
+    var missingZoneCount: Int { minutesByZone.filter { $0 == nil }.count }
+
+    var zoneTimeDescription: String {
+        let total = totalZoneMinutes.formatted(.number.precision(.fractionLength(0...1)))
+        if minutesByZone.allSatisfy({ $0 == nil }) { return "Zone times not entered" }
+        if missingZoneCount > 0 { return "\(total) min entered · \(missingZoneCount) unknown" }
+        return "\(total) min in zones"
+    }
 }

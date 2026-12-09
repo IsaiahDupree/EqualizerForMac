@@ -28,7 +28,7 @@
 
 **Boundary:** No write permission required; no medical advice, prescribed training, or inferred zones from absent data. HealthKit may return no visible records without revealing whether the user denied permission.
 
-The app stays useful when an optional model, HealthKit permission, framework feature, or source file is unavailable. Explain missing capability clearly; do not silently switch to a metered cloud provider. Generated or recognized content is reviewable and never saved or shared without an explicit user action.
+If HealthKit is unavailable, manual logging remains available. If the user has not granted access, an empty HealthKit result is ambiguous because the API does not reveal whether read access was denied. Keep user-entered records visibly separate from HealthKit results. No cloud fallback, training prescription, diagnosis, or inferred zone values.
 
 ## Localization and store discovery
 
@@ -42,13 +42,12 @@ The localized phrase list is in the evidence table. Store listing keywords, titl
 
 ## Product requirements
 
-- Keep primary workflows available offline where the OS supports the selected feature.
-- Select all media and documents through system pickers or permission prompts initiated by the user.
-- Provide a readable empty state, loading/cancel state, and recovery message for unavailable framework/model support.
-- Make generated suggestions editable, attributable to their source where possible, and explicitly saved by the user.
-- Provide VoiceOver labels, dynamic type support, and a clear destructive-action confirmation.
-- Store private content in the app container with file protection and backup behavior documented in the existing implementation; never add analytics or a network dependency without a separately approved privacy/product decision.
-- Provide export only through explicit share/save actions, with content preview and predictable file scope.
+- Request only read access to workouts, heart rate, and cycling power after the user chooses Connect Apple Health. Never write HealthKit data.
+- Show HealthKit-provided zone ranges, durations, workout source, scope, and configuration source; do not derive replacement zones from raw samples when a group is absent.
+- Keep manual records distinct, user-entered, and editable only through the manual log. Unknown zone times must remain unknown, not be stored as zero.
+- Provide clear unavailable, loading/refresh, empty, and ambiguous HealthKit states.
+- Provide VoiceOver labels, dynamic system text, a destructive-action confirmation, and an inactive-scene privacy cover.
+- Store manual records in protected app-local JSON excluded from backups. Preserve an unreadable index and disable writes if safe storage/recovery fails. Do not add analytics or network access.
 
 ## Validation plan
 
@@ -62,9 +61,11 @@ Test whether the audience values one-time purchase, paid advanced workflows, or 
 
 ## Current local implementation and open gates
 
-**Already present:** Implemented read-only workout-zone browsing, separate manual log, and explicit HealthKit request.
+**Implemented local MVP:** Explicit read-only HealthKit access for workouts, heart rate, and cycling power; recent workout browsing; HealthKit-reported time-in-zone, range, workout source, scope, and configuration source; preferred thresholds; missing-zone states; and a distinct manual log that preserves unknown values. The manual log uses protected local storage excluded from backups, damaged-index preservation, and read-only recovery. Sensitive screens are covered while inactive.
 
-**Still needs review:** Review authorization and source coverage on hardware with real workouts; report empty/unsupported source cases honestly.
+**Still needs runtime/release review:** Verify HealthKit permission prompts, real source coverage, workout activity groups, preferred configurations, empty/error behavior, file protection while locked, VoiceOver and Dynamic Type, localization, and App Store health/privacy declarations. The current UI is English-only. No tests or device install were run.
+
+**Build evidence:** Generic iOS Simulator compile succeeded with Xcode/iOS Simulator SDK 27.2 on 2026-12-08.
 
 **Local build:** `bash iOS/MarketMap/build-portfolio-apps.sh --project ZoneCoach` from the repository root. This compiles for the generic Simulator target only; it does not run tests, launch a simulator, install an app, sign for distribution, publish, deploy, or start a cloud build.
 

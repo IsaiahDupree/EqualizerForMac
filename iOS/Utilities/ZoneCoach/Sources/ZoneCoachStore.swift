@@ -2,6 +2,20 @@ import Combine
 import Foundation
 import HealthKit
 
+private enum ZoneCoachStorageError: LocalizedError {
+    case protection(String)
+    case rollback(write: String, restore: String)
+
+    var errorDescription: String? {
+        switch self {
+        case .protection(let reason):
+            "Complete file protection and backup exclusion could not be confirmed. \(reason)"
+        case .rollback(let write, let restore):
+            "The training-log write failed (\(write)) and the previous log could not be restored (\(restore))."
+        }
+    }
+}
+
 @MainActor
 final class ZoneCoachStore: ObservableObject {
     @Published var selectedMetric: ZoneMetric = .heartRate
@@ -12,6 +26,8 @@ final class ZoneCoachStore: ObservableObject {
     @Published private(set) var isRequestingAccess = false
     @Published private(set) var isRefreshing = false
     @Published private(set) var didRequestAccess = false
+    @Published private(set) var canModifyManualLog = true
+    @Published private(set) var manualLogStorageMessage: String?
     @Published var errorMessage: String?
     @Published private(set) var healthStatusMessage: String?
 
@@ -33,9 +49,13 @@ final class ZoneCoachStore: ObservableObject {
 
         do {
             try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+            try applyPrivateStorage(to: directory)
+            if fileManager.fileExists(atPath: indexURL.path) {
+                try applyPrivateStorage(to: indexURL)
+            }
             try loadManualSessions()
         } catch {
-            errorMessage = "ZoneTrace could not open its local training log: \(error.localizedDescription)"
+            disableManualLogWrites("ZoneTrace could not safely open the local training log. The existing file was preserved. \(error.localizedDescription)")
         }
 
         if !HKHealthStore.isHealthDataAvailable() {
@@ -131,15 +151,19 @@ final class ZoneCoachStore: ObservableObject {
         activity: String,
         date: Date,
         durationMinutes: Double,
-        zoneMinutes: [Double],
+        zoneMinutes: [Double?],
         note: String
     ) throws {
         let cleanActivity = activity.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanActivity.isEmpty, durationMinutes.isFinite, durationMinutes > 0,
-              (1...10).contains(zoneMinutes.count), zoneMinutes.allSatisfy({ $0.isFinite && $0 >= 0 }) else {
+              cleanActivity.count <= 100,
+              note.count <= 5_000,
+              (1...10).contains(zoneMinutes.count),
+              zoneMinutes.compactMap({ $0 }).allSatisfy({ $0.isFinite && $0 >= 0 }) else {
             throw ZoneCoachError.invalidManualEntry
         }
-        guard zoneMinutes.reduce(0, +) <= durationMinutes + 0.001 else {
+        guard canModifyManualLog else { throw ZoneCoachError.storageUnavailable }
+        guard zoneMinutes.compactMap({ $0 }).reduce(0, +) <= durationMinutes + 0.001 else {
             throw ZoneCoachError.zoneTimeExceedsDuration
         }
 
@@ -162,6 +186,10 @@ final class ZoneCoachStore: ObservableObject {
     }
 
     func removeManualSession(_ session: ManualZoneSession) {
+        guard canModifyManualLog else {
+            errorMessage = ZoneCoachError.storageUnavailable.localizedDescription
+            return
+        }
         let previous = manualSessions
         manualSessions.removeAll { $0.id == session.id }
         do { try saveManualSessions() }
@@ -210,6 +238,7 @@ final class ZoneCoachStore: ObservableObject {
         return ZoneWorkoutRecord(
             id: workout.uuid.uuidString,
             activity: activityName(workout.workoutActivityType),
+            sourceName: workout.sourceRevision.source.name,
             date: workout.endDate,
             duration: workout.duration,
             zoneScope: scope,
@@ -253,8 +282,59 @@ final class ZoneCoachStore: ObservableObject {
     }
 
     private func saveManualSessions() throws {
+        guard canModifyManualLog else { throw ZoneCoachError.storageUnavailable }
         let data = try encoder.encode(manualSessions)
-        try data.write(to: indexURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        let previousData: Data?
+        do {
+            previousData = fileManager.fileExists(atPath: indexURL.path)
+                ? try Data(contentsOf: indexURL)
+                : nil
+        } catch {
+            disableManualLogWrites("The existing manual log could not be read for a safe update. Its file was preserved. \(error.localizedDescription)")
+            throw error
+        }
+        do {
+            try applyPrivateStorage(to: indexURL.deletingLastPathComponent())
+            try data.write(to: indexURL, options: [.atomic, .completeFileProtection])
+            try applyPrivateStorage(to: indexURL)
+        } catch {
+            let writeError = error
+            do {
+                if let previousData {
+                    try previousData.write(to: indexURL, options: [.atomic, .completeFileProtection])
+                    try applyPrivateStorage(to: indexURL)
+                } else if fileManager.fileExists(atPath: indexURL.path) {
+                    try fileManager.removeItem(at: indexURL)
+                }
+            } catch {
+                let failure = ZoneCoachStorageError.rollback(
+                    write: writeError.localizedDescription,
+                    restore: error.localizedDescription
+                )
+                disableManualLogWrites(failure.localizedDescription)
+                throw failure
+            }
+            disableManualLogWrites(writeError.localizedDescription)
+            throw writeError
+        }
+    }
+
+    private func applyPrivateStorage(to url: URL) throws {
+        do {
+            try fileManager.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: url.path)
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            var mutableURL = url
+            try mutableURL.setResourceValues(values)
+        } catch {
+            throw ZoneCoachStorageError.protection(error.localizedDescription)
+        }
+    }
+
+    private func disableManualLogWrites(_ message: String) {
+        canModifyManualLog = false
+        manualLogStorageMessage = message
+        errorMessage = message
     }
 }
 
@@ -262,15 +342,18 @@ enum ZoneCoachError: LocalizedError {
     case invalidManualEntry
     case zoneTimeExceedsDuration
     case damagedManualLog
+    case storageUnavailable
 
     var errorDescription: String? {
         switch self {
         case .invalidManualEntry:
-            "Enter an activity, a positive workout duration, and non-negative time values for one to ten zones."
+            "Enter an activity name (up to 100 characters), a positive workout duration, and non-negative values for one to ten zones. Notes can be up to 5,000 characters."
         case .zoneTimeExceedsDuration:
             "Time assigned to zones cannot exceed the total workout duration."
         case .damagedManualLog:
             "The saved manual training log could not be read. ZoneTrace did not overwrite it."
+        case .storageUnavailable:
+            "The manual training log is read-only because its saved data could not be protected or recovered."
         }
     }
 }
