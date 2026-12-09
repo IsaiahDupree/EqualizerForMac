@@ -31,6 +31,22 @@ final class AudioUnitIntegrationTests: XCTestCase {
     }
 
     @MainActor
+    func testComplexPortablePresetRendersLastFilterAndCanReturnToFlat() async throws {
+        let effect = try await installedEffect()
+        let tree = try XCTUnwrap(effect.auAudioUnit.parameterTree)
+        let cuts = (0..<31).map { _ in EQBand(frequency: 15_000, gain: 0, q: 1, type: .lowPass, slopeDbPerOct: 96) }
+        let peak = EQBand(frequency: 1_000, gain: 6, q: 1, type: .peaking)
+        let preset = PresetFile(name: "Complex portable preset", preampDb: 0, bands: cuts + [peak])
+        let settings = try MobileEQSettings(preset: preset)
+        settings.apply(to: tree)
+        let stream = try RenderStream(effect: effect, frequencies: [1_000])
+        XCTAssertEqual(try stream.measure()[0], 6, accuracy: 0.5)
+
+        MobileEQSettings(bands: []).apply(to: tree, changedFrom: settings)
+        XCTAssertEqual(try stream.measure()[0], 0, accuracy: 0.3)
+    }
+
+    @MainActor
     func testExpiredTrialPassesAudioThroughAndActiveTrialRestoresProcessing() async throws {
         let effect = try await installedEffect()
         let gain = try XCTUnwrap(effect.auAudioUnit.parameterTree?.parameter(withAddress: MobileEQ.address(.gain, band: 5)))
