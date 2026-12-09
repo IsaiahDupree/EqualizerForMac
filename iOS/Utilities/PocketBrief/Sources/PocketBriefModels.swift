@@ -30,6 +30,8 @@ struct PocketBriefLibrary: Codable {
 enum PocketBriefError: LocalizedError {
     case unsupportedFile
     case fileTooLarge
+    case textFileTooLarge
+    case pdfTooManyPages
     case unreadableDocument
     case scannedPDF
     case documentTooLong
@@ -37,6 +39,7 @@ enum PocketBriefError: LocalizedError {
     case missingFile
     case storageUnavailable
     case unsupportedLibrary
+    case damagedLibrary
 
     var errorDescription: String? {
         switch self {
@@ -44,6 +47,10 @@ enum PocketBriefError: LocalizedError {
             return "Choose a PDF, plain-text, or Markdown file."
         case .fileTooLarge:
             return "This document is over the 64 MB import limit. Choose a smaller file."
+        case .textFileTooLarge:
+            return "This text file is over the 1 MB text-import limit. Split it into smaller files."
+        case .pdfTooManyPages:
+            return "This PDF has more than 500 pages. Split it into smaller files to create a brief."
         case .unreadableDocument:
             return "BriefStack could not read this file as a text document."
         case .scannedPDF:
@@ -55,9 +62,11 @@ enum PocketBriefError: LocalizedError {
         case .missingFile:
             return "BriefStack's private document copy is missing. Import the original again to continue."
         case .storageUnavailable:
-            return "BriefStack could not prepare private storage. Check available device storage and try again."
+            return "BriefStack could not confirm protected local storage. Existing files are preserved and library changes are disabled."
         case .unsupportedLibrary:
             return "This library was saved by a newer BriefStack version. Update the app before changing it."
+        case .damagedLibrary:
+            return "BriefStack could not read its saved library. The original index was preserved and changes are disabled."
         }
     }
 }
@@ -65,6 +74,7 @@ enum PocketBriefError: LocalizedError {
 enum PocketBriefTextExtractor {
     static let supportedExtensions: Set<String> = ["pdf", "txt", "text", "md", "markdown"]
     static let maximumCharacters = 60_000
+    static let maximumPDFPages = 500
 
     static func extract(from url: URL) throws -> (text: String, pageCount: Int?) {
         let fileExtension = url.pathExtension.lowercased()
@@ -77,10 +87,17 @@ enum PocketBriefTextExtractor {
             guard let pdf = PDFDocument(url: url), pdf.pageCount > 0 else {
                 throw PocketBriefError.unreadableDocument
             }
-            let pages = (0..<pdf.pageCount).compactMap { index -> String? in
+            guard pdf.pageCount <= maximumPDFPages else { throw PocketBriefError.pdfTooManyPages }
+            var pages: [String] = []
+            var extractedCharacters = 0
+            for index in 0..<pdf.pageCount {
+                try Task.checkCancellation()
                 guard let text = pdf.page(at: index)?.string?.trimmingCharacters(in: .whitespacesAndNewlines),
-                      !text.isEmpty else { return nil }
-                return "[Page \(index + 1)]\n\(text)"
+                      !text.isEmpty else { continue }
+                let pageText = "[Page \(index + 1)]\n\(text)"
+                extractedCharacters += pageText.count + 2
+                guard extractedCharacters <= maximumCharacters else { throw PocketBriefError.documentTooLong }
+                pages.append(pageText)
             }
             let text = pages.joined(separator: "\n\n")
             guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
@@ -89,6 +106,7 @@ enum PocketBriefTextExtractor {
             result = (text, pdf.pageCount)
         } else {
             let data = try Data(contentsOf: url, options: .mappedIfSafe)
+            guard data.count <= 1_000_000 else { throw PocketBriefError.textFileTooLarge }
             guard let decoded = String(data: data, encoding: .utf8)
                     ?? String(data: data, encoding: .utf16) else {
                 throw PocketBriefError.unreadableDocument

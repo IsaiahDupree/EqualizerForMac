@@ -17,8 +17,8 @@ Finish one app's local MVP before opening the next project: implement its core u
 | 5 | Video Study | `VideoStudy` | Local MVP implemented; compiled successfully with the iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
 | 6 | ConsentTape | `MeetingNotes` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
 | 7 | Gear Archive | `ReceiptVault` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
-| 8 | BriefStack | `PocketBrief` | In progress — next in the sequential portfolio |
-| 9 | ZoneTrace | `ZoneCoach` | Queued |
+| 8 | BriefStack | `PocketBrief` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
+| 9 | ZoneTrace | `ZoneCoach` | In progress — next in the sequential portfolio |
 | 10 | Spoken Study | `SpokenStudy` | Queued |
 | 11 | Screenshot Scout | `ScreenshotScout` | Queued |
 | 12 | TuneIndex | `MusicFileDiscovery` | Queued |
@@ -94,3 +94,14 @@ Finish one app's local MVP before opening the next project: implement its core u
 - CSV and per-record text show the exact content before Share/Save. CSV protects formula-like values and excludes OCR and attachments; original PDF export is a separate user action. Confirmed deletion removes only the app's private copies after the index update.
 - Dynamic system text, VoiceOver-aware labels, inactive-scene privacy cover, and data-flow review: `Utilities/ReceiptVault/PRIVACY-DATA-REVIEW.md`.
 - Generic iOS Simulator compile passed with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install; Photo/camera/PDF provider behavior, OCR quality, Siri/App Intent handoff, Foundation Models, file protection while locked, export destinations, accessibility, translations, and release review remain gates.
+
+## BriefStack outcome
+
+- User-selected PDF/TXT/Markdown imports use coordinated copies with visible cancellation and bounded size/page/character limits. PDFKit extracts selectable text with page markers; scanned PDFs are clearly rejected without OCR.
+- Apple's on-device Foundation Models creates a structured, editable draft with cancellation checks and source page references where available. The generated or edited draft is saved only after an explicit Save action.
+- Local search, optional title-only Spotlight/App Intents, and an optional WidgetKit extension are included. The widget shares only document/brief-present booleans through its App Group.
+- Local source, extracted text, and index request complete file protection and backup exclusion. Damaged indexes are preserved and read-only; missing attachments remain visible. Content screens use an inactive-scene privacy cover.
+- Exact plain-text content is previewed before Share or Save to Files. Export excludes the source and other library records.
+- Source-level data-flow review: `Utilities/PocketBrief/PRIVACY-DATA-REVIEW.md`.
+- No tests or device install. Foundation Models availability/quality, picker providers, App Group/widget, Spotlight/App Intents, locked-device protection, exports, accessibility, localization, and release review remain gates.
+- Generic Simulator build passed with Xcode/iOS Simulator SDK 27.2 on 2026-12-08. No tests or device install.

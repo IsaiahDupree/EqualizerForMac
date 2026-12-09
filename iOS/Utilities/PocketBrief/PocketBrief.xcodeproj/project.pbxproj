@@ -18,6 +18,7 @@
 		83326E2744965FB0DC8C5A6C /* CoreSpotlight.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 252CAB5679763D453C39390E /* CoreSpotlight.framework */; };
 		8831EDAC6F95A8BBC8045192 /* PocketBriefModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 450EADB024F53BD7EAD090C9 /* PocketBriefModels.swift */; };
 		90C536EE284504F8EC18C061 /* FoundationModels.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A8725E4D9B2404E83083B99D /* FoundationModels.framework */; };
+		9A5588FCEBD5B0B8802826E7 /* BriefStackPrivacyCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 524747B76D85BAEFEF69B267 /* BriefStackPrivacyCover.swift */; };
 		AB5334974EA032D6DCDAB155 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 695148E6BF9438E46F184DBD /* AppIntents.framework */; };
 		B2ABCE594539ADDD5A8C85BB /* PocketBriefWidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = F60EE0A62E43644E536E3F47 /* PocketBriefWidgetBridge.swift */; };
 		C1E61D9CAA8C1EBEF865CF43 /* PocketBriefSummarizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90097E8B1BE27485A450EACC /* PocketBriefSummarizer.swift */; };
@@ -57,6 +58,7 @@
 		2E6D61C6585EBC04E9A7A830 /* PocketBriefApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketBriefApp.swift; sourceTree = "<group>"; };
 		2F52880147CAB2B33A033F64 /* PocketBriefWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = PocketBriefWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		450EADB024F53BD7EAD090C9 /* PocketBriefModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketBriefModels.swift; sourceTree = "<group>"; };
+		524747B76D85BAEFEF69B267 /* BriefStackPrivacyCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BriefStackPrivacyCover.swift; sourceTree = "<group>"; };
 		695148E6BF9438E46F184DBD /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		90097E8B1BE27485A450EACC /* PocketBriefSummarizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketBriefSummarizer.swift; sourceTree = "<group>"; };
 		96404FDBEB4CC3DC209C1E37 /* PDFKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PDFKit.framework; path = System/Library/Frameworks/PDFKit.framework; sourceTree = SDKROOT; };
@@ -123,6 +125,7 @@
 		510C4652E2D377755633155F /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				524747B76D85BAEFEF69B267 /* BriefStackPrivacyCover.swift */,
 				2E6D61C6585EBC04E9A7A830 /* PocketBriefApp.swift */,
 				BCA7035DF0D77AC021836C1E /* PocketBriefAppIntents.swift */,
 				450EADB024F53BD7EAD090C9 /* PocketBriefModels.swift */,
@@ -229,6 +232,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9A5588FCEBD5B0B8802826E7 /* BriefStackPrivacyCover.swift in Sources */,
 				4CEB193C6C1AC96F41EB4F17 /* PocketBriefApp.swift in Sources */,
 				6CEDBD59A7D4A355FF622F42 /* PocketBriefAppIntents.swift in Sources */,
 				8831EDAC6F95A8BBC8045192 /* PocketBriefModels.swift in Sources */,

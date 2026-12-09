@@ -40,15 +40,20 @@ private struct PocketBriefWidgetView: View {
     let snapshot: PocketBriefWidgetSnapshot
 
     private var destination: URL {
-        URL(string: snapshot.hasDocument ? "pocketbrief://latest" : "pocketbrief://import")!
+        if !snapshot.isAvailable {
+            return URL(string: "pocketbrief://library")!
+        }
+        return URL(string: snapshot.hasDocument ? "pocketbrief://latest" : "pocketbrief://import")!
     }
 
     private var message: String {
+        guard snapshot.isAvailable else { return "Open BriefStack to refresh the widget status." }
         guard snapshot.hasDocument else { return "Import a document to get started." }
         return snapshot.hasBrief ? "Your latest brief is ready to review." : "Your latest document is ready for a brief."
     }
 
     private var actionTitle: String {
+        guard snapshot.isAvailable else { return "Open BriefStack" }
         guard snapshot.hasDocument else { return "Import document" }
         return snapshot.hasBrief ? "Review latest" : "Create brief"
     }

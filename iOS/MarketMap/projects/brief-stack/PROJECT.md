@@ -24,11 +24,11 @@
 
 ## iOS 27 capability and product limits
 
-**Capability:** iOS 27 Foundation Models for local structured generation; Vision OCR for selected scanned content if implemented/available; App Intents for selected document actions.
+**Capability:** iOS 27 Foundation Models for local structured generation; PDFKit for selectable PDF text; App Intents, opt-in title-only Spotlight entities, and a status-only WidgetKit extension.
 
-**Boundary:** No silent file crawling or cloud API. Model output is a draft, not a source of truth or legal/tax/medical/financial advice. Scanned/large PDFs may be unsupported or incomplete.
+**Boundary:** No silent file crawling, scanned-PDF OCR, or cloud API. Imports are user-selected and bounded (64 MB per source, 500 PDF pages, 1 MB plain-text source, 60,000 extracted characters). Model output is an unsaved draft, not a source of truth or legal/tax/medical/financial advice.
 
-The app stays useful when an optional model, HealthKit permission, framework feature, or source file is unavailable. Explain missing capability clearly; do not silently switch to a metered cloud provider. Generated or recognized content is reviewable and never saved or shared without an explicit user action.
+The app explains unavailable model, storage, source-file, widget, and scanned-PDF states. It does not silently switch to a cloud provider. Generated content is reviewable and never saved or shared without an explicit user action.
 
 ## Localization and store discovery
 
@@ -49,6 +49,7 @@ The localized phrase list is in the evidence table. Store listing keywords, titl
 - Provide VoiceOver labels, dynamic type support, and a clear destructive-action confirmation.
 - Store private content in the app container with file protection and backup behavior documented in the existing implementation; never add analytics or a network dependency without a separately approved privacy/product decision.
 - Provide export only through explicit share/save actions, with content preview and predictable file scope.
+- Keep the local library read-only if its index is damaged or private-storage controls fail; preserve the original index for recovery.
 
 ## Validation plan
 
@@ -62,9 +63,9 @@ Test whether the audience values one-time purchase, paid advanced workflows, or 
 
 ## Current local implementation and open gates
 
-**Already present:** Implemented local file import, text extraction, on-device structured brief, App Intents, optional title-only Spotlight, and text export.
+**Implemented local MVP:** User-selected PDF/TXT/Markdown import with coordinated private copies, visible cancellable progress, selectable-text extraction, explicit scanned-PDF rejection, 64 MB/500-page/1 MB/60,000-character limits, and missing-source/damaged-index recovery states. On-device Foundation Models produce an editable unsaved draft; cancellation and page-marker citations are supported. Optional title-only Spotlight/App Intents and a boolean-only status widget are included. Users can save explicitly and preview the exact plain-text brief before sharing or saving. Protected local storage, backup exclusion, and an inactive-scene privacy cover are included.
 
-**Still needs review:** Verify model availability/languages, scanned PDF handling, long-document quality, source traceability, cancellation, and failure states.
+**Still needs runtime/release review:** Verify Foundation Models availability/languages and cancellation behavior, App Group provisioning, widget refresh/deep links, picker coordination on providers, PDF extraction edge cases, output quality and citation fidelity, file protection while locked, App Intents/Spotlight deletion behavior, export destinations, accessibility, localization, and store review/privacy labeling. The local interface is English-only. No tests or device install were run.
 
 **Local build:** `bash iOS/MarketMap/build-portfolio-apps.sh --project PocketBrief` from the repository root. This compiles for the generic Simulator target only; it does not run tests, launch a simulator, install an app, sign for distribution, publish, deploy, or start a cloud build.
 

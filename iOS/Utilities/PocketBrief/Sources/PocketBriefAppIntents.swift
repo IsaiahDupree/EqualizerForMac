@@ -83,12 +83,16 @@ struct OpenPocketBriefDocumentIntent: OpenIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        let store = PocketBriefStore.shared
+        guard store.spotlightEnabled else {
+            return .result(dialog: "Document title search is turned off in BriefStack's discovery settings.")
+        }
         guard let id = UUID(uuidString: target.id),
-              let document = PocketBriefStore.shared.documents.first(where: { $0.id == id }) else {
+              let document = store.documents.first(where: { $0.id == id }) else {
             return .result(dialog: "That document is no longer in BriefStack. Choose another saved document.")
         }
-        PocketBriefStore.shared.open(document)
-        return .result(dialog: "Opening \(document.title).")
+        store.open(document)
+        return .result(dialog: "Opening the selected document in BriefStack.")
     }
 }
 
@@ -99,10 +103,14 @@ struct OpenLatestPocketBriefIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        guard let document = PocketBriefStore.shared.documents.first else {
+        let store = PocketBriefStore.shared
+        if store.storageWarning != nil && store.documents.isEmpty {
+            return .result(dialog: "BriefStack couldn't read the local library. Open the app to review its storage status.")
+        }
+        guard let document = store.documents.first else {
             return .result(dialog: "Import a document in BriefStack before opening your latest one.")
         }
-        PocketBriefStore.shared.open(document)
+        store.open(document)
         return .result(dialog: "Opening your latest document in BriefStack.")
     }
 }
