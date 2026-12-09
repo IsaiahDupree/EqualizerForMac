@@ -251,6 +251,12 @@ public struct SonancePlayerView: View {
     private let showProUpgrade: Bool
     private let onUpgrade: () -> Void
 
+    @MainActor public static func pauseForEffects() {
+        let player = EqualizerSession.shared.player
+        if player.state == .playing { player.pause() }
+        else if player.state == .starting { player.stop() }
+    }
+
     public init(showProUpgrade: Bool = false, onUpgrade: @escaping () -> Void = {}) {
         self.showProUpgrade = showProUpgrade
         self.onUpgrade = onUpgrade

@@ -837,6 +837,14 @@ if 'SonanceAccessGate { access, onUpgrade in' not in source:
     source = source.replace(
         '                        .tag("effects")\n                }\n',
         '                        .tag("effects")\n                    }\n                }\n', 1)
+if '.onChange(of: selectedTab)' not in source:
+    source = source.replace(
+        '                        .tag("effects")\n                    }\n',
+        '                        .tag("effects")\n                    }\n'
+        '                    .onChange(of: selectedTab) { _, tab in\n'
+        '                        if tab == "effects" { SonancePlayerView.pauseForEffects() }\n'
+        '                        AudioIO.shared.setSonancePlayerActive(tab == "player")\n'
+        '                    }\n', 1)
 if "import SonanceEQPlayer" not in source or "SonancePlayerView()" not in source or "PipelineView(openLocalPlayer:" not in source:
     if "import SonanceEQPlayer" not in source or "SonancePlayerView(showProUpgrade:" not in source or "PipelineView(openLocalPlayer:" not in source:
         raise SystemExit(f"Could not generate the combined Sonance and EffectDeck root: {host_app}")
@@ -847,6 +855,27 @@ host_app.write_text(source)
 # for diagnosis, but only Sonance's own endpoint counts as an audio loopback.
 audio_io = root / "Sources/EffeTuneLive/Audio/AudioIO.swift"
 audio_source = audio_io.read_text()
+if 'func setSonancePlayerActive' not in audio_source:
+    audio_source = audio_source.replace(
+        '    private func followPeer() {\n',
+        '    private var sonancePlayerActive = true\n'
+        '    func setSonancePlayerActive(_ active: Bool) {\n'
+        '        guard sonancePlayerActive != active else { return }\n'
+        '        sonancePlayerActive = active\n'
+        '        if active { if running || engine.isRunning { stop(keepListening: true) } }\n'
+        '        else { followPeer() }\n'
+        '    }\n'
+        '    private func followPeer() {\n'
+        '        guard !sonancePlayerActive else { return }\n', 1)
+    audio_source = audio_source.replace(
+        '            object: nil, queue: .main) { [weak self] _ in\n'
+        '                Task { @MainActor in self?.engineConfigurationChanged() }',
+        '            object: nil, queue: .main) { [weak self] note in\n'
+        '                guard let changedEngine = note.object as? AVAudioEngine else { return }\n'
+        '                Task { @MainActor in\n'
+        '                    guard let self, changedEngine === self.engine else { return }\n'
+        '                    self.engineConfigurationChanged()\n'
+        '                }', 1)
 old_route_observer = (
     '                let previousWasOwnDevice = previousRoute?.outputs.contains {\n'
     '                    ETAudioSessionRules.isOwnDevice(portName: $0.portName) ||\n'

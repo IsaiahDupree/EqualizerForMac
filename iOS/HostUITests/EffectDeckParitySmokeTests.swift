@@ -4,6 +4,39 @@ import XCTest
 /// The routing case launches with a disposable seeded chain on the simulator.
 final class EffectDeckParitySmokeTests: XCTestCase {
     @MainActor
+    func testSonancePlayerFeedsLiveSpectrumInCombinedHost() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments.append("--sonance-ui-test-playback-fixture")
+        app.launch()
+
+        let audio = app.buttons["openAudio"]
+        let selected = NSPredicate { _, _ in
+            (audio.value as? String)?.contains("SonanceBackgroundVerification.wav") == true
+        }
+        expectation(for: selected, evaluatedWith: audio)
+        waitForExpectations(timeout: 15)
+        let play = app.buttons["playAudio"]
+        XCTAssertTrue(play.waitForExistence(timeout: 10))
+        XCTAssertTrue(play.isEnabled)
+        play.tap()
+        let playing = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Pause"), object: play)
+        XCTAssertEqual(XCTWaiter.wait(for: [playing], timeout: 15), .completed, app.debugDescription)
+        app.segmentedControls["audioWorkspace"].buttons["Live"].tap()
+        XCTAssertTrue(app.staticTexts["spectrumPeak"].waitForExistence(timeout: 15),
+                      "The in-app player did not feed live spectrum analysis: \(app.debugDescription)")
+        app.tabBars.buttons["Effects"].tap()
+        XCTAssertTrue(app.buttons["moreMenu"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["Sonance EQ"].tap()
+        XCTAssertTrue(play.waitForExistence(timeout: 10))
+        XCTAssertEqual(play.label, "Play", "Switching to Effects must pause the file player")
+        play.tap()
+        let resumed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Pause"), object: play)
+        XCTAssertEqual(XCTWaiter.wait(for: [resumed], timeout: 15), .completed, app.debugDescription)
+        XCTAssertTrue(app.staticTexts["spectrumPeak"].waitForExistence(timeout: 15))
+    }
+
+    @MainActor
     func testSonanceEditorAndLiveWorkspaceInCombinedHost() {
         let app = XCUIApplication()
         app.launch()
