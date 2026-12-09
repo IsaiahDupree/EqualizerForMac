@@ -22,7 +22,7 @@ Finish one app's local MVP before opening the next project: implement its core u
 | 10 | Spoken Study | `SpokenStudy` | Local MVP implemented; generic Simulator build succeeded with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
 | 11 | Screenshot Scout | `ScreenshotScout` | Local MVP implemented; generic Simulator build succeeded with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
 | 12 | TuneIndex | `MusicFileDiscovery` | Local MVP implemented; generic Simulator build succeeded with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
-| 13 | DNG Desk | `RAWStudio` | In progress |
+| 13 | DNG Desk | `RAWStudio` | Local MVP implemented; generic Simulator build succeeded with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain below. |
 
 ## Meno Notes outcome
 
@@ -144,3 +144,12 @@ Finish one app's local MVP before opening the next project: implement its core u
 - App-managed audio/index files request complete file protection and backup exclusion; the app reapplies them after writes. Damaged/newer indexes, unsafe paths, storage-attribute errors, and failed partial-copy cleanup preserve existing records and disable mutations. Missing audio remains visible; confirmed removal touches only the private copy. Catalog content is covered while the app is inactive.
 - Source-level data-flow review: `Utilities/MusicFileDiscovery/PRIVACY-DATA-REVIEW.md`.
 - Generic Simulator compile passed with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install. Music Understanding is documented as Beta; file-provider behavior, codec/model output, Siri authentication/response, locked-device protection, backup behavior, exports, accessibility, localization, and release review remain gates.
+
+## DNG Desk outcome
+
+- Imports a user-selected RAW/DNG through Files or explicit document handoff; copies it with coordinated 1 MiB chunks and a hard 512 MiB limit while leaving the selected source unchanged.
+- Uses `CIRAWFilter` for a selected-image preview, exposure/shadow controls and file-supported contrast/detail/noise controls; saves per-image settings and restores decoder defaults.
+- Shows a missing-copy recovery message, stop-after-current-step import state, and a visible read-only warning when app-managed storage protection cannot be confirmed.
+- Reviews the preview, dimensions, and active adjustments before full-resolution JPEG rendering and system file export. All delete entry points require confirmation and remove only the app's private copy.
+- Requests complete file protection and backup exclusion; includes inactive-scene privacy cover, Dynamic Type text styles, and VoiceOver slider values. Source-level data-flow review: `Utilities/RAWStudio/PRIVACY-DATA-REVIEW.md`.
+- Generic Simulator compile succeeded with Xcode 27.2 and iOS Simulator SDK 27.2 on 2026-12-08. No tests, simulator launch, or device install. Sample RAW/provider support, RAW 9 behavior, peak memory, export quality/metadata, locked-device protection, accessibility, localization, and release review remain gates.

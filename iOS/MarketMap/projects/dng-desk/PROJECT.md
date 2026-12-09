@@ -3,7 +3,7 @@
 **Working app name:** DNG Desk
 **Local project:** `iOS/Utilities/RAWStudio` (`RAWStudio`)
 **Portfolio priority:** 13 of 13
-**Brief status:** build-ready local product brief; demand is directional, not validated.
+**Brief status:** local MVP complete; demand is directional, not validated.
 
 ## Product and audience
 
@@ -24,11 +24,9 @@
 
 ## iOS 27 capability and product limits
 
-**Capability:** Core Image RAW processing and iOS 27 high-resolution capture improvements where supported by device and format.
+**Capability:** Core Image RAW processing, with the RAW 9 decoder selected only for formats and devices where `CIRAWFilter` reports it as supported.
 
-**Boundary:** Do not claim universal RAW decoder support or identical performance across devices. Preserve source; edits must not misrepresent products or properties.
-
-The app stays useful when an optional model, HealthKit permission, framework feature, or source file is unavailable. Explain missing capability clearly; do not silently switch to a metered cloud provider. Generated or recognized content is reviewable and never saved or shared without an explicit user action.
+**Boundary:** Do not claim universal RAW decoder support or identical performance across devices. Preserve the selected source; edits must not misrepresent products or properties. RAW 9 is selected only if the active `CIRAWFilter` reports that decoder version as supported. Core Image decode work cannot be interrupted mid-call, and a 512 MiB input cap does not guarantee bounded peak decoder memory.
 
 ## Localization and store discovery
 
@@ -42,13 +40,15 @@ The localized phrase list is in the evidence table. Store listing keywords, titl
 
 ## Product requirements
 
-- Keep primary workflows available offline where the OS supports the selected feature.
-- Select all media and documents through system pickers or permission prompts initiated by the user.
-- Provide a readable empty state, loading/cancel state, and recovery message for unavailable framework/model support.
-- Make generated suggestions editable, attributable to their source where possible, and explicitly saved by the user.
-- Provide VoiceOver labels, dynamic type support, and a clear destructive-action confirmation.
-- Store private content in the app container with file protection and backup behavior documented in the existing implementation; never add analytics or a network dependency without a separately approved privacy/product decision.
-- Provide export only through explicit share/save actions, with content preview and predictable file scope.
+- Import user-selected RAW files through the system document picker or explicit DNG handoff; copy the source privately and never modify it.
+- Enforce a 512 MiB per-file limit before and during coordinated chunked copying in 1 MiB buffers.
+- Show empty, import progress, stop-after-current-step, unsupported/decode error, and missing-copy states.
+- Expose exposure and shadow lift plus the detail controls supported for that file; save edit values per image and restore that file's decoder defaults.
+- Review the current preview, dimensions, and adjustments before rendering a new full-resolution JPEG and opening the system file exporter.
+- Require confirmation for all destructive deletion paths; delete only the app's private copy.
+- Provide VoiceOver labels, semantic Dynamic Type text, and a privacy cover while inactive.
+- Request complete file protection and backup exclusion for app-managed local content. Preserve existing content and disable changes if storage protection cannot be confirmed; document that device behavior still needs verification.
+- Do not add a network, analytics, cloud processing, or third-party AI dependency to this first release without a separate product/privacy decision.
 
 ## Validation plan
 
@@ -62,9 +62,9 @@ Test whether the audience values one-time purchase, paid advanced workflows, or 
 
 ## Current local implementation and open gates
 
-**Already present:** Implemented selected RAW/DNG import, Core Image RAW controls, source preservation, and separate JPEG export.
+**MVP complete:** User-selected and explicitly handed-off RAW import; coordinated 1 MiB chunked copy with a hard 512 MiB limit; Core Image preview and per-file exposure/shadow/available detail controls; saved per-image values and decoder-default reset; storage-protection and read-only failure states; a missing-copy recovery state; confirmed private-copy deletion; inactive-scene privacy cover; and a preview/settings review before full-resolution JPEG export. The original user-selected source is left unchanged. Source-level flow is documented in `iOS/Utilities/RAWStudio/PRIVACY-DATA-REVIEW.md`.
 
-**Still needs review:** Review supported formats, memory/performance across target devices, color/export quality, large-file handling, and target-user willingness to switch.
+**Remaining runtime and commercial gates:** Verify representative camera formats and file providers on supported iPhones/iPads; RAW 9 availability and output; file protection while locked and backup behavior; peak memory, thermal/load, cancellation and full-resolution export; output color/metadata; Dynamic Type/VoiceOver layout; native localization; and target-photographer willingness to switch. The generic Simulator compile does not establish any of these.
 
 **Local build:** `bash iOS/MarketMap/build-portfolio-apps.sh --project RAWStudio` from the repository root. This compiles for the generic Simulator target only; it does not run tests, launch a simulator, install an app, sign for distribution, publish, deploy, or start a cloud build.
 

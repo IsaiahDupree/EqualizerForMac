@@ -2,6 +2,8 @@ import CoreImage
 import Foundation
 import UniformTypeIdentifiers
 
+let maximumRAWStudioFileBytes: Int64 = 512 * 1_024 * 1_024
+
 struct RAWAdjustmentValues: Codable, Equatable, Sendable {
     var exposure: Float
     var boostShadowAmount: Float
@@ -46,8 +48,10 @@ enum RAWStudioError: LocalizedError {
     case cannotRender
     case missingPhoto
     case damagedLibrary
+    case libraryReadOnly
     case cannotExport
     case fileTooLarge
+    case importCleanupFailed
 
     var errorDescription: String? {
         switch self {
@@ -61,11 +65,53 @@ enum RAWStudioError: LocalizedError {
             return "This RAW photo is no longer in the DNG Desk library."
         case .damagedLibrary:
             return "The DNG Desk library index could not be read. The app kept the source files and will not replace the damaged index."
+        case .libraryReadOnly:
+            return "DNG Desk's private library is read-only. Existing files were preserved."
         case .cannotExport:
             return "DNG Desk could not create a JPEG export. Your RAW source remains unchanged."
         case .fileTooLarge:
-            return "This RAW file is larger than DNG Desk's 512 MB per-file import limit."
+            return "This RAW file is larger than DNG Desk's 512 MiB per-file import limit."
+        case .importCleanupFailed:
+            return "DNG Desk could not remove an incomplete private copy. No catalog entry was saved, and library changes are disabled."
         }
+    }
+}
+
+enum RAWFileCopier {
+    static func copy(from source: URL, to destination: URL) throws {
+        let coordinator = NSFileCoordinator(filePresenter: nil)
+        var coordinationError: NSError?
+        var copyError: Error?
+        coordinator.coordinate(readingItemAt: source, options: [], error: &coordinationError) { coordinatedURL in
+            do {
+                guard FileManager.default.createFile(
+                    atPath: destination.path,
+                    contents: nil,
+                    attributes: [.protectionKey: FileProtectionType.complete]
+                ) else {
+                    throw CocoaError(.fileWriteUnknown)
+                }
+                let input = try FileHandle(forReadingFrom: coordinatedURL)
+                defer { try? input.close() }
+                let output = try FileHandle(forWritingTo: destination)
+                defer { try? output.close() }
+
+                var copiedBytes: Int64 = 0
+                while let data = try input.read(upToCount: 1_048_576), !data.isEmpty {
+                    copiedBytes += Int64(data.count)
+                    guard copiedBytes <= maximumRAWStudioFileBytes else {
+                        throw RAWStudioError.fileTooLarge
+                    }
+                    try output.write(contentsOf: data)
+                }
+                guard copiedBytes > 0 else { throw RAWStudioError.cannotDecode }
+            } catch {
+                copyError = error
+            }
+        }
+        if let coordinationError { throw coordinationError }
+        if let copyError { throw copyError }
+        guard FileManager.default.fileExists(atPath: destination.path) else { throw RAWStudioError.cannotDecode }
     }
 }
 
