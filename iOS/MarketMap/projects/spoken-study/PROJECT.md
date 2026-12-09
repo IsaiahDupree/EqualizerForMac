@@ -20,11 +20,11 @@
 1. Import a file and optional SRT/VTT/plain-text transcript.
 2. Resume playback with speed and skip controls.
 3. Search transcript cues, jump to a cue, and save timestamped notes/bookmarks.
-4. Share notes/transcript text by explicit system action; show app-owned playback in NowPlaying surfaces.
+4. Generate an optional on-device study guide from the supplied transcript, edit it, and save only after review. Use a Siri App Shortcut to resume the latest imported item. Share notes/transcript/guide text by explicit system action; show app-owned playback in NowPlaying surfaces.
 
 ## iOS 27 capability and product limits
 
-**Capability:** iOS 27 NowPlaying integration for the app’s own playback, App Intents, and on-device summary of selected transcript text.
+**Capability:** iOS 27 NowPlaying integration for the app’s own playback, an App Shortcut to resume the latest imported item, and an optional on-device study guide from selected transcript text.
 
 **Boundary:** The app does not read audio from streaming services, another app, calls, or system output. It only summarizes supplied text; it does not currently promise automatic podcast transcription.
 
@@ -62,12 +62,12 @@ Test whether the audience values one-time purchase, paid advanced workflows, or 
 
 ## Current local implementation and open gates
 
-**Already present:** Implemented file-based player, resume, transcripts, notes, bookmarks, speed control, local search, explicit export, and NowPlaying support.
+**Local MVP implementation:** File-based player with resume, bounded audio/transcript imports, timed transcript search and seeking, notes, bookmarks, favorites, speed control, VoiceOver labels, Dynamic Type-aware semantic text styles, NowPlaying, a Siri resume shortcut, cancellable on-device Foundation Models study guides, explicit text-export preview, protected local storage, read-only recovery, and an inactive-scene privacy cover. The source-level data-flow review is [`../../Utilities/SpokenStudy/PRIVACY-DATA-REVIEW.md`](../../Utilities/SpokenStudy/PRIVACY-DATA-REVIEW.md).
 
-**Still needs review:** Review playback interruptions/background constraints, transcript parsing, and system playback controls on runtime hardware.
+**Runtime/release gates:** Playback interruptions, route changes, background behavior, transcript dialect coverage, model availability/output, Siri handoff, file-provider scope, locked-device file protection, backups, exports, VoiceOver, Dynamic Type layout, localization, and store privacy/review require runtime or device validation. No system-audio capture, automatic transcription, or cloud model is implemented.
 
 **Local build:** `bash iOS/MarketMap/build-portfolio-apps.sh --project SpokenStudy` from the repository root. This compiles for the generic Simulator target only; it does not run tests, launch a simulator, install an app, sign for distribution, publish, deploy, or start a cloud build.
 
 ## Product decision
 
-This project is included in the local portfolio. Its independent-app status should follow the validation plan and the rank above. Shared workflows should be consolidated where that reduces user setup without obscuring a distinct audience or job.
+This project is included in the local portfolio. Its independent-app status should follow the validation plan and the rank above. Shared workflows should be consolidated where that reduces user setup without obscuring a distinct audience or job. The local MVP is implemented and its bounded generic Simulator build succeeded with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install were performed.

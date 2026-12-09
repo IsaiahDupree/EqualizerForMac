@@ -19,7 +19,7 @@ Finish one app's local MVP before opening the next project: implement its core u
 | 7 | Gear Archive | `ReceiptVault` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
 | 8 | BriefStack | `PocketBrief` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
 | 9 | ZoneTrace | `ZoneCoach` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
-| 10 | Spoken Study | `SpokenStudy` | In progress — next in the sequential portfolio |
+| 10 | Spoken Study | `SpokenStudy` | Local MVP implemented; generic Simulator build succeeded with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
 | 11 | Screenshot Scout | `ScreenshotScout` | Queued |
 | 12 | TuneIndex | `MusicFileDiscovery` | Queued |
 | 13 | DNG Desk | `RAWStudio` | Queued |
@@ -115,3 +115,14 @@ Finish one app's local MVP before opening the next project: implement its core u
 - Health and manual details use an inactive-scene privacy cover. No account, network client, telemetry, HealthKit writes, export, or model dependency.
 - Source-level data-flow review: `Utilities/ZoneCoach/PRIVACY-DATA-REVIEW.md`.
 - Generic Simulator build passed with Xcode/iOS Simulator SDK 27.2 on 2026-12-08. No tests or device install; HealthKit permission/source coverage, locked-device protection, accessibility, localization, and release privacy declarations remain gates.
+
+## Spoken Study outcome
+
+- User-selected audio import creates a private copy capped at 1 GB per file, checks that the file contains playable audio, and reports partial failures. Users can listen at 0.75×–2× speed, seek, skip, and resume from a locally saved position.
+- User-provided VTT, SRT, or UTF-8 text transcripts are capped at 10 MB and 500,000 characters. Search, cue seeking, notes, favorites, and timestamped bookmarks stay in the local library. No other-app, system-output, call, or protected-stream audio access and no automatic transcription are implemented.
+- The app's own playback is exposed through iOS 27 NowPlaying controls. A Siri App Shortcut explicitly resumes the latest imported item without reading its title aloud.
+- Optional cancellable Foundation Models generation uses transcript text only, caps each request at 50,000 characters, and presents an editable draft that remains unsaved until explicit review/save. The model is not replaced with a cloud service when unavailable.
+- The local index, transcripts, and audio copies request complete file protection and backup exclusion. Damaged/unsupported indexes are preserved and read-only; failed writes attempt rollback. Missing audio remains visible while notes/transcripts stay available.
+- Text export previews the exact notes, transcript, saved guide, and bookmarks; audio is excluded. Track removal is confirmed and affects only the app's private copy. The app uses an inactive-scene privacy cover and Dynamic Type-aware semantic text styles with VoiceOver labels.
+- Source-level data-flow review: `Utilities/SpokenStudy/PRIVACY-DATA-REVIEW.md`.
+- Generic iOS Simulator compile passed with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install; background/interruption behavior, route changes, transcript dialects, Foundation Models output, Siri handoff, locked-device protection, backups, exports, VoiceOver, Dynamic Type layout, localization, and release review remain runtime/release gates.

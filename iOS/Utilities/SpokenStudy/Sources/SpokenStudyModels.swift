@@ -5,6 +5,58 @@ import Observation
 import UniformTypeIdentifiers
 import NowPlaying
 
+private let maximumSpokenAudioBytes = 1_024 * 1_024 * 1_024
+private let maximumTranscriptBytes = 10 * 1_024 * 1_024
+private let maximumTranscriptCharacters = 500_000
+
+private func coordinatedCopyAudio(from source: URL, to destination: URL) throws {
+    var result: Result<Void, Error>?
+    var coordinationError: NSError?
+    let coordinator = NSFileCoordinator(filePresenter: nil)
+    coordinator.coordinate(readingItemAt: source, options: [], error: &coordinationError) { coordinatedURL in
+        do {
+            if let size = try coordinatedURL.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+               size > maximumSpokenAudioBytes {
+                throw SpokenStudyError.audioTooLarge
+            }
+            try FileManager.default.copyItem(at: coordinatedURL, to: destination)
+            if let size = try destination.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+               size > maximumSpokenAudioBytes {
+                throw SpokenStudyError.audioTooLarge
+            }
+            result = .success(())
+        } catch {
+            try? FileManager.default.removeItem(at: destination)
+            result = .failure(error)
+        }
+    }
+    if let coordinationError { throw coordinationError }
+    guard let result else { throw SpokenStudyError.invalidAudio }
+    try result.get()
+}
+
+private func coordinatedReadTranscript(from source: URL) throws -> Data {
+    var result: Result<Data, Error>?
+    var coordinationError: NSError?
+    let coordinator = NSFileCoordinator(filePresenter: nil)
+    coordinator.coordinate(readingItemAt: source, options: [], error: &coordinationError) { coordinatedURL in
+        do {
+            if let size = try coordinatedURL.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+               size > maximumTranscriptBytes {
+                throw SpokenStudyError.transcriptTooLarge
+            }
+            let data = try Data(contentsOf: coordinatedURL, options: .mappedIfSafe)
+            guard data.count <= maximumTranscriptBytes else { throw SpokenStudyError.transcriptTooLarge }
+            result = .success(data)
+        } catch {
+            result = .failure(error)
+        }
+    }
+    if let coordinationError { throw coordinationError }
+    guard let result else { throw SpokenStudyError.transcriptTooLarge }
+    return try result.get()
+}
+
 struct SpokenTranscriptCue: Identifiable, Codable, Hashable {
     var id: UUID = UUID()
     var startSeconds: TimeInterval
@@ -30,10 +82,11 @@ struct SpokenTrack: Identifiable, Codable, Hashable {
     var transcriptCues: [SpokenTranscriptCue]
     var notes: String
     var bookmarks: [ListeningBookmark]
+    var studyBrief: String? = nil
     var isFavorite = false
 
     var searchableText: String {
-        ([title, source, transcriptText, notes] + bookmarks.map(\.title))
+        ([title, source, transcriptText, notes, studyBrief ?? ""] + bookmarks.map(\.title))
             .joined(separator: "\n")
     }
 }
@@ -53,8 +106,11 @@ enum SpokenStudyError: LocalizedError {
     case missingAudio
     case unsupportedLibrary
     case damagedLibrary
+    case storageUnavailable
+    case audioTooLarge
     case playbackUnavailable
     case transcriptNotUTF8
+    case transcriptTooLarge
 
     var errorDescription: String? {
         switch self {
@@ -66,10 +122,16 @@ enum SpokenStudyError: LocalizedError {
             return "This library was saved by a newer Spoken Study version. Update the app before changing it."
         case .damagedLibrary:
             return "The library index could not be read. Spoken Study kept the original file and will not overwrite the index."
+        case .storageUnavailable:
+            return "Spoken Study cannot confirm private local storage. Existing files were preserved and library changes are disabled."
+        case .audioTooLarge:
+            return "This audio file is over the 1 GB import limit. Choose a smaller file."
         case .playbackUnavailable:
             return "Spoken Study could not start audio playback. Try importing the file again."
         case .transcriptNotUTF8:
             return "The selected transcript is not readable UTF-8 text."
+        case .transcriptTooLarge:
+            return "This transcript is over the 10 MB or 500,000 character limit. Split it into smaller files."
         }
     }
 }
@@ -77,10 +139,14 @@ enum SpokenStudyError: LocalizedError {
 @MainActor
 @Observable
 final class SpokenStudyStore {
+    static let shared = SpokenStudyStore()
+
     private(set) var tracks: [SpokenTrack] = []
     private(set) var isImporting = false
     private(set) var isCancellingImport = false
     private(set) var importStatus: String?
+    private(set) var canWriteLibrary = true
+    private(set) var libraryStorageMessage: String?
     var errorMessage: String?
 
     let player = SpokenPlayer()
@@ -91,7 +157,6 @@ final class SpokenStudyStore {
     @ObservationIgnored private let indexURL: URL
     @ObservationIgnored private let encoder = JSONEncoder()
     @ObservationIgnored private let decoder = JSONDecoder()
-    @ObservationIgnored private var canWriteLibrary = true
     @ObservationIgnored private var cancelImportRequested = false
     @ObservationIgnored private var lastPositionWrite = Date.distantPast
 
@@ -105,12 +170,11 @@ final class SpokenStudyStore {
 
         do {
             try fileManager.createDirectory(at: audioDirectory, withIntermediateDirectories: true)
-            try markExcludedFromBackup(directory)
-            try markExcludedFromBackup(audioDirectory)
+            try applyPrivateStorage(directory)
+            try applyPrivateStorage(audioDirectory)
             loadLibrary()
         } catch {
-            canWriteLibrary = false
-            errorMessage = error.localizedDescription
+            disableLibraryWrites("Spoken Study could not safely open its local library. Existing files were preserved. \(error.localizedDescription)")
         }
 
         player.onPositionUpdate = { [weak self] trackID, position in
@@ -132,7 +196,11 @@ final class SpokenStudyStore {
     }
 
     func importAudio(from pickedURLs: [URL]) async {
-        guard canWriteLibrary, !pickedURLs.isEmpty, !isImporting else { return }
+        guard canWriteLibrary else {
+            errorMessage = libraryStorageMessage ?? SpokenStudyError.storageUnavailable.localizedDescription
+            return
+        }
+        guard !pickedURLs.isEmpty, !isImporting else { return }
         isImporting = true
         isCancellingImport = false
         cancelImportRequested = false
@@ -146,7 +214,7 @@ final class SpokenStudyStore {
         }
 
         for (index, sourceURL) in pickedURLs.enumerated() {
-            guard !cancelImportRequested else { break }
+            guard !cancelImportRequested, canWriteLibrary else { break }
             importStatus = "Importing \(index + 1) of \(pickedURLs.count)…"
             do {
                 try await importOneAudioFile(sourceURL)
@@ -177,14 +245,16 @@ final class SpokenStudyStore {
         defer { if didStartAccess { sourceURL.stopAccessingSecurityScopedResource() } }
 
         let id = UUID()
-        let suffix = sourceURL.pathExtension.isEmpty ? "audio" : sourceURL.pathExtension
+        let candidateSuffix = sourceURL.pathExtension.lowercased()
+        let suffix = !candidateSuffix.isEmpty && candidateSuffix.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) })
+            ? candidateSuffix
+            : "audio"
         let destination = audioDirectory.appending(path: "\(id.uuidString).\(suffix)")
-        try await Task.detached(priority: .utility) {
-            try FileManager.default.copyItem(at: sourceURL, to: destination)
-        }.value
-
         do {
-            try markExcludedFromBackup(destination)
+            try await Task.detached(priority: .utility) {
+                try coordinatedCopyAudio(from: sourceURL, to: destination)
+            }.value
+            try applyPrivateStorage(destination)
             let asset = AVURLAsset(url: destination, options: [AVURLAssetPreferPreciseDurationAndTimingKey: true])
             let duration = try await asset.load(.duration).seconds
             let mediaTracks = try await asset.load(.tracks)
@@ -245,8 +315,27 @@ final class SpokenStudyStore {
 
     func saveNotes(trackID: UUID, notes: String) {
         guard var item = track(id: trackID) else { return }
-        item.notes = notes
+        item.notes = String(notes.prefix(100_000))
         update(item)
+    }
+
+    func generateStudyBrief(trackID: UUID) async throws -> String {
+        guard let item = track(id: trackID), !item.transcriptText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw SpokenStudyBriefError.transcriptRequired
+        }
+        return try await SpokenStudySummarizer.summarize(item.transcriptText)
+    }
+
+    @discardableResult
+    func saveStudyBrief(trackID: UUID, brief: String) -> Bool {
+        guard var item = track(id: trackID) else { return false }
+        let cleanBrief = brief.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard cleanBrief.count <= 30_000 else {
+            errorMessage = "This study guide is over 30,000 characters. Shorten it before saving."
+            return false
+        }
+        item.studyBrief = cleanBrief.isEmpty ? nil : cleanBrief
+        return update(item)
     }
 
     func saveSource(trackID: UUID, source: String) {
@@ -255,20 +344,32 @@ final class SpokenStudyStore {
         update(item)
     }
 
-    func saveTranscript(trackID: UUID, text: String) {
-        guard var item = track(id: trackID) else { return }
+    @discardableResult
+    func saveTranscript(trackID: UUID, text: String) -> Bool {
+        guard var item = track(id: trackID) else { return false }
         let normalized = text.replacingOccurrences(of: "\r\n", with: "\n")
-        item.transcriptText = normalized.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanText = normalized.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard cleanText.count <= maximumTranscriptCharacters else {
+            errorMessage = SpokenStudyError.transcriptTooLarge.localizedDescription
+            return false
+        }
+        item.transcriptText = cleanText
         item.transcriptCues = Self.parseCues(item.transcriptText, duration: item.duration)
-        update(item)
+        return update(item)
     }
 
-    func importTranscript(from sourceURL: URL, for trackID: UUID) throws {
+    func importTranscript(from sourceURL: URL, for trackID: UUID) async throws {
         let didStartAccess = sourceURL.startAccessingSecurityScopedResource()
         defer { if didStartAccess { sourceURL.stopAccessingSecurityScopedResource() } }
-        let data = try Data(contentsOf: sourceURL)
+        let data = try await Task.detached(priority: .utility) {
+            try coordinatedReadTranscript(from: sourceURL)
+        }.value
         guard let text = String(data: data, encoding: .utf8) else { throw SpokenStudyError.transcriptNotUTF8 }
-        saveTranscript(trackID: trackID, text: text)
+        guard saveTranscript(trackID: trackID, text: text) else {
+            throw NSError(domain: "SpokenStudy", code: 31, userInfo: [
+                NSLocalizedDescriptionKey: errorMessage ?? SpokenStudyError.storageUnavailable.localizedDescription
+            ])
+        }
     }
 
     func addBookmark(trackID: UUID, title: String) {
@@ -294,7 +395,7 @@ final class SpokenStudyStore {
     }
 
     func remove(_ item: SpokenTrack) throws {
-        guard canWriteLibrary else { throw SpokenStudyError.damagedLibrary }
+        guard canWriteLibrary else { throw SpokenStudyError.storageUnavailable }
         if player.currentTrack?.id == item.id {
             persistCurrentPosition()
             player.stop()
@@ -308,6 +409,7 @@ final class SpokenStudyStore {
     func exportText(for track: SpokenTrack) -> String {
         var lines = ["Spoken Study", "", track.title]
         if !track.source.isEmpty { lines.append("Source: \(track.source)") }
+        if let studyBrief = track.studyBrief, !studyBrief.isEmpty { lines += ["", "Study guide", studyBrief] }
         if !track.notes.isEmpty { lines += ["", "Listening notes", track.notes] }
         if !track.transcriptText.isEmpty { lines += ["", "Transcript", track.transcriptText] }
         if !track.bookmarks.isEmpty {
@@ -330,7 +432,7 @@ final class SpokenStudyStore {
     }
 
     private func recordPosition(trackID: UUID, position: TimeInterval, forceWrite: Bool) {
-        guard position.isFinite, var item = track(id: trackID) else { return }
+        guard canWriteLibrary, position.isFinite, var item = track(id: trackID) else { return }
         let bounded = min(max(position, 0), item.duration)
         item.lastPosition = bounded
         let shouldWrite = forceWrite || Date().timeIntervalSince(lastPositionWrite) >= 15 || bounded >= item.duration
@@ -343,45 +445,90 @@ final class SpokenStudyStore {
         }
     }
 
-    private func update(_ item: SpokenTrack) {
+    @discardableResult
+    private func update(_ item: SpokenTrack) -> Bool {
         do {
             try saveLibrary(tracks.filter { $0.id != item.id } + [item])
             errorMessage = nil
+            return true
         } catch {
             errorMessage = error.localizedDescription
+            return false
         }
     }
 
     private func loadLibrary() {
         guard fileManager.fileExists(atPath: indexURL.path) else { return }
         do {
-            let document = try decoder.decode(SpokenLibraryDocument.self, from: Data(contentsOf: indexURL))
+            try applyPrivateStorage(indexURL)
+            let data = try Data(contentsOf: indexURL)
+            let document: SpokenLibraryDocument
+            do {
+                document = try decoder.decode(SpokenLibraryDocument.self, from: data)
+            } catch {
+                throw SpokenStudyError.damagedLibrary
+            }
             guard document.schemaVersion == 1 else { throw SpokenStudyError.unsupportedLibrary }
             tracks = document.tracks.sorted { $0.importedAt > $1.importedAt }
-            try markExcludedFromBackup(indexURL)
         } catch SpokenStudyError.unsupportedLibrary {
-            canWriteLibrary = false
-            errorMessage = SpokenStudyError.unsupportedLibrary.localizedDescription
+            disableLibraryWrites(SpokenStudyError.unsupportedLibrary.localizedDescription)
+        } catch SpokenStudyError.damagedLibrary {
+            disableLibraryWrites(SpokenStudyError.damagedLibrary.localizedDescription)
         } catch {
-            canWriteLibrary = false
-            errorMessage = SpokenStudyError.damagedLibrary.localizedDescription
+            disableLibraryWrites("The local library could not be read or protected. Its existing index was preserved. \(error.localizedDescription)")
         }
     }
 
     private func saveLibrary(_ newTracks: [SpokenTrack]) throws {
-        guard canWriteLibrary else { throw SpokenStudyError.damagedLibrary }
+        guard canWriteLibrary else { throw SpokenStudyError.storageUnavailable }
         let sorted = newTracks.sorted { $0.importedAt > $1.importedAt }
         let data = try encoder.encode(SpokenLibraryDocument(tracks: sorted))
-        try data.write(to: indexURL, options: .atomic)
-        try markExcludedFromBackup(indexURL)
+        let previousData: Data?
+        do {
+            previousData = fileManager.fileExists(atPath: indexURL.path) ? try Data(contentsOf: indexURL) : nil
+        } catch {
+            disableLibraryWrites("The existing library index could not be read for a safe update. It was preserved. \(error.localizedDescription)")
+            throw error
+        }
+        do {
+            try applyPrivateStorage(directory)
+            try data.write(to: indexURL, options: [.atomic, .completeFileProtection])
+            try applyPrivateStorage(indexURL)
+        } catch {
+            let writeError = error
+            do {
+                if let previousData {
+                    try previousData.write(to: indexURL, options: [.atomic, .completeFileProtection])
+                    try applyPrivateStorage(indexURL)
+                } else if fileManager.fileExists(atPath: indexURL.path) {
+                    try fileManager.removeItem(at: indexURL)
+                }
+            } catch {
+                disableLibraryWrites("The index write failed (\(writeError.localizedDescription)) and rollback failed (\(error.localizedDescription)). The current index was retained for recovery.")
+                throw SpokenStudyError.storageUnavailable
+            }
+            disableLibraryWrites("The index write failed and the previous file was restored. \(writeError.localizedDescription)")
+            throw writeError
+        }
         tracks = sorted
     }
 
-    private func markExcludedFromBackup(_ url: URL) throws {
-        var target = url
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        try target.setResourceValues(values)
+    private func applyPrivateStorage(_ url: URL) throws {
+        do {
+            try fileManager.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: url.path)
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            var target = url
+            try target.setResourceValues(values)
+        } catch {
+            throw SpokenStudyError.storageUnavailable
+        }
+    }
+
+    private func disableLibraryWrites(_ message: String) {
+        canWriteLibrary = false
+        libraryStorageMessage = message
+        errorMessage = message
     }
 
     private static func parseCues(_ rawText: String, duration: TimeInterval) -> [SpokenTranscriptCue] {
@@ -397,15 +544,25 @@ final class SpokenStudyStore {
                   let end = parseTimestamp(timing[1].split(whereSeparator: \.isWhitespace).first.map(String.init) ?? "") else { continue }
             let cueText = lines.dropFirst(timingIndex + 1).joined(separator: " ")
             let cleaned = stripMarkup(cueText).trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !cleaned.isEmpty else { continue }
             cues.append(SpokenTranscriptCue(startSeconds: start, endSeconds: end, text: cleaned))
+            if cues.count >= 10_000 { break }
         }
         if cues.isEmpty {
             let plainText = normalized.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !plainText.isEmpty else { return [] }
             return [SpokenTranscriptCue(startSeconds: 0, endSeconds: max(duration, 0), text: plainText)]
         }
-        return cues.sorted { $0.startSeconds < $1.startSeconds }
+        return cues
+            .filter { $0.startSeconds >= 0 && $0.startSeconds < duration && $0.endSeconds > $0.startSeconds }
+            .map { cue in
+                SpokenTranscriptCue(
+                    id: cue.id,
+                    startSeconds: cue.startSeconds,
+                    endSeconds: min(cue.endSeconds, duration),
+                    text: cue.text
+                )
+            }
+            .sorted { $0.startSeconds < $1.startSeconds }
     }
 
     private static func parseTimestamp(_ input: String) -> TimeInterval? {
@@ -525,6 +682,7 @@ final class SpokenPlayer {
             errorMessage = SpokenStudyError.playbackUnavailable.localizedDescription
             return
         }
+        errorMessage = nil
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playback, mode: .spokenAudio)
@@ -533,7 +691,6 @@ final class SpokenPlayer {
             if currentTime >= duration { seek(to: 0) }
             audioPlayer.playImmediately(atRate: playbackRate)
             isPlaying = true
-            errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -593,6 +750,17 @@ final class SpokenPlayer {
             errorMessage = "Playback is active, but system playback controls could not be enabled: \(error.localizedDescription)"
         }
         self.currentTrack = currentTrack
+    }
+}
+
+enum SpokenStudyBriefError: LocalizedError {
+    case transcriptRequired
+
+    var errorDescription: String? {
+        switch self {
+        case .transcriptRequired:
+            return "Add a transcript before generating a study guide. Spoken Study does not transcribe audio automatically."
+        }
     }
 }
 

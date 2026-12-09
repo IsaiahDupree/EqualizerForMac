@@ -9,20 +9,28 @@
 /* Begin PBXBuildFile section */
 		0158E4F75A2E0F7DB829B3D6 /* SpokenStudyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 586289FDCC16D8F6EEB1C5E3 /* SpokenStudyApp.swift */; };
 		0DBA31471B6589FB9E3D8867 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 35CACD703B8DCF5B272A008E /* UniformTypeIdentifiers.framework */; };
+		2AA1D0C29B8C3FACED9C96B9 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8CB724D6EC8EE2427974485B /* AppIntents.framework */; };
 		58E5704E1973EF685CBF165F /* AVFAudio.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 679EC174570D2C1887EACB4C /* AVFAudio.framework */; };
 		69BA268D5AC466446B1788F5 /* SpokenStudyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B27E7F4DB295BFC198E6783 /* SpokenStudyModels.swift */; };
+		7CE10E0BAB74AE76D32E7DBC /* SpokenStudyPrivacyCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 391F1EFC52CCCD1F77B9D2B3 /* SpokenStudyPrivacyCover.swift */; };
+		BF5EF0E2B70DF02F208083C9 /* SpokenStudySummarizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17A2862483E0B270A74D9584 /* SpokenStudySummarizer.swift */; };
+		C0A377C1768B1CBCB0FB27D0 /* SpokenStudyAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BD12D91D7FF2DE338B4F4EC /* SpokenStudyAppIntents.swift */; };
 		DF917332D314DBD097C772BC /* SpokenStudyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A054932FD192EB38656FABE /* SpokenStudyView.swift */; };
 		E40BC7B2765BBA1285CD34E7 /* NowPlaying.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7415319D1C9CD84AA226441F /* NowPlaying.framework */; };
 		FED7EBCA327A446A4901A7EB /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CEC730BFEB9B4C7D1B51D263 /* AVFoundation.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		17A2862483E0B270A74D9584 /* SpokenStudySummarizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenStudySummarizer.swift; sourceTree = "<group>"; };
 		35CACD703B8DCF5B272A008E /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
+		391F1EFC52CCCD1F77B9D2B3 /* SpokenStudyPrivacyCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenStudyPrivacyCover.swift; sourceTree = "<group>"; };
 		3B27E7F4DB295BFC198E6783 /* SpokenStudyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenStudyModels.swift; sourceTree = "<group>"; };
 		586289FDCC16D8F6EEB1C5E3 /* SpokenStudyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenStudyApp.swift; sourceTree = "<group>"; };
 		679EC174570D2C1887EACB4C /* AVFAudio.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFAudio.framework; path = System/Library/Frameworks/AVFAudio.framework; sourceTree = SDKROOT; };
+		6BD12D91D7FF2DE338B4F4EC /* SpokenStudyAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenStudyAppIntents.swift; sourceTree = "<group>"; };
 		7415319D1C9CD84AA226441F /* NowPlaying.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NowPlaying.framework; path = System/Library/Frameworks/NowPlaying.framework; sourceTree = SDKROOT; };
 		7A054932FD192EB38656FABE /* SpokenStudyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenStudyView.swift; sourceTree = "<group>"; };
+		8CB724D6EC8EE2427974485B /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		9F95705E6392FB39954B88AD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C3A19A9135B47B4AA3D48B87 /* SpokenStudy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SpokenStudy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CEC730BFEB9B4C7D1B51D263 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
@@ -36,6 +44,7 @@
 				58E5704E1973EF685CBF165F /* AVFAudio.framework in Frameworks */,
 				FED7EBCA327A446A4901A7EB /* AVFoundation.framework in Frameworks */,
 				E40BC7B2765BBA1285CD34E7 /* NowPlaying.framework in Frameworks */,
+				2AA1D0C29B8C3FACED9C96B9 /* AppIntents.framework in Frameworks */,
 				0DBA31471B6589FB9E3D8867 /* UniformTypeIdentifiers.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -48,7 +57,10 @@
 			children = (
 				9F95705E6392FB39954B88AD /* Info.plist */,
 				586289FDCC16D8F6EEB1C5E3 /* SpokenStudyApp.swift */,
+				6BD12D91D7FF2DE338B4F4EC /* SpokenStudyAppIntents.swift */,
 				3B27E7F4DB295BFC198E6783 /* SpokenStudyModels.swift */,
+				391F1EFC52CCCD1F77B9D2B3 /* SpokenStudyPrivacyCover.swift */,
+				17A2862483E0B270A74D9584 /* SpokenStudySummarizer.swift */,
 				7A054932FD192EB38656FABE /* SpokenStudyView.swift */,
 			);
 			path = Sources;
@@ -66,6 +78,7 @@
 		6AD2C79C8379EBEE082971BA /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				8CB724D6EC8EE2427974485B /* AppIntents.framework */,
 				679EC174570D2C1887EACB4C /* AVFAudio.framework */,
 				CEC730BFEB9B4C7D1B51D263 /* AVFoundation.framework */,
 				7415319D1C9CD84AA226441F /* NowPlaying.framework */,
@@ -139,7 +152,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				0158E4F75A2E0F7DB829B3D6 /* SpokenStudyApp.swift in Sources */,
+				C0A377C1768B1CBCB0FB27D0 /* SpokenStudyAppIntents.swift in Sources */,
 				69BA268D5AC466446B1788F5 /* SpokenStudyModels.swift in Sources */,
+				7CE10E0BAB74AE76D32E7DBC /* SpokenStudyPrivacyCover.swift in Sources */,
+				BF5EF0E2B70DF02F208083C9 /* SpokenStudySummarizer.swift in Sources */,
 				DF917332D314DBD097C772BC /* SpokenStudyView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

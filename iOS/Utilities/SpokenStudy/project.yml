@@ -32,6 +32,7 @@ targets:
       - sdk: AVFAudio.framework
       - sdk: AVFoundation.framework
       - sdk: NowPlaying.framework
+      - sdk: AppIntents.framework
       - sdk: UniformTypeIdentifiers.framework
 schemes:
   SpokenStudy:
