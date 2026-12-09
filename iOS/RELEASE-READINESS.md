@@ -2,6 +2,11 @@
 
 ## Release blockers identified on 2026-12-09
 
+- The combined host's simulator test played a real local test tone, measured
+  its Live output, dragged the 500 Hz point on the main EQ graph, and measured
+  an increase greater than 4 dB in output peak. This verifies the main editor
+  affects the in-app player's signal in that simulator run. Physical playback,
+  external apps and the selected hardware route remain unverified.
 - A local WebKit browser exercised the website feature branch with a preset
   encoded by the Mac's `PresetFile` model: import, browser persistence, single
   and collection export, delete, reload, and collection reimport all passed.

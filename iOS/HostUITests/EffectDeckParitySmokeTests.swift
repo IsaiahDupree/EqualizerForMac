@@ -4,6 +4,55 @@ import XCTest
 /// The routing case launches with a disposable seeded chain on the simulator.
 final class EffectDeckParitySmokeTests: XCTestCase {
     @MainActor
+    func testMainEQEditChangesPlayerOutput() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments.append("--sonance-ui-test-playback-fixture")
+        app.launch()
+        let audio = app.buttons["openAudio"]
+        let selected = NSPredicate { _, _ in
+            (audio.value as? String)?.contains("SonanceBackgroundVerification.wav") == true
+        }
+        expectation(for: selected, evaluatedWith: audio)
+        waitForExpectations(timeout: 15)
+        app.buttons["Presets"].tap()
+        app.buttons["Flat"].tap()
+        let play = app.buttons["playAudio"]
+        XCTAssertTrue(play.waitForExistence(timeout: 10))
+        play.tap()
+        let playing = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Pause"), object: play)
+        XCTAssertEqual(XCTWaiter.wait(for: [playing], timeout: 15), .completed, app.debugDescription)
+        let workspace = app.segmentedControls["audioWorkspace"]
+        workspace.buttons["Live"].tap()
+        let meter = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Mono output")).firstMatch
+        XCTAssertTrue(meter.waitForExistence(timeout: 10))
+        let ready = NSPredicate { _, _ in
+            guard let value = meter.value as? String else { return false }
+            return value.contains("dBFS")
+        }
+        expectation(for: ready, evaluatedWith: meter)
+        waitForExpectations(timeout: 15)
+        func peak() throws -> Double {
+            let value = try XCTUnwrap(meter.value as? String).replacingOccurrences(of: "−", with: "-")
+            return try XCTUnwrap(Double(value.split(separator: " ").first ?? ""), "Invalid meter value: \(value)")
+        }
+        let before = try peak()
+        workspace.buttons["Equalizer"].tap()
+        let plot = app.descendants(matching: .any)["eqResponse"].firstMatch
+        XCTAssertTrue(plot.waitForExistence(timeout: 10))
+        let point = plot.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(
+            dx: 36 + (plot.frame.width - 58) * log10(500 / 20.0) / 3,
+            dy: 16 + (plot.frame.height - 42) / 2
+        ))
+        point.press(forDuration: 0.08, thenDragTo: point.withOffset(CGVector(dx: 0, dy: -45)))
+        workspace.buttons["Live"].tap()
+        XCTAssertTrue(meter.waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 2)
+        let after = try peak()
+        XCTAssertGreaterThan(after - before, 4, "The edited EQ did not raise the measured output: \(before) to \(after) dBFS")
+    }
+
+    @MainActor
     func testSystemRoutePickerButtonIsTappable() {
         continueAfterFailure = false
         let app = XCUIApplication()
