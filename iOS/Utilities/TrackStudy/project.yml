@@ -54,6 +54,7 @@ targets:
     info:
       path: Widget/TrackStudyWidget-Info.plist
       properties:
+        CFBundleDisplayName: Track Study
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     dependencies:

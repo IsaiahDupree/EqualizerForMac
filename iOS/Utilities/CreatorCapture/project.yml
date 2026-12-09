@@ -57,6 +57,7 @@ targets:
     info:
       path: Widget/CreatorCaptureWidget-Info.plist
       properties:
+        CFBundleDisplayName: Creator Capture
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     dependencies:

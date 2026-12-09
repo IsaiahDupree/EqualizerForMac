@@ -57,6 +57,7 @@ targets:
     info:
       path: Widget/PocketBriefWidget-Info.plist
       properties:
+        CFBundleDisplayName: BriefStack
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     dependencies:
