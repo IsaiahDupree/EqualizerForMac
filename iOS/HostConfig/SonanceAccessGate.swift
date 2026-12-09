@@ -152,6 +152,8 @@ final class SonanceAccessStore {
 struct SonanceAccessGate<Content: View>: View {
     @State private var access = SonanceAccessStore.shared
     @State private var showingPurchaseSheet = false
+    @State private var currentTime = Date.now
+    @Environment(\.scenePhase) private var scenePhase
     private let content: (SonanceAccessStore, @escaping () -> Void) -> Content
 
     init(@ViewBuilder content: @escaping (SonanceAccessStore, @escaping () -> Void) -> Content) {
@@ -168,13 +170,25 @@ struct SonanceAccessGate<Content: View>: View {
             if access.isLoading {
                 ProgressView("Loading Sonance EQ…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if access.hasAccess {
+            } else if access.hasPro || access.freePeriodEndsAt > currentTime {
                 content(access, { showingPurchaseSheet = true })
             } else {
                 SonancePaywall(access: access)
             }
         }
         .task { await access.load() }
+        .task(id: access.freePeriodEndsAt) {
+            while !Task.isCancelled {
+                let remaining = access.freePeriodEndsAt.timeIntervalSinceNow
+                guard remaining > 0 else { break }
+                try? await Task.sleep(for: .seconds(remaining))
+            }
+            guard !Task.isCancelled else { return }
+            currentTime = .now
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { currentTime = .now }
+        }
         .sheet(isPresented: $showingPurchaseSheet) { SonancePaywall(access: access) }
 #endif
     }
