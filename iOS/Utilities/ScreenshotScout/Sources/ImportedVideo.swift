@@ -7,6 +7,10 @@ struct ImportedVideo: Transferable, Sendable {
 
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(importedContentType: .movie) { received in
+            if let size = try received.file.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+               size > maximumScreenshotScoutVideoBytes {
+                throw LibraryError.videoTooLarge
+            }
             let suffix = received.file.pathExtension.isEmpty ? "mov" : received.file.pathExtension
             let destination = FileManager.default.temporaryDirectory
                 .appendingPathComponent(UUID().uuidString)

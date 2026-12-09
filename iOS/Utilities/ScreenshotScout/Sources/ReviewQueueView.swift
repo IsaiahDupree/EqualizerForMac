@@ -89,6 +89,7 @@ struct ReviewQueueView: View {
                 Text(library.errorMessage ?? "Try again.")
             }
         }
+        .protectsScreenshotScoutContent()
     }
 
     private var visibleEntries: [ReviewQueueEntry] {
@@ -124,12 +125,12 @@ struct ReviewQueueView: View {
                     Text(item.labels.prefix(2).joined(separator: " · ").capitalized.isEmpty
                          ? "Image"
                          : item.labels.prefix(2).joined(separator: " · ").capitalized)
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .font(.system(.body, design: .rounded, weight: .semibold))
                         .lineLimit(1)
                     Text(item.recognizedText.replacingOccurrences(of: "\n", with: " ").isEmpty
                          ? "No visible text"
                          : item.recognizedText.replacingOccurrences(of: "\n", with: " "))
-                        .font(.system(size: 12, design: .rounded))
+                        .font(.system(.caption, design: .rounded))
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                     queuedLabel(entry.queuedAt)
@@ -154,6 +155,7 @@ struct ReviewQueueView: View {
                 Label("Reviewed", systemImage: "checkmark")
             }
             .tint(.cyan)
+            .disabled(!library.canModifyLibrary)
         }
     }
 
@@ -177,12 +179,12 @@ struct ReviewQueueView: View {
                     Text(item.labels.prefix(2).joined(separator: " · ").capitalized.isEmpty
                          ? "Video"
                          : item.labels.prefix(2).joined(separator: " · ").capitalized)
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .font(.system(.body, design: .rounded, weight: .semibold))
                         .lineLimit(1)
                     Text(item.recognizedText.replacingOccurrences(of: "\n", with: " ").isEmpty
                          ? "No visible text in sampled moments"
                          : item.recognizedText.replacingOccurrences(of: "\n", with: " "))
-                        .font(.system(size: 12, design: .rounded))
+                        .font(.system(.caption, design: .rounded))
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                     queuedLabel(entry.queuedAt)
@@ -207,6 +209,7 @@ struct ReviewQueueView: View {
                 Label("Reviewed", systemImage: "checkmark")
             }
             .tint(.cyan)
+            .disabled(!library.canModifyLibrary)
         }
     }
 
@@ -225,7 +228,7 @@ struct ReviewQueueView: View {
 
     private func queuedLabel(_ date: Date) -> some View {
         Text("Added \(date.formatted(date: .abbreviated, time: .shortened))")
-            .font(.system(size: 10, weight: .medium, design: .rounded))
+            .font(.system(.caption2, design: .rounded, weight: .medium))
             .foregroundStyle(.secondary)
     }
 

@@ -20,8 +20,8 @@ Finish one app's local MVP before opening the next project: implement its core u
 | 8 | BriefStack | `PocketBrief` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
 | 9 | ZoneTrace | `ZoneCoach` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
 | 10 | Spoken Study | `SpokenStudy` | Local MVP implemented; generic Simulator build succeeded with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
-| 11 | Screenshot Scout | `ScreenshotScout` | Queued |
-| 12 | TuneIndex | `MusicFileDiscovery` | Queued |
+| 11 | Screenshot Scout | `ScreenshotScout` | Local MVP implemented; generic Simulator build succeeded with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
+| 12 | TuneIndex | `MusicFileDiscovery` | In progress |
 | 13 | DNG Desk | `RAWStudio` | Queued |
 
 ## Meno Notes outcome
@@ -126,3 +126,12 @@ Finish one app's local MVP before opening the next project: implement its core u
 - Text export previews the exact notes, transcript, saved guide, and bookmarks; audio is excluded. Track removal is confirmed and affects only the app's private copy. The app uses an inactive-scene privacy cover and Dynamic Type-aware semantic text styles with VoiceOver labels.
 - Source-level data-flow review: `Utilities/SpokenStudy/PRIVACY-DATA-REVIEW.md`.
 - Generic iOS Simulator compile passed with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install; background/interruption behavior, route changes, transcript dialects, Foundation Models output, Siri handoff, locked-device protection, backups, exports, VoiceOver, Dynamic Type layout, localization, and release review remain runtime/release gates.
+
+## Screenshot Scout outcome
+
+- Imports user-selected images (up to 100 MB) and videos (up to 2 GB), performs local Vision OCR/classification, samples up to five video frames, and offers cancellable image descriptions through the on-device Foundation Models framework when supported.
+- Searches recognized text, labels, descriptions, and sampled timestamps; exact SHA-256 duplicates are skipped. Visual similarity remains a manual review hint.
+- Includes a persistent review queue, local storage review, missing-copy recovery states, explicit private-copy deletion, and JSON inventory preview before Save to Files.
+- Library data requests complete file protection and backup exclusion. Unreadable indexes, unsafe index paths, and failed rollback preserve existing files and disable changes. App content is obscured when inactive.
+- Source-level data-flow review: `Utilities/ScreenshotScout/PRIVACY-DATA-REVIEW.md`.
+- Generic Simulator compile passed with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install; Photos/File provider behavior, Vision/model quality, locked-device protection, backup behavior, share/export destinations, accessibility, localization, and release review remain gates.

@@ -150,18 +150,22 @@ struct InventoryVideoFrameRecord: Codable, Sendable {
 
 enum LibraryError: LocalizedError, Sendable {
     case unreadableImage
+    case imageTooLarge
     case imageNoLongerAvailable
     case couldNotSave
     case unreadableVideo
+    case videoTooLarge
     case noVideoFrames
     case videoNoLongerAvailable
 
     var errorDescription: String? {
         switch self {
         case .unreadableImage: "This item could not be read as an image."
+        case .imageTooLarge: "This image is over the 100 MB import limit. Choose a smaller image."
         case .imageNoLongerAvailable: "This image is no longer in the Screenshot Scout library."
         case .couldNotSave: "Screenshot Scout could not save this image locally."
         case .unreadableVideo: "This video could not be opened. Try selecting a different video."
+        case .videoTooLarge: "This video is over the 2 GB import limit. Choose a shorter or smaller clip."
         case .noVideoFrames: "Screenshot Scout could not read any frames from this video."
         case .videoNoLongerAvailable: "This video frame is no longer in the Screenshot Scout library."
         }

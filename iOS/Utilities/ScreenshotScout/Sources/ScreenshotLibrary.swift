@@ -5,6 +5,9 @@ import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
+let maximumScreenshotScoutImageBytes = 100 * 1_024 * 1_024
+let maximumScreenshotScoutVideoBytes = 2 * 1_024 * 1_024 * 1_024
+
 @MainActor
 final class ScreenshotLibrary: ObservableObject {
     @Published private(set) var images: [IndexedImage] = []
@@ -19,6 +22,8 @@ final class ScreenshotLibrary: ObservableObject {
     @Published private(set) var searchResults: LibrarySearchResults?
     @Published private(set) var isSearching = false
     @Published private(set) var searchRevision = 0
+    @Published private(set) var canModifyLibrary = true
+    @Published private(set) var storageMessage: String?
     @Published var errorMessage: String?
     @Published var statusMessage: String?
 
@@ -52,16 +57,20 @@ final class ScreenshotLibrary: ObservableObject {
     private var reviewQueueURL: URL { libraryDirectory.appendingPathComponent("review-queue.json") }
 
     init() {
+        do { try prepareLocalLibrary() }
+        catch {
+            disableLibraryChanges("Screenshot Scout could not confirm private local storage. Existing files were preserved and changes are disabled. \(error.localizedDescription)")
+        }
         loadIndex()
         loadReviewQueue()
-        do {
-            try applyBackupExclusions()
-        } catch {
-            errorMessage = "Some Screenshot Scout files could not be marked for backup exclusion: \(error.localizedDescription)"
+        do { try applyBackupExclusions() }
+        catch {
+            disableLibraryChanges("Screenshot Scout could not confirm private local storage. Existing files were preserved and changes are disabled. \(error.localizedDescription)")
         }
     }
 
     func importItems(_ selections: [PhotosPickerItem]) async {
+        guard refuseChangesWhenReadOnly() else { return }
         guard !selections.isEmpty else { return }
         imageCancelRequested = false
         isCancellingImageImport = false
@@ -85,6 +94,7 @@ final class ScreenshotLibrary: ObservableObject {
                       !data.isEmpty else {
                     throw LibraryError.unreadableImage
                 }
+                guard data.count <= maximumScreenshotScoutImageBytes else { throw LibraryError.imageTooLarge }
                 guard !imageCancelRequested else {
                     cancelled = true
                     break
@@ -104,7 +114,7 @@ final class ScreenshotLibrary: ObservableObject {
                 let id = UUID()
                 let fileName = "\(id.uuidString).jpg"
                 let destination = libraryDirectory.appendingPathComponent(fileName)
-                try processed.jpegData.write(to: destination, options: .atomic)
+                try processed.jpegData.write(to: destination, options: [.atomic, .completeFileProtection])
                 storedImageURL = destination
                 try markExcludedFromBackup(at: destination)
 
@@ -148,6 +158,7 @@ final class ScreenshotLibrary: ObservableObject {
     }
 
     func importSharedFile(at sourceURL: URL) async {
+        guard refuseChangesWhenReadOnly() else { return }
         guard sourceURL.isFileURL,
               let type = UTType(filenameExtension: sourceURL.pathExtension) else {
             errorMessage = "Screenshot Scout can import shared image and movie files only."
@@ -178,10 +189,13 @@ final class ScreenshotLibrary: ObservableObject {
         var insertedDigest: String?
 
         do {
+            if let size = try sourceURL.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+               size > maximumScreenshotScoutImageBytes { throw LibraryError.imageTooLarge }
             let data = try await Task.detached(priority: .userInitiated) {
                 try Data(contentsOf: sourceURL)
             }.value
             guard !data.isEmpty else { throw LibraryError.unreadableImage }
+            guard data.count <= maximumScreenshotScoutImageBytes else { throw LibraryError.imageTooLarge }
             let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
             guard !imageDigests.contains(digest) else {
                 statusMessage = "That exact image is already in Screenshot Scout."
@@ -196,7 +210,7 @@ final class ScreenshotLibrary: ObservableObject {
             let id = UUID()
             let fileName = "\(id.uuidString).jpg"
             let destination = libraryDirectory.appendingPathComponent(fileName)
-            try processed.jpegData.write(to: destination, options: .atomic)
+            try processed.jpegData.write(to: destination, options: [.atomic, .completeFileProtection])
             storedImageURL = destination
             try markExcludedFromBackup(at: destination)
             let record = IndexedImage(
@@ -241,6 +255,8 @@ final class ScreenshotLibrary: ObservableObject {
         var insertedDigest: String?
 
         do {
+            if let size = try sourceURL.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+               size > maximumScreenshotScoutVideoBytes { throw LibraryError.videoTooLarge }
             try prepareLocalLibrary()
             try FileManager.default.createDirectory(at: videosDirectory, withIntermediateDirectories: true)
             try FileManager.default.createDirectory(at: videoFramesDirectory, withIntermediateDirectories: true)
@@ -261,7 +277,10 @@ final class ScreenshotLibrary: ObservableObject {
             }
 
             let id = UUID()
-            let suffix = sourceURL.pathExtension.isEmpty ? "mov" : sourceURL.pathExtension.lowercased()
+            let candidateSuffix = sourceURL.pathExtension.lowercased()
+            let suffix = !candidateSuffix.isEmpty && candidateSuffix.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) })
+                ? candidateSuffix
+                : "mov"
             let destination = videosDirectory.appendingPathComponent(id.uuidString).appendingPathExtension(suffix)
             try await Task.detached(priority: .utility) {
                 try FileManager.default.copyItem(at: sourceURL, to: destination)
@@ -281,7 +300,7 @@ final class ScreenshotLibrary: ObservableObject {
                 guard !videoCancelRequested else { throw CancellationError() }
                 let fileName = "\(id.uuidString)-\(index).jpg"
                 let frameURL = videoFramesDirectory.appendingPathComponent(fileName)
-                try frame.jpegData.write(to: frameURL, options: .atomic)
+                try frame.jpegData.write(to: frameURL, options: [.atomic, .completeFileProtection])
                 storedFrameURLs.append(frameURL)
                 try markExcludedFromBackup(at: frameURL)
                 indexedFrames.append(IndexedVideoFrame(
@@ -338,15 +357,15 @@ final class ScreenshotLibrary: ObservableObject {
     }
 
     func imageURL(for item: IndexedImage) -> URL {
-        libraryDirectory.appendingPathComponent(item.fileName)
+        safeLibraryURL(fileName: item.fileName, directory: libraryDirectory)
     }
 
     func videoURL(for item: IndexedVideo) -> URL {
-        videosDirectory.appendingPathComponent(item.fileName)
+        safeLibraryURL(fileName: item.fileName, directory: videosDirectory)
     }
 
     func frameURL(for frame: IndexedVideoFrame) -> URL {
-        videoFramesDirectory.appendingPathComponent(frame.fileName)
+        safeLibraryURL(fileName: frame.fileName, directory: videoFramesDirectory)
     }
 
     func search(query: String) async {
@@ -417,7 +436,8 @@ final class ScreenshotLibrary: ObservableObject {
         let imageRecords = images
         let videoRecords = videos
         let reviewQueueRecords = reviewQueue
-        let libraryDirectory = libraryDirectory
+        let imageURLs = Dictionary(uniqueKeysWithValues: images.map { ($0.id, imageURL(for: $0)) })
+        let fallbackURL = libraryDirectory.appendingPathComponent("__invalid-index-entry__")
 
         return try await Task.detached(priority: .utility) {
             let fileManager = FileManager.default
@@ -431,7 +451,7 @@ final class ScreenshotLibrary: ObservableObject {
                 InventoryImageRecord(
                     id: item.id,
                     importedAt: item.importedAt,
-                    byteCount: byteCount(at: libraryDirectory.appendingPathComponent(item.fileName)),
+                    byteCount: byteCount(at: imageURLs[item.id] ?? fallbackURL),
                     sha256: item.sha256,
                     labels: includeRecognizedDetails ? item.labels : nil,
                     recognizedText: includeRecognizedDetails ? item.recognizedText : nil,
@@ -474,6 +494,7 @@ final class ScreenshotLibrary: ObservableObject {
     }
 
     func importVideoItems(_ selections: [PhotosPickerItem]) async {
+        guard refuseChangesWhenReadOnly() else { return }
         guard !selections.isEmpty else { return }
         isImportingVideos = true
         videoCancelRequested = false
@@ -505,6 +526,8 @@ final class ScreenshotLibrary: ObservableObject {
                     throw LibraryError.unreadableVideo
                 }
                 defer { try? FileManager.default.removeItem(at: imported.url) }
+                if let size = try imported.url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+                   size > maximumScreenshotScoutVideoBytes { throw LibraryError.videoTooLarge }
                 guard !videoCancelRequested else { throw CancellationError() }
 
                 let hashTask = Task.detached(priority: .utility) {
@@ -520,7 +543,10 @@ final class ScreenshotLibrary: ObservableObject {
                 }
 
                 let id = UUID()
-                let suffix = imported.url.pathExtension.isEmpty ? "mov" : imported.url.pathExtension.lowercased()
+                let candidateSuffix = imported.url.pathExtension.lowercased()
+                let suffix = !candidateSuffix.isEmpty && candidateSuffix.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) })
+                    ? candidateSuffix
+                    : "mov"
                 let destination = videosDirectory.appendingPathComponent(id.uuidString).appendingPathExtension(suffix)
                 try await Task.detached(priority: .utility) {
                     try FileManager.default.copyItem(at: imported.url, to: destination)
@@ -540,7 +566,7 @@ final class ScreenshotLibrary: ObservableObject {
                     guard !videoCancelRequested else { throw CancellationError() }
                     let fileName = "\(id.uuidString)-\(index).jpg"
                     let frameURL = videoFramesDirectory.appendingPathComponent(fileName)
-                    try frame.jpegData.write(to: frameURL, options: .atomic)
+                    try frame.jpegData.write(to: frameURL, options: [.atomic, .completeFileProtection])
                     storedFrameURLs.append(frameURL)
                     try markExcludedFromBackup(at: frameURL)
                     indexedFrames.append(
@@ -636,6 +662,10 @@ final class ScreenshotLibrary: ObservableObject {
     }
 
     func updateSceneDescription(for imageID: UUID, description: String?) throws {
+        guard canModifyLibrary else {
+            errorMessage = storageMessage ?? "The local library is read-only. Existing files were preserved."
+            throw LibraryError.couldNotSave
+        }
         guard let index = images.firstIndex(where: { $0.id == imageID }) else {
             throw LibraryError.imageNoLongerAvailable
         }
@@ -655,6 +685,10 @@ final class ScreenshotLibrary: ObservableObject {
     }
 
     func updateSceneDescription(for videoID: UUID, frameIndex: Int, description: String?) throws {
+        guard canModifyLibrary else {
+            errorMessage = storageMessage ?? "The local library is read-only. Existing files were preserved."
+            throw LibraryError.couldNotSave
+        }
         guard let videoPosition = videos.firstIndex(where: { $0.id == videoID }),
               let framePosition = videos[videoPosition].frames.firstIndex(where: { $0.index == frameIndex }) else {
             throw LibraryError.videoNoLongerAvailable
@@ -691,6 +725,7 @@ final class ScreenshotLibrary: ObservableObject {
     }
 
     func toggleReviewQueue(_ item: IndexedImage) {
+        guard refuseChangesWhenReadOnly() else { return }
         if isInReviewQueue(item) {
             let previousQueue = reviewQueue
             reviewQueue.removeAll { $0.mediaKind == .image && $0.mediaID == item.id }
@@ -705,6 +740,7 @@ final class ScreenshotLibrary: ObservableObject {
     }
 
     func toggleReviewQueue(_ item: IndexedVideo) {
+        guard refuseChangesWhenReadOnly() else { return }
         if isInReviewQueue(item) {
             let previousQueue = reviewQueue
             reviewQueue.removeAll { $0.mediaKind == .video && $0.mediaID == item.id }
@@ -719,6 +755,7 @@ final class ScreenshotLibrary: ObservableObject {
     }
 
     func removeFromReviewQueue(_ entry: ReviewQueueEntry) {
+        guard refuseChangesWhenReadOnly() else { return }
         let previousQueue = reviewQueue
         reviewQueue.removeAll { $0.id == entry.id }
         do { try saveReviewQueue() }
@@ -729,6 +766,7 @@ final class ScreenshotLibrary: ObservableObject {
     }
 
     private func addToReviewQueue(mediaKind: ReviewQueueMediaKind, mediaID: UUID) {
+        guard refuseChangesWhenReadOnly() else { return }
         guard !reviewQueue.contains(where: { $0.mediaKind == mediaKind && $0.mediaID == mediaID }) else { return }
         reviewQueue.insert(ReviewQueueEntry(mediaKind: mediaKind, mediaID: mediaID, queuedAt: Date()), at: 0)
         do { try saveReviewQueue() }
@@ -739,6 +777,7 @@ final class ScreenshotLibrary: ObservableObject {
     }
 
     func remove(_ item: IndexedImage) {
+        guard refuseChangesWhenReadOnly() else { return }
         if similarityTargetID == item.id { cancelSimilaritySearch() }
         let previousImages = images
         let previousReviewQueue = reviewQueue
@@ -769,6 +808,7 @@ final class ScreenshotLibrary: ObservableObject {
     }
 
     func remove(_ item: IndexedVideo) {
+        guard refuseChangesWhenReadOnly() else { return }
         let previousVideos = videos
         let previousReviewQueue = reviewQueue
         let previousDigests = videoDigests
@@ -800,23 +840,29 @@ final class ScreenshotLibrary: ObservableObject {
     }
 
     private func loadIndex() {
-        if let data = try? Data(contentsOf: indexURL),
-           let saved = try? decoder.decode([IndexedImage].self, from: data) {
-            images = saved.filter { FileManager.default.fileExists(atPath: imageURL(for: $0).path) }
+        if FileManager.default.fileExists(atPath: indexURL.path) {
+            do {
+                let data = try Data(contentsOf: indexURL)
+                images = try decoder.decode([IndexedImage].self, from: data)
+            } catch {
+                disableLibraryChanges("The image index could not be read. Screenshot Scout preserved it and disabled changes to avoid overwriting recoverable data. \(error.localizedDescription)")
+            }
         }
         imageDigests = Set(images.map(\.sha256))
 
-        if let videoData = try? Data(contentsOf: videoIndexURL),
-           let savedVideos = try? decoder.decode([IndexedVideo].self, from: videoData) {
-            videos = savedVideos.filter { video in
-                FileManager.default.fileExists(atPath: videoURL(for: video).path)
-                    && video.frames.allSatisfy { FileManager.default.fileExists(atPath: frameURL(for: $0).path) }
+        if FileManager.default.fileExists(atPath: videoIndexURL.path) {
+            do {
+                let videoData = try Data(contentsOf: videoIndexURL)
+                videos = try decoder.decode([IndexedVideo].self, from: videoData)
+            } catch {
+                disableLibraryChanges("The video index could not be read. Screenshot Scout preserved it and disabled changes to avoid overwriting recoverable data. \(error.localizedDescription)")
             }
         }
         videoDigests = Set(videos.map(\.sha256))
     }
 
     private func saveIndex() throws {
+        guard canModifyLibrary else { throw LibraryError.couldNotSave }
         try prepareLocalLibrary()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         let imageData = try encoder.encode(images)
@@ -825,8 +871,15 @@ final class ScreenshotLibrary: ObservableObject {
     }
 
     private func loadReviewQueue() {
-        guard let data = try? Data(contentsOf: reviewQueueURL),
-              let saved = try? decoder.decode([ReviewQueueEntry].self, from: data) else { return }
+        guard FileManager.default.fileExists(atPath: reviewQueueURL.path) else { return }
+        let saved: [ReviewQueueEntry]
+        do {
+            let data = try Data(contentsOf: reviewQueueURL)
+            saved = try decoder.decode([ReviewQueueEntry].self, from: data)
+        } catch {
+            disableLibraryChanges("The review queue could not be read. Screenshot Scout preserved it and disabled changes to avoid overwriting recoverable data. \(error.localizedDescription)")
+            return
+        }
         reviewQueue = saved.filter { entry in
             switch entry.mediaKind {
             case .image: images.contains { $0.id == entry.mediaID }
@@ -837,6 +890,7 @@ final class ScreenshotLibrary: ObservableObject {
     }
 
     private func saveReviewQueue() throws {
+        guard canModifyLibrary else { throw LibraryError.couldNotSave }
         try prepareLocalLibrary()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         let queueData = try encoder.encode(reviewQueue)
@@ -844,6 +898,7 @@ final class ScreenshotLibrary: ObservableObject {
     }
 
     private func saveLibraryState() throws {
+        guard canModifyLibrary else { throw LibraryError.couldNotSave }
         try prepareLocalLibrary()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         let imageData = try encoder.encode(images)
@@ -871,7 +926,7 @@ final class ScreenshotLibrary: ObservableObject {
 
         do {
             for (url, data) in updates {
-                try data.write(to: url, options: .atomic)
+                try data.write(to: url, options: [.atomic, .completeFileProtection])
                 try markExcludedFromBackup(at: url)
             }
         } catch {
@@ -880,7 +935,7 @@ final class ScreenshotLibrary: ObservableObject {
             for (url, data) in previous.reversed() {
                 if let data {
                     do {
-                        try data.write(to: url, options: .atomic)
+                        try data.write(to: url, options: [.atomic, .completeFileProtection])
                         try markExcludedFromBackup(at: url)
                     } catch {
                         rollbackFailures.append("\(url.lastPathComponent): \(error.localizedDescription)")
@@ -891,6 +946,7 @@ final class ScreenshotLibrary: ObservableObject {
                 }
             }
             guard !rollbackFailures.isEmpty else { throw saveError }
+            disableLibraryChanges("An index write and its rollback both failed. Existing files were preserved for recovery; library changes are disabled. \(saveError.localizedDescription)")
             throw LibraryPersistenceError.rollbackFailed(
                 save: saveError.localizedDescription,
                 rollback: rollbackFailures.joined(separator: "; ")
@@ -903,15 +959,28 @@ final class ScreenshotLibrary: ObservableObject {
         try markExcludedFromBackup(at: libraryDirectory)
     }
 
+    private func safeLibraryURL(fileName: String, directory: URL) -> URL {
+        let fallback = directory.appendingPathComponent("__invalid-index-entry__", isDirectory: false)
+        guard !fileName.isEmpty,
+              URL(fileURLWithPath: fileName).lastPathComponent == fileName,
+              !fileName.contains("\0") else { return fallback }
+        let rootPath = directory.standardizedFileURL.path + "/"
+        let candidate = directory.appendingPathComponent(fileName).standardizedFileURL.resolvingSymlinksInPath()
+        return candidate.path.hasPrefix(rootPath) ? candidate : fallback
+    }
+
     private func applyBackupExclusions() throws {
         try prepareLocalLibrary()
         for image in images {
-            try markExcludedFromBackup(at: imageURL(for: image))
+            let url = imageURL(for: image)
+            if FileManager.default.fileExists(atPath: url.path) { try markExcludedFromBackup(at: url) }
         }
         for video in videos {
-            try markExcludedFromBackup(at: videoURL(for: video))
+            let url = videoURL(for: video)
+            if FileManager.default.fileExists(atPath: url.path) { try markExcludedFromBackup(at: url) }
             for frame in video.frames {
-                try markExcludedFromBackup(at: frameURL(for: frame))
+                let url = frameURL(for: frame)
+                if FileManager.default.fileExists(atPath: url.path) { try markExcludedFromBackup(at: url) }
             }
         }
         for directory in [videosDirectory, videoFramesDirectory]
@@ -925,10 +994,24 @@ final class ScreenshotLibrary: ObservableObject {
     }
 
     private func markExcludedFromBackup(at url: URL) throws {
+        try FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: url.path)
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         var localURL = url
         try localURL.setResourceValues(values)
+    }
+
+    @discardableResult
+    private func refuseChangesWhenReadOnly() -> Bool {
+        guard !canModifyLibrary else { return true }
+        errorMessage = storageMessage ?? "The local library is read-only. Existing files were preserved."
+        return false
+    }
+
+    private func disableLibraryChanges(_ message: String) {
+        canModifyLibrary = false
+        storageMessage = message
+        errorMessage = message
     }
 }
 

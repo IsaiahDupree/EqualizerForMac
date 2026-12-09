@@ -17,10 +17,10 @@
 
 ## First-release workflow
 
-1. Select still images and videos through the system picker.
+1. Select still images (up to 100 MB each) and videos (up to 2 GB each) through the system picker.
 2. Index visible text and scene labels on-device; sample selected video frames.
 3. Optionally draft a short description for one image/frame with the on-device model, then edit and save it.
-4. Search, queue items for later review, export metadata, and remove only the app’s private copy after confirmation.
+4. Search, queue items for later review, preview metadata-only or recognized-detail JSON inventory, and remove only the app’s private copy after confirmation.
 
 ## iOS 27 capability and product limits
 
@@ -62,12 +62,12 @@ Test whether the audience values one-time purchase, paid advanced workflows, or 
 
 ## Current local implementation and open gates
 
-**Already present:** Implemented local photo/video index, Vision analysis, sampled-frame search, review queue, storage review, export, and optional descriptions.
+**Local MVP implementation:** User-selected image/video and shared-file import with 100 MB image and 2 GB video caps, local Vision OCR/classification, five sampled video frames, cancellable processing, exact-hash duplicate handling, multi-term search, optional cancellable per-image/frame Foundation Models descriptions, persistent review queue, searchable stored fields, storage review, explicit inventory preview/export, share actions, VoiceOver labels, Dynamic Type-aware semantic text, complete file protection requests, backup exclusion requests, index-path validation, read-only damaged-index recovery, missing-copy recovery guidance, confirmed private-copy deletion, and an inactive-scene privacy cover. The source-level data-flow review is [`../../Utilities/ScreenshotScout/PRIVACY-DATA-REVIEW.md`](../../Utilities/ScreenshotScout/PRIVACY-DATA-REVIEW.md).
 
-**Still needs review:** Review import, picker, storage cleanup, supported model readiness, description quality, and share behavior on supported runtime hardware. Confirm the chosen copy preserves the media user intended to retain.
+**Runtime/release gates:** Photos/file provider behavior, large-file rejection, cancellation timing, cleanup and recovery states, Vision quality, image-model availability/output, actual file protection while locked, backup behavior, export and share destinations, VoiceOver, Dynamic Type layout, localized OCR/search terms, and store privacy/review need device or runtime review. The app does not scan the full Photos library, upload media, analyze every video frame, prove duplicates from visual similarity, or remove Photos originals.
 
 **Local build:** `bash iOS/MarketMap/build-portfolio-apps.sh --project ScreenshotScout` from the repository root. This compiles for the generic Simulator target only; it does not run tests, launch a simulator, install an app, sign for distribution, publish, deploy, or start a cloud build.
 
 ## Product decision
 
-This project is included in the local portfolio. Its independent-app status should follow the validation plan and the rank above. Shared workflows should be consolidated where that reduces user setup without obscuring a distinct audience or job.
+This project is included in the local portfolio. Its independent-app status should follow the validation plan and the rank above. Shared workflows should be consolidated where that reduces user setup without obscuring a distinct audience or job. The local MVP is implemented and a bounded generic iOS Simulator build passed with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install were performed.

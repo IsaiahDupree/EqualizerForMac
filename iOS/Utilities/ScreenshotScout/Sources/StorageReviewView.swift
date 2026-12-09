@@ -59,6 +59,7 @@ struct StorageReviewView: View {
                                 }
                                 .buttonStyle(.borderless)
                                 .accessibilityLabel("Remove \(entry.title) from Screenshot Scout")
+                                .disabled(!library.canModifyLibrary)
                             }
                             .padding(.vertical, 3)
                         }
@@ -102,6 +103,7 @@ struct StorageReviewView: View {
                 Text("This removes Screenshot Scout’s private copy and search entry. The original media in Photos stays untouched.")
             }
         }
+        .protectsScreenshotScoutContent()
     }
 
     private var removalConfirmationPresented: Binding<Bool> {
@@ -138,18 +140,21 @@ struct StorageReviewView: View {
 
             for item in imageFiles {
                 guard !Task.isCancelled else { return LibraryStorageSnapshot.empty }
+                let exists = FileManager.default.fileExists(atPath: item.url.path)
                 let bytes = libraryFileByteCount(at: item.url)
                 imageBytes += bytes
                 entries.append(LibraryStorageEntry(
                     asset: .image(item.record),
                     byteCount: bytes,
                     title: storageImageTitle(item.record),
-                    detail: "Image · Added \(item.record.importedAt.formatted(date: .abbreviated, time: .omitted))"
+                    detail: "\(exists ? "Image" : "Private image copy missing") · Added \(item.record.importedAt.formatted(date: .abbreviated, time: .omitted))"
                 ))
             }
 
             for item in videoFiles {
                 guard !Task.isCancelled else { return LibraryStorageSnapshot.empty }
+                let videoExists = FileManager.default.fileExists(atPath: item.url.path)
+                let hasAllFrames = item.frameURLs.allSatisfy { FileManager.default.fileExists(atPath: $0.path) }
                 let sourceBytes = libraryFileByteCount(at: item.url)
                 let sampledFrameBytes = item.frameURLs.reduce(Int64.zero) { $0 + libraryFileByteCount(at: $1) }
                 videoBytes += sourceBytes
@@ -158,7 +163,7 @@ struct StorageReviewView: View {
                     asset: .video(item.record),
                     byteCount: sourceBytes + sampledFrameBytes,
                     title: "Video · \(storageDuration(item.record.durationSeconds))",
-                    detail: "Video and \(item.frameURLs.count) sampled frames · Added \(item.record.importedAt.formatted(date: .abbreviated, time: .omitted))"
+                    detail: "\(videoExists && hasAllFrames ? "Video and" : "Video or sampled frame copy missing ·") \(item.frameURLs.count) sampled frames · Added \(item.record.importedAt.formatted(date: .abbreviated, time: .omitted))"
                 ))
             }
 

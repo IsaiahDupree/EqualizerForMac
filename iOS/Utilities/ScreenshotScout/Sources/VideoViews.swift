@@ -14,6 +14,10 @@ struct VideoDetailView: View {
         library.videos.first(where: { $0.id == item.id }) ?? item
     }
 
+    private var hasVideoCopy: Bool {
+        FileManager.default.fileExists(atPath: library.videoURL(for: currentItem).path)
+    }
+
     private var sampledNotesExport: String? {
         let sections = currentItem.frames.compactMap { frame -> String? in
             var details: [String] = []
@@ -41,6 +45,12 @@ struct VideoDetailView: View {
                     Group {
                         if let player {
                             VideoPlayer(player: player)
+                        } else if !hasVideoCopy {
+                            ContentUnavailableView(
+                                "Private video copy unavailable",
+                                systemImage: "video.slash",
+                                description: Text("Sampled text, labels, and frame notes remain available. Remove this library entry, then select the original from Photos again to restore a local copy.")
+                            )
                         } else {
                             Rectangle().fill(Color(uiColor: .secondarySystemBackground))
                                 .overlay(ProgressView())
@@ -59,7 +69,7 @@ struct VideoDetailView: View {
                     if !currentItem.labels.isEmpty {
                         VStack(alignment: .leading, spacing: 9) {
                             Text("SCENE LABELS")
-                                .font(.system(size: 11, weight: .bold, design: .rounded))
+                                .font(.system(.caption, design: .rounded, weight: .bold))
                                 .tracking(1.3)
                             Text(currentItem.labels.joined(separator: " · "))
                                 .font(.footnote)
@@ -78,10 +88,11 @@ struct VideoDetailView: View {
                     }
                     .buttonStyle(.bordered)
                     .tint(.cyan)
+                    .disabled(!library.canModifyLibrary)
 
                     VStack(alignment: .leading, spacing: 11) {
                         Text("SAMPLED MOMENTS")
-                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .font(.system(.caption, design: .rounded, weight: .bold))
                             .tracking(1.3)
                         Text("Vision checked a few frames for visible text and visual labels. These moments are search aids; review the original video before using a clip.")
                             .font(.footnote)
@@ -115,12 +126,14 @@ struct VideoDetailView: View {
                         }
                         .buttonStyle(.bordered)
                         .tint(.cyan)
+                        .disabled(!hasVideoCopy)
 
                         Button(role: .destructive) { confirmRemoval = true } label: {
                             Label("Remove copy", systemImage: "trash")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
+                        .disabled(!library.canModifyLibrary)
                     }
 
                     Text("This is a private copy inside Screenshot Scout. Removing it here never deletes the original from Photos.")
@@ -136,7 +149,9 @@ struct VideoDetailView: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .onAppear { player = AVPlayer(url: library.videoURL(for: item)) }
+            .onAppear {
+                if hasVideoCopy { player = AVPlayer(url: library.videoURL(for: currentItem)) }
+            }
             .onDisappear { player?.pause() }
             .confirmationDialog("Remove this private copy?", isPresented: $confirmRemoval, titleVisibility: .visible) {
                 Button("Remove from Screenshot Scout", role: .destructive) {
@@ -157,6 +172,7 @@ struct VideoDetailView: View {
                 .presentationDragIndicator(.visible)
             }
         }
+        .protectsScreenshotScoutContent()
     }
 
     private static func duration(_ seconds: Double) -> String {
@@ -185,7 +201,7 @@ struct VideoCard: View {
             .clipped()
             .overlay(alignment: .bottomTrailing) {
                 Text(Self.duration(item.durationSeconds))
-                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .font(.system(.caption2, design: .rounded, weight: .semibold))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 5)
                     .background(.black.opacity(0.75), in: Capsule())
@@ -195,24 +211,24 @@ struct VideoCard: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(item.labels.prefix(2).joined(separator: " · ").capitalized.isEmpty ? "Video" : item.labels.prefix(2).joined(separator: " · ").capitalized)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .font(.system(.footnote, design: .rounded, weight: .semibold))
                     .lineLimit(1)
                     .foregroundStyle(.white)
                 Text(item.recognizedText.isEmpty ? "No visible text in sampled moments" : item.recognizedText.replacingOccurrences(of: "\n", with: " "))
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.system(.caption, design: .rounded))
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                     .foregroundStyle(.white.opacity(0.56))
                 if !matchingFrames.isEmpty {
                     let times = matchingFrames.map { Self.duration($0.timeSeconds) }.joined(separator: " · ")
                     Text("Matches: \(times)")
-                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                        .font(.system(.caption2, design: .rounded, weight: .semibold))
                         .lineLimit(2)
                         .foregroundStyle(.cyan)
                         .accessibilityLabel("Search matches at sampled moments \(times)")
                 }
                 Text(item.importedAt.formatted(date: .abbreviated, time: .omitted).uppercased())
-                    .font(.system(size: 9, weight: .medium, design: .rounded))
+                    .font(.system(.caption2, design: .rounded, weight: .medium))
                     .tracking(0.8)
                     .foregroundStyle(.cyan.opacity(0.75))
             }
@@ -251,16 +267,16 @@ private struct SampledFrameCard: View {
             .frame(width: 156, height: 108)
             .clipped()
             Text("\(frame.timeSeconds, format: .number.precision(.fractionLength(1))) sec")
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .font(.system(.caption, design: .rounded, weight: .semibold))
             if !frame.recognizedText.isEmpty {
                 Text(frame.recognizedText.replacingOccurrences(of: "\n", with: " "))
-                    .font(.system(size: 10, design: .rounded))
+                    .font(.system(.caption2, design: .rounded))
                     .lineLimit(3)
                     .foregroundStyle(.secondary)
             }
             if let description = frame.sceneDescription, !description.isEmpty {
                 Text(description)
-                    .font(.system(size: 10, design: .rounded))
+                    .font(.system(.caption2, design: .rounded))
                     .lineLimit(4)
                     .foregroundStyle(.secondary)
             }
@@ -269,14 +285,14 @@ private struct SampledFrameCard: View {
                     Label("Share frame", systemImage: "square.and.arrow.up")
                         .labelStyle(.iconOnly)
                         .frame(width: 36, height: 28)
-                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                        .font(.system(.caption2, design: .rounded, weight: .semibold))
                 }
                 .buttonStyle(.bordered)
                 .tint(.cyan)
                 .accessibilityLabel("Share sampled frame at \(frame.timeSeconds.formatted(.number.precision(.fractionLength(1)))) seconds")
 
                 Button(frame.sceneDescription == nil ? "Describe" : "Edit", systemImage: "sparkles", action: onDescribe)
-                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .font(.system(.caption2, design: .rounded, weight: .semibold))
                     .buttonStyle(.bordered)
                     .tint(.cyan)
                     .accessibilityLabel(frame.sceneDescription == nil ? "Describe frame at \(frame.timeSeconds.formatted(.number.precision(.fractionLength(1)))) seconds" : "Edit description for frame at \(frame.timeSeconds.formatted(.number.precision(.fractionLength(1)))) seconds")
@@ -360,7 +376,7 @@ private struct VideoFrameDescriptionEditor: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.cyan)
-                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !library.canModifyLibrary)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 .padding(18)
@@ -374,6 +390,7 @@ private struct VideoFrameDescriptionEditor: View {
             }
             .onDisappear { invalidateDraftRequest() }
         }
+        .protectsScreenshotScoutContent()
     }
 
     @MainActor

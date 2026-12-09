@@ -1,6 +1,7 @@
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
+import Foundation
 
 struct LibraryView: View {
     private enum MediaKind: String, CaseIterable {
@@ -18,6 +19,7 @@ struct LibraryView: View {
     @State private var inventoryDocument: InventoryExportDocument?
     @State private var isExportingInventory = false
     @State private var isPreparingInventoryExport = false
+    @State private var exportAfterPreview = false
 
     private let columns = [GridItem(.adaptive(minimum: 165), spacing: 14)]
 
@@ -95,6 +97,9 @@ struct LibraryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     hero
+                    if let storageMessage = library.storageMessage {
+                        storageWarningBanner(storageMessage)
+                    }
                     searchField
                     Picker("Media type", selection: $mediaKind) {
                         ForEach(MediaKind.allCases, id: \.self) { kind in
@@ -115,7 +120,12 @@ struct LibraryView: View {
             }
             .background(Color(red: 0.055, green: 0.065, blue: 0.09).ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(item: $presentedSheet) { presentation in
+            .sheet(item: $presentedSheet, onDismiss: {
+                if exportAfterPreview {
+                    exportAfterPreview = false
+                    isExportingInventory = true
+                }
+            }) { presentation in
                 switch presentation {
                 case .image(let item):
                     ImageDetailView(item: item)
@@ -133,6 +143,12 @@ struct LibraryView: View {
                     StorageReviewView()
                         .environmentObject(library)
                         .presentationDragIndicator(.visible)
+                case .inventoryExport(let data, let includeRecognizedDetails, _):
+                    InventoryExportPreview(data: data, includeRecognizedDetails: includeRecognizedDetails) {
+                        inventoryDocument = InventoryExportDocument(data: data)
+                        exportAfterPreview = true
+                    }
+                    .presentationDragIndicator(.visible)
                 }
             }
             .fileExporter(
@@ -183,6 +199,7 @@ struct LibraryView: View {
                 Text(library.errorMessage ?? "Please try selecting the image again.")
             }
         }
+        .protectsScreenshotScoutContent()
     }
 
     private var hero: some View {
@@ -190,11 +207,11 @@ struct LibraryView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("SCREENSHOT SCOUT")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .font(.system(.caption, design: .rounded, weight: .bold))
                         .tracking(2.1)
                         .foregroundStyle(Color.cyan.opacity(0.9))
                     Text("Your media,\nfindable again.")
-                        .font(.system(size: 34, weight: .bold, design: .rounded))
+                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
                         .tracking(-0.8)
                         .foregroundStyle(.white)
                 }
@@ -214,23 +231,23 @@ struct LibraryView: View {
                 if mediaKind == .images {
                     PhotosPicker(selection: $selectedItems, maxSelectionCount: 40, matching: .images) {
                         Label("Add images", systemImage: "plus")
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .font(.system(.footnote, design: .rounded, weight: .semibold))
                             .foregroundStyle(Color(red: 0.03, green: 0.10, blue: 0.13))
                             .padding(.horizontal, 14)
                             .padding(.vertical, 12)
                             .background(Color.cyan, in: Capsule())
                     }
-                    .disabled(library.isImporting || library.isImportingVideos)
+                    .disabled(!library.canModifyLibrary || library.isImporting || library.isImportingVideos)
                 } else {
                     PhotosPicker(selection: $selectedVideoItems, maxSelectionCount: 8, matching: .videos) {
                         Label("Add videos", systemImage: "plus")
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .font(.system(.footnote, design: .rounded, weight: .semibold))
                             .foregroundStyle(Color(red: 0.03, green: 0.10, blue: 0.13))
                             .padding(.horizontal, 14)
                             .padding(.vertical, 12)
                             .background(Color.cyan, in: Capsule())
                     }
-                    .disabled(library.isImporting || library.isImportingVideos)
+                    .disabled(!library.canModifyLibrary || library.isImporting || library.isImportingVideos)
                 }
             }
 
@@ -242,7 +259,7 @@ struct LibraryView: View {
                     }
                 } label: {
                     Label(isPreparingInventoryExport ? "Preparing…" : "Export inventory", systemImage: "square.and.arrow.up")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(.system(.caption, design: .rounded, weight: .semibold))
                         .foregroundStyle(.cyan)
                         .padding(.horizontal, 13)
                         .padding(.vertical, 10)
@@ -257,13 +274,13 @@ struct LibraryView: View {
 
                 Spacer(minLength: 8)
                 Text("JSON index only · no media copies")
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .font(.system(.caption2, design: .rounded, weight: .medium))
                     .foregroundStyle(.white.opacity(0.48))
             }
 
             Button { presentedSheet = .reviewQueue } label: {
                 Label("Review queue · \(library.reviewQueue.count)", systemImage: "tray.full")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .font(.system(.caption, design: .rounded, weight: .semibold))
                     .foregroundStyle(.cyan)
                     .padding(.horizontal, 13)
                     .padding(.vertical, 10)
@@ -273,7 +290,7 @@ struct LibraryView: View {
 
             Button { presentedSheet = .storageReview } label: {
                 Label("Review local storage", systemImage: "internaldrive")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .font(.system(.caption, design: .rounded, weight: .semibold))
                     .foregroundStyle(.cyan)
                     .padding(.horizontal, 13)
                     .padding(.vertical, 10)
@@ -322,8 +339,8 @@ struct LibraryView: View {
 
     private func stat(value: String, title: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.system(size: 20, weight: .bold, design: .rounded)).foregroundStyle(.white)
-            Text(title).font(.system(size: 9, weight: .bold, design: .rounded)).tracking(1.1).foregroundStyle(.white.opacity(0.5))
+            Text(value).font(.system(.title3, design: .rounded, weight: .bold)).foregroundStyle(.white)
+            Text(title).font(.system(.caption2, design: .rounded, weight: .bold)).tracking(1.1).foregroundStyle(.white.opacity(0.5))
         }
     }
 
@@ -335,7 +352,7 @@ struct LibraryView: View {
                 Image(systemName: "magnifyingglass").foregroundStyle(.cyan)
             }
             TextField("Search words, scenes, or labels", text: $searchText)
-                .font(.system(size: 15, design: .rounded))
+                .font(.system(.body, design: .rounded))
                 .foregroundStyle(.white)
                 .autocorrectionDisabled()
             if !searchText.isEmpty {
@@ -354,12 +371,12 @@ struct LibraryView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text(searchText.isEmpty ? "YOUR IMAGE LIBRARY" : "IMAGE SEARCH RESULTS")
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .font(.system(.caption, design: .rounded, weight: .bold))
                     .tracking(1.8)
                     .foregroundStyle(.white.opacity(0.58))
                 Spacer()
                 Text("\(filteredImages.count) ITEMS")
-                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .font(.system(.caption2, design: .rounded, weight: .semibold))
                     .tracking(1)
                     .foregroundStyle(.white.opacity(0.38))
             }
@@ -384,7 +401,8 @@ struct LibraryView: View {
                             .accessibilityLabel(accessibilityDescription(
                                 kind: "Image",
                                 labels: item.labels,
-                                recognizedText: item.recognizedText
+                                recognizedText: item.recognizedText,
+                                extra: FileManager.default.fileExists(atPath: library.imageURL(for: item).path) ? nil : "Private image copy unavailable"
                             ))
                             .accessibilityHint("Opens image details, the full recognized text, and review actions.")
                     }
@@ -401,10 +419,10 @@ struct LibraryView: View {
                 .frame(width: 76, height: 76)
                 .background(.cyan.opacity(0.1), in: Circle())
             Text("Start with a few screenshots")
-                .font(.system(size: 20, weight: .semibold, design: .rounded))
+                .font(.system(.title3, design: .rounded, weight: .semibold))
                 .foregroundStyle(.white)
             Text("Choose screenshots or photos to recognize their text, group visual labels, and search your private library.")
-                .font(.system(size: 14, design: .rounded))
+                .font(.system(.subheadline, design: .rounded))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(0.58))
                 .frame(maxWidth: 310)
@@ -419,12 +437,12 @@ struct LibraryView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text(searchText.isEmpty ? "YOUR VIDEO LIBRARY" : "VIDEO SEARCH RESULTS")
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .font(.system(.caption, design: .rounded, weight: .bold))
                     .tracking(1.8)
                     .foregroundStyle(.white.opacity(0.58))
                 Spacer()
                 Text("\(filteredVideos.count) ITEMS")
-                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .font(.system(.caption2, design: .rounded, weight: .semibold))
                     .tracking(1)
                     .foregroundStyle(.white.opacity(0.38))
             }
@@ -456,7 +474,10 @@ struct LibraryView: View {
                                 kind: "Video",
                                 labels: item.labels,
                                 recognizedText: item.recognizedText,
-                                extra: videoAccessibilityExtra(for: item)
+                                extra: [
+                                    videoAccessibilityExtra(for: item),
+                                    FileManager.default.fileExists(atPath: library.videoURL(for: item).path) ? nil : "Private video copy unavailable"
+                                ].compactMap { $0 }.joined(separator: ". ")
                             ))
                             .accessibilityHint("Opens the video and its sampled moments for review.")
                     }
@@ -473,10 +494,10 @@ struct LibraryView: View {
                 .frame(width: 76, height: 76)
                 .background(.cyan.opacity(0.1), in: Circle())
             Text("Find a moment inside your videos")
-                .font(.system(size: 20, weight: .semibold, design: .rounded))
+                .font(.system(.title3, design: .rounded, weight: .semibold))
                 .foregroundStyle(.white)
             Text("Select videos to scan a few frames for visible text and scene labels. Search results point to the video and sampled moments for your review.")
-                .font(.system(size: 14, design: .rounded))
+                .font(.system(.subheadline, design: .rounded))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(0.58))
                 .frame(maxWidth: 320)
@@ -485,6 +506,22 @@ struct LibraryView: View {
         .padding(.vertical, 42)
         .padding(.horizontal, 22)
         .background(.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 24))
+    }
+
+    private func storageWarningBanner(_ message: String) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Label("Library is read-only", systemImage: "lock.trianglebadge.exclamationmark")
+                .font(.headline)
+                .foregroundStyle(.orange)
+            Text(message)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 15))
+        .accessibilityElement(children: .combine)
     }
 
     private var errorPresented: Binding<Bool> {
@@ -499,8 +536,7 @@ struct LibraryView: View {
                 let data = try await library.makeInventoryExport(
                     includeRecognizedDetails: includeRecognizedDetails
                 )
-                inventoryDocument = InventoryExportDocument(data: data)
-                isExportingInventory = true
+                presentedSheet = .inventoryExport(data: data, includeRecognizedDetails: includeRecognizedDetails, id: UUID())
             } catch {
                 library.errorMessage = error.localizedDescription
             }
@@ -514,6 +550,7 @@ private enum LibraryPresentation: Identifiable {
     case video(IndexedVideo)
     case reviewQueue
     case storageReview
+    case inventoryExport(data: Data, includeRecognizedDetails: Bool, id: UUID)
 
     var id: String {
         switch self {
@@ -521,7 +558,68 @@ private enum LibraryPresentation: Identifiable {
         case .video(let item): "video:\(item.id.uuidString)"
         case .reviewQueue: "review-queue"
         case .storageReview: "storage-review"
+        case .inventoryExport(_, _, let id): "inventory-export:\(id.uuidString)"
         }
+    }
+}
+
+private struct InventoryExportPreview: View {
+    @Environment(\.dismiss) private var dismiss
+    let data: Data
+    let includeRecognizedDetails: Bool
+    let onSave: () -> Void
+
+    private var jsonText: String { String(data: data, encoding: .utf8) ?? "The JSON preview could not be decoded." }
+    private var visiblePreview: String { String(jsonText.prefix(8_000)) }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 15) {
+                    Label("Review inventory export", systemImage: "doc.text.magnifyingglass")
+                        .font(.headline)
+                    Text(includeRecognizedDetails
+                         ? "This JSON contains asset identifiers, import dates, sizes, hashes, review-queue entries, OCR text, Vision labels, scene descriptions, and sampled-frame details."
+                         : "This JSON contains asset identifiers, import dates, sizes, hashes, frame counts, and review-queue entries. It excludes OCR text, Vision labels, and scene descriptions.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("The export contains no image, video, or frame files. Recognized text can include private content visible in your media.")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.orange)
+                    Text(visiblePreview)
+                        .font(.system(.caption, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
+                        .privacySensitive()
+                    if jsonText.count > visiblePreview.count {
+                        Text("Showing the first 8,000 characters. The saved file will contain the complete inventory described above.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    Button {
+                        onSave()
+                        dismiss()
+                    } label: {
+                        Label("Continue to Save JSON", systemImage: "square.and.arrow.down")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.cyan)
+                }
+                .padding(18)
+            }
+            .navigationTitle("Export preview")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+        }
+        .protectsScreenshotScoutContent()
     }
 }
 
@@ -563,16 +661,16 @@ private struct ImageCard: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(item.labels.prefix(2).joined(separator: " · ").capitalized.isEmpty ? "Image" : item.labels.prefix(2).joined(separator: " · ").capitalized)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .font(.system(.footnote, design: .rounded, weight: .semibold))
                     .lineLimit(1)
                     .foregroundStyle(.white)
                 Text(item.recognizedText.isEmpty ? "No visible text" : item.recognizedText.replacingOccurrences(of: "\n", with: " "))
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.system(.caption, design: .rounded))
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                     .foregroundStyle(.white.opacity(0.56))
                 Text(item.importedAt.formatted(date: .abbreviated, time: .omitted).uppercased())
-                    .font(.system(size: 9, weight: .medium, design: .rounded))
+                    .font(.system(.caption2, design: .rounded, weight: .medium))
                     .tracking(0.8)
                     .foregroundStyle(.cyan.opacity(0.75))
             }

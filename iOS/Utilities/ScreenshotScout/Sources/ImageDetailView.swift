@@ -27,6 +27,12 @@ struct ImageDetailView: View {
                             .scaledToFit()
                             .frame(maxWidth: .infinity)
                             .clipShape(RoundedRectangle(cornerRadius: 20))
+                    } else {
+                        ContentUnavailableView(
+                            "Private image copy unavailable",
+                            systemImage: "photo.badge.exclamationmark",
+                            description: Text("Recognized text and labels remain available. Remove this library entry, then select the original from Photos again to restore a local copy.")
+                        )
                     }
 
                     sceneDescriptionSection
@@ -46,7 +52,7 @@ struct ImageDetailView: View {
                             Text("No visible text was found in this image.").font(.subheadline).foregroundStyle(.secondary)
                         } else {
                             Text(item.recognizedText)
-                                .font(.system(size: 15, design: .rounded))
+                                .font(.system(.body, design: .rounded))
                                 .foregroundStyle(.primary)
                                 .textSelection(.enabled)
                         }
@@ -66,6 +72,7 @@ struct ImageDetailView: View {
                     }
                     .buttonStyle(.bordered)
                     .tint(.cyan)
+                    .disabled(!library.canModifyLibrary)
 
                     similarImages(for: item)
 
@@ -86,6 +93,7 @@ struct ImageDetailView: View {
                         Button(role: .destructive) { confirmRemoval = true } label: {
                             Label("Remove local copy", systemImage: "trash")
                         }
+                        .disabled(!library.canModifyLibrary)
                     } label: {
                         Image(systemName: "ellipsis.circle")
                     }
@@ -119,13 +127,14 @@ struct ImageDetailView: View {
                 Text(sceneDescriptionError ?? "Try again or enter a description yourself.")
             }
         }
+        .protectsScreenshotScoutContent()
     }
 
     private var sceneDescriptionSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             sectionTitle("SEARCH DESCRIPTION", symbol: "text.magnifyingglass")
             Text("Add a short description to make this image easier to find. Review and edit model suggestions before saving.")
-                .font(.system(size: 12, design: .rounded))
+                .font(.system(.caption, design: .rounded))
                 .foregroundStyle(.secondary)
 
             if canDescribeOnDevice {
@@ -144,15 +153,15 @@ struct ImageDetailView: View {
                 }
                 .buttonStyle(.bordered)
                 .tint(.cyan)
-                .disabled(isDescribingOnDevice)
+                .disabled(isDescribingOnDevice || !library.canModifyLibrary)
             } else {
                 Text("Automatic descriptions require iOS 27, Apple Intelligence, and an available on-device model with image support.")
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.system(.caption, design: .rounded))
                     .foregroundStyle(.secondary)
             }
 
             TextEditor(text: sceneDescriptionBinding)
-                .font(.system(size: 14, design: .rounded))
+                .font(.system(.subheadline, design: .rounded))
                 .frame(minHeight: 88)
                 .scrollContentBackground(.hidden)
                 .padding(8)
@@ -165,13 +174,15 @@ struct ImageDetailView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(.cyan)
                 .disabled(sceneDescriptionDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                          || sceneDescriptionDraft.trimmingCharacters(in: .whitespacesAndNewlines) == savedSceneDescription)
+                          || sceneDescriptionDraft.trimmingCharacters(in: .whitespacesAndNewlines) == savedSceneDescription
+                          || !library.canModifyLibrary)
 
                 if savedSceneDescription != nil {
                     Button("Clear", role: .destructive) {
                         clearSceneDescription()
                     }
                     .buttonStyle(.bordered)
+                    .disabled(!library.canModifyLibrary)
                 }
             }
         }
@@ -259,14 +270,14 @@ struct ImageDetailView: View {
                 Spacer()
                 if library.isFindingSimilar && library.similarityTargetID == item.id {
                     Button("Cancel") { library.cancelSimilaritySearch() }
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(.system(.caption, design: .rounded, weight: .semibold))
                         .foregroundStyle(.cyan)
                 } else {
                     Button {
                         Task { await library.findSimilar(to: item) }
                     } label: {
                         Text(library.similarityTargetID == item.id ? "Refresh" : "Find")
-                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .font(.system(.caption, design: .rounded, weight: .semibold))
                             .foregroundStyle(.cyan)
                     }
                     .disabled(library.isFindingSimilar || library.images.count < 2)
@@ -274,7 +285,7 @@ struct ImageDetailView: View {
             }
 
             Text("Vision ranks local images by visual similarity. Review each suggestion yourself; none are removed automatically.")
-                .font(.system(size: 12, design: .rounded))
+                .font(.system(.caption, design: .rounded))
                 .foregroundStyle(.secondary)
 
             if library.similarityTargetID == item.id {
@@ -310,7 +321,7 @@ struct ImageDetailView: View {
 
     private func sectionTitle(_ title: String, symbol: String) -> some View {
         Label(title, systemImage: symbol)
-            .font(.system(size: 11, weight: .bold, design: .rounded))
+            .font(.system(.caption, design: .rounded, weight: .bold))
             .tracking(1.1)
             .foregroundStyle(.secondary)
     }
@@ -334,7 +345,7 @@ private struct ClosestImageCard: View {
             .frame(width: 118, height: 92)
             .clipped()
             Text("Suggestion \(rank)")
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .font(.system(.caption, design: .rounded, weight: .semibold))
                 .foregroundStyle(.primary)
                 .lineLimit(1)
         }
@@ -349,7 +360,7 @@ private struct FlowLabels: View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), alignment: .leading)], alignment: .leading, spacing: 8) {
             ForEach(labels, id: \.self) { label in
                 Text(label.capitalized)
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .font(.system(.caption, design: .rounded, weight: .medium))
                     .padding(.horizontal, 11)
                     .padding(.vertical, 8)
                     .background(Color.cyan.opacity(0.13), in: Capsule())
