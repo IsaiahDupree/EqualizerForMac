@@ -28,7 +28,7 @@ targets:
         INFOPLIST_KEY_NSHealthShareUsageDescription: Read completed workouts and the heart-rate or cycling-power zone summaries that HealthKit makes available.
         INFOPLIST_KEY_NSHealthUpdateUsageDescription: ZoneTrace displays workout and training zone records you choose to share. It does not add or change any Health data.
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
-        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
     dependencies:
       - sdk: HealthKit.framework
 schemes:
