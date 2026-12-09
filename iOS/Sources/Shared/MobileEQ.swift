@@ -15,7 +15,7 @@ enum MobileEQ {
     static let frequencyRange: ClosedRange<Float> = 20...20_000
     static let gainRange: ClosedRange<Float> = -24...24
     static let qualityRange: ClosedRange<Float> = 0.1...18
-    static let preampRange: ClosedRange<Float> = -24...6
+    static let preampRange: ClosedRange<Float> = -24...12
     static let initialBandCount = Presets.isoCenters.count
     static let maximumBandCount = 32
     static let filterTypes: [FilterType] = [.peaking, .lowShelf, .highShelf, .lowPass, .highPass, .notch, .bandPass, .allPass]

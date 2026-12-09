@@ -117,6 +117,8 @@ targets:
     deploymentTarget: "14.4"
     sources:
       - Tests
+      - path: iOS/Tests/Fixtures/browser-exported-mac-preset.json
+        buildPhase: resources
     dependencies:
       - target: SonanceEQ
     settings:

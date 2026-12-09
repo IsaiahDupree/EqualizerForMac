@@ -21,6 +21,16 @@ final class AudioUnitIntegrationTests: XCTestCase {
     }
 
     @MainActor
+    func testMacMaximumPreampIsRenderedWithoutClamping() async throws {
+        let effect = try await installedEffect()
+        let parameter = try XCTUnwrap(effect.auAudioUnit.parameterTree?.parameter(withAddress: MobileEQ.preampAddress))
+        XCTAssertEqual(parameter.maxValue, 12)
+        parameter.value = 12
+        let stream = try RenderStream(effect: effect, frequencies: [1_000])
+        XCTAssertEqual(try stream.measure()[0], 12, accuracy: 0.4)
+    }
+
+    @MainActor
     func testExpiredTrialPassesAudioThroughAndActiveTrialRestoresProcessing() async throws {
         let effect = try await installedEffect()
         let gain = try XCTUnwrap(effect.auAudioUnit.parameterTree?.parameter(withAddress: MobileEQ.address(.gain, band: 5)))

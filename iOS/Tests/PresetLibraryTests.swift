@@ -2,6 +2,15 @@ import XCTest
 @testable import SonanceEQiOS
 
 final class PresetLibraryTests: XCTestCase {
+    func testMacMaximumPreampAndPhoneMaximumQRemainPortable() throws {
+        let preset = PresetFile(name: "Portable range", preampDb: 12,
+                                bands: [EQBand(frequency: 1_000, gain: 0, q: 18, type: .peaking)])
+        let settings = try MobileEQSettings(preset: preset)
+        XCTAssertEqual(settings.preamp, 12)
+        XCTAssertEqual(settings.bands.first?.q, 18)
+        XCTAssertTrue(settings.isValid)
+    }
+
     @MainActor
     func testBrowserExportedMacCollectionKeepsDifferentSideCurves() throws {
         // This collection was encoded by the Mac model, imported and exported

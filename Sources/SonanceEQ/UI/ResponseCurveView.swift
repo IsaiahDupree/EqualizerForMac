@@ -113,7 +113,7 @@ struct ResponseCurveView: View {
                 } else {
                     HStack(spacing: 4) {
                         Text("Q").font(.caption2).foregroundStyle(.secondary)
-                        Slider(value: bind(\.q, id: id, fallback: band.q), in: 0.1...10)
+                        Slider(value: bind(\.q, id: id, fallback: band.q), in: 0.1...18)
                         Text(String(format: "%.2f", locale: Locale.current, band.q))
                             .font(.caption2.monospaced()).frame(width: 32)
                     }

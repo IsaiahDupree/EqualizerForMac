@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @Bindable var app: AppState
     @State private var showingBrowser = false
+    @State private var showingUserPresets = false
     @State private var showingPaywall = false
     @State private var showingMixer = false
     @State private var showingRecorder = false
@@ -38,6 +39,7 @@ struct ContentView: View {
         .padding(22)
         .frame(minWidth: 560, idealWidth: 680, maxWidth: 760)
         .sheet(isPresented: $showingBrowser) { PresetBrowserView(app: app) }
+        .sheet(isPresented: $showingUserPresets) { UserPresetLibraryView(app: app) }
         .sheet(isPresented: $showingPaywall) { ProPaywallSheet(app: app) }
         .sheet(isPresented: $showingMixer) { MixerView(app: app) }
         .sheet(isPresented: $showingRecorder) { RecorderView(app: app) }
@@ -199,7 +201,7 @@ struct ContentView: View {
             Text("Preamp").font(.caption).frame(minWidth: 56, idealWidth: 100, alignment: .leading)
             Slider(
                 value: Binding(get: { app.preampDb }, set: { app.preampDb = $0; app.pushSettings() }),
-                in: -12...12
+                in: -24...12
             )
             Text(String(format: "%+.1f dB", locale: Locale.current, app.preampDb))
                 .font(.system(size: 11, design: .monospaced))
@@ -273,6 +275,8 @@ struct ContentView: View {
     private var footer: some View {
         HStack {
             Button("Reset") { app.resetFlat() }
+                .controlSize(.small)
+            Button("My Presets…") { requirePro(.importExport) { showingUserPresets = true } }
                 .controlSize(.small)
             Button("Import…") { requirePro(.importExport) { app.importPreset() } }
                 .controlSize(.small)

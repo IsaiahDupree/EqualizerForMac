@@ -2,6 +2,15 @@
 
 ## Release blockers identified on 2026-12-09
 
+- Build 45 aligns the portable preamp range to -24...+12 dB and the Mac Q
+  control to 0.1...18. The signed simulator run passed 13 audio-unit and 8
+  preset-library tests, including measured +12 dB processing; the Mac library,
+  app-state and preset tests also passed. Device signing remains blocked.
+- The Mac source now includes a named preset library for saving, loading,
+  deleting, and importing/exporting individual presets or collections. The
+  Mac model and app-state checks passed, including the actual browser-exported
+  collection and protection against overwriting a corrupt library. The new Mac
+  sheet has not yet been visually exercised or shipped.
 - Build 44 corrects iPhone preset deduplication to compare the full portable
   preset, including Side curve and phase mode. Seven simulator preset-library
   tests passed, including import of the real browser-exported Mac collection,

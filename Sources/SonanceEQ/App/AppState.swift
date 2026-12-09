@@ -294,14 +294,29 @@ final class AppState {
     // Dev builds use AppKit panels directly (not sandboxed). The Mac App Store build will swap these
     // for SwiftUI `.fileExporter`/`.fileImporter` so file access works under the sandbox.
 
+    func portablePreset(named name: String) -> PresetFile {
+        PresetFile(name: name, preampDb: preampDb, bands: bands,
+                   sideBands: sideBands, midSideEnabled: midSideEnabled,
+                   linearPhaseEnabled: linearPhase)
+    }
+
+    func applyPortablePreset(_ file: PresetFile) throws {
+        try UserPresetLibrary.validate(file)
+        bands = file.eqBands()
+        sideBands = file.eqSideBands() ?? Presets.flat
+        preampDb = file.preampDb
+        midSideEnabled = file.midSideEnabled ?? false
+        linearPhase = file.linearPhaseEnabled ?? false
+        activePresetName = file.name
+        pushSettings()
+    }
+
     func exportCurrentPreset() {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.json]
         panel.nameFieldStringValue = "\(activePresetName ?? "My EQ").sonanceeq.json"
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        let file = PresetFile(name: activePresetName ?? "My EQ", preampDb: preampDb, bands: bands,
-                              sideBands: sideBands, midSideEnabled: midSideEnabled,
-                              linearPhaseEnabled: linearPhase)
+        let file = portablePreset(named: activePresetName ?? "My EQ")
         do {
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -337,16 +352,7 @@ final class AppState {
             } else {
                 file = try decoder.decode(PresetFile.self, from: data)
             }
-            guard file.app == "SonanceEQ", file.version == 1 else { throw CocoaError(.fileReadCorruptFile) }
-            let imported = file.eqBands()
-            let importedSide = file.eqSideBands() ?? Presets.flat
-            bands = imported
-            sideBands = importedSide
-            preampDb = file.preampDb
-            midSideEnabled = file.midSideEnabled ?? false
-            linearPhase = file.linearPhaseEnabled ?? false
-            activePresetName = file.name
-            pushSettings()
+            try applyPortablePreset(file)
         } catch {
             errorMessage = EQText.string("Import failed: not a Sonance EQ preset.")
         }
