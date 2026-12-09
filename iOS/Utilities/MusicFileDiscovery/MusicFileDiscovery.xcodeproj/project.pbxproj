@@ -7,8 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		053523D2E496F16ECE4925A1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6996595AB390214804DD43CF /* PrivacyInfo.xcprivacy */; };
 		6D6C02322420A93AA938B3BD /* MusicFileDiscoveryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC9C9329A9E308DEF9A3C3F /* MusicFileDiscoveryApp.swift */; };
 		703EC337E76657696A35AA3B /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2A05434D52AC98B6769D4BDD /* AppIntents.framework */; };
+		82BB6DDE3ADC10CEE2EC4A77 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 229834E1125C8B8230D92F2C /* Assets.xcassets */; };
 		8C499C40B1B1FB5488E9E2AC /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 014DD31168B2C417C80AE3DF /* UniformTypeIdentifiers.framework */; };
 		9A2D7EB8D8A38EDC19F77A12 /* MusicDiscoveryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93994D381B2C4A39D4C5B278 /* MusicDiscoveryView.swift */; };
 		9B900CA8860700634454E47F /* MusicDiscoveryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC3EC82678654EF4F41F25A /* MusicDiscoveryModels.swift */; };
@@ -20,9 +22,11 @@
 
 /* Begin PBXFileReference section */
 		014DD31168B2C417C80AE3DF /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
+		229834E1125C8B8230D92F2C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2A05434D52AC98B6769D4BDD /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		30E9FD2872F761EF0F62AA4F /* MusicDiscoveryAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicDiscoveryAppIntents.swift; sourceTree = "<group>"; };
 		61A5D90FD65D5FB8CD9EEA90 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		6996595AB390214804DD43CF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		8AC9C9329A9E308DEF9A3C3F /* MusicFileDiscoveryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicFileDiscoveryApp.swift; sourceTree = "<group>"; };
 		93994D381B2C4A39D4C5B278 /* MusicDiscoveryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicDiscoveryView.swift; sourceTree = "<group>"; };
 		9E7D65FD9D5B0E8635BC99C7 /* MusicFileDiscovery.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MusicFileDiscovery.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -77,10 +81,12 @@
 		C1834818D82A36D52C9B6B84 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				229834E1125C8B8230D92F2C /* Assets.xcassets */,
 				30E9FD2872F761EF0F62AA4F /* MusicDiscoveryAppIntents.swift */,
 				DAC3EC82678654EF4F41F25A /* MusicDiscoveryModels.swift */,
 				93994D381B2C4A39D4C5B278 /* MusicDiscoveryView.swift */,
 				8AC9C9329A9E308DEF9A3C3F /* MusicFileDiscoveryApp.swift */,
+				6996595AB390214804DD43CF /* PrivacyInfo.xcprivacy */,
 				E1C606302D7898DFE21D19F1 /* TuneIndexPrivacyCover.swift */,
 			);
 			path = Sources;
@@ -94,6 +100,7 @@
 			buildConfigurationList = 6A8635BCC099F96B63932960 /* Build configuration list for PBXNativeTarget "MusicFileDiscovery" */;
 			buildPhases = (
 				54F9A6C44975A68C877B1EDE /* Sources */,
+				E833B267F05C88B606878498 /* Resources */,
 				C86E1A648398B5D88DF7C717 /* Frameworks */,
 			);
 			buildRules = (
@@ -136,6 +143,18 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E833B267F05C88B606878498 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				82BB6DDE3ADC10CEE2EC4A77 /* Assets.xcassets in Resources */,
+				053523D2E496F16ECE4925A1 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		54F9A6C44975A68C877B1EDE /* Sources */ = {
@@ -200,7 +219,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -307,7 +326,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

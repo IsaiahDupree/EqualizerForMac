@@ -12,6 +12,7 @@
 		14D8B90FB28E5BBCD9E9B187 /* ScreenshotScoutApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BF5A4D000AA0B891A0F3C6D /* ScreenshotScoutApp.swift */; };
 		1AAB9E085D8702E16C38EC39 /* LibraryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 277A13DB6337242469455F32 /* LibraryModels.swift */; };
 		1D7937DAD51427FBFA9DD686 /* FoundationModelsImageDescriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1321C501322D86991D47FCD1 /* FoundationModelsImageDescriber.swift */; };
+		29BE6D5291854CA1B86AC53C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 38E6284EBD9CF09EE5AE7FCD /* PrivacyInfo.xcprivacy */; };
 		2FA00983C2ACA76BF62268FF /* ImageDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE0D9EAFB847956566C6F498 /* ImageDetailView.swift */; };
 		360AF56ABF4BC91AC1391F12 /* Vision.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 04B9BDA70B235296E8F36ED2 /* Vision.framework */; };
 		39969463C7A74E73C2E6BC9E /* ImportedVideo.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F14751ECDE7DD1FCBD57A0 /* ImportedVideo.swift */; };
@@ -24,6 +25,7 @@
 		7DE64604373208FC9AB1B722 /* VideoViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A82E59B1F23EF9F7568F7574 /* VideoViews.swift */; };
 		99F512FDDDE671A3DD4C0F49 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 924B814D799C77FC81B186D3 /* UniformTypeIdentifiers.framework */; };
 		9A744D2B5DE0658635ABEA2F /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C3E771DA1401E79645EFE63 /* LibraryView.swift */; };
+		A945080443793414D668C785 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F6A3D0D35179A1E717204DE2 /* Assets.xcassets */; };
 		B9691BF003B2A6AA5630B556 /* ScreenshotScoutPrivacyCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28F68E85102B50A13168CAEC /* ScreenshotScoutPrivacyCover.swift */; };
 /* End PBXBuildFile section */
 
@@ -34,6 +36,7 @@
 		277A13DB6337242469455F32 /* LibraryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryModels.swift; sourceTree = "<group>"; };
 		28F68E85102B50A13168CAEC /* ScreenshotScoutPrivacyCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotScoutPrivacyCover.swift; sourceTree = "<group>"; };
 		2BF5A4D000AA0B891A0F3C6D /* ScreenshotScoutApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotScoutApp.swift; sourceTree = "<group>"; };
+		38E6284EBD9CF09EE5AE7FCD /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		590BF48AB0064BB0474756AD /* ImageIO.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ImageIO.framework; path = System/Library/Frameworks/ImageIO.framework; sourceTree = SDKROOT; };
 		7C3E771DA1401E79645EFE63 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
 		924B814D799C77FC81B186D3 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
@@ -48,6 +51,7 @@
 		DE211453D7F737F974B248B4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		E0F14751ECDE7DD1FCBD57A0 /* ImportedVideo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportedVideo.swift; sourceTree = "<group>"; };
 		E437A9347576093DE029D564 /* StorageReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageReviewView.swift; sourceTree = "<group>"; };
+		F6A3D0D35179A1E717204DE2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -78,6 +82,7 @@
 		39A8637FC2B5EE6845DCA001 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				F6A3D0D35179A1E717204DE2 /* Assets.xcassets */,
 				1321C501322D86991D47FCD1 /* FoundationModelsImageDescriber.swift */,
 				BE0D9EAFB847956566C6F498 /* ImageDetailView.swift */,
 				E0F14751ECDE7DD1FCBD57A0 /* ImportedVideo.swift */,
@@ -86,6 +91,7 @@
 				7C3E771DA1401E79645EFE63 /* LibraryView.swift */,
 				96E59CCB6D652C785B0F395D /* LocalImageAnalyzer.swift */,
 				C4C6BDD061BDE9A44F95ACEB /* LocalVideoAnalyzer.swift */,
+				38E6284EBD9CF09EE5AE7FCD /* PrivacyInfo.xcprivacy */,
 				C708FF60DCB44C0F16759526 /* ReviewQueueView.swift */,
 				AA86A5DDB77B4E53090309A7 /* ScreenshotLibrary.swift */,
 				2BF5A4D000AA0B891A0F3C6D /* ScreenshotScoutApp.swift */,
@@ -124,6 +130,7 @@
 			buildConfigurationList = 6377D2972E899DA38E83A177 /* Build configuration list for PBXNativeTarget "ScreenshotScout" */;
 			buildPhases = (
 				47CBD05B44F454E7A2AB2F3D /* Sources */,
+				F1F91B3A2BE4BA24A6BA328F /* Resources */,
 				12F938D5346D2DED9BBC7128 /* Frameworks */,
 			);
 			buildRules = (
@@ -166,6 +173,18 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F1F91B3A2BE4BA24A6BA328F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A945080443793414D668C785 /* Assets.xcassets in Resources */,
+				29BE6D5291854CA1B86AC53C /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		47CBD05B44F454E7A2AB2F3D /* Sources */ = {
@@ -238,7 +257,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -343,7 +362,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

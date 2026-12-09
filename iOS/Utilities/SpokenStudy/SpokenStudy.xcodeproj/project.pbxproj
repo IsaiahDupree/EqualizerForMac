@@ -9,10 +9,12 @@
 /* Begin PBXBuildFile section */
 		0158E4F75A2E0F7DB829B3D6 /* SpokenStudyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 586289FDCC16D8F6EEB1C5E3 /* SpokenStudyApp.swift */; };
 		0DBA31471B6589FB9E3D8867 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 35CACD703B8DCF5B272A008E /* UniformTypeIdentifiers.framework */; };
+		2097EF36575F0C9F2F43063B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A43FF4601F0494D00DC20E2A /* PrivacyInfo.xcprivacy */; };
 		2AA1D0C29B8C3FACED9C96B9 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8CB724D6EC8EE2427974485B /* AppIntents.framework */; };
 		58E5704E1973EF685CBF165F /* AVFAudio.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 679EC174570D2C1887EACB4C /* AVFAudio.framework */; };
 		69BA268D5AC466446B1788F5 /* SpokenStudyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B27E7F4DB295BFC198E6783 /* SpokenStudyModels.swift */; };
 		7CE10E0BAB74AE76D32E7DBC /* SpokenStudyPrivacyCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 391F1EFC52CCCD1F77B9D2B3 /* SpokenStudyPrivacyCover.swift */; };
+		B5E50076C5A627478B7BD48B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5504D8456C054886B73A6E76 /* Assets.xcassets */; };
 		BF5EF0E2B70DF02F208083C9 /* SpokenStudySummarizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17A2862483E0B270A74D9584 /* SpokenStudySummarizer.swift */; };
 		C0A377C1768B1CBCB0FB27D0 /* SpokenStudyAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BD12D91D7FF2DE338B4F4EC /* SpokenStudyAppIntents.swift */; };
 		DF917332D314DBD097C772BC /* SpokenStudyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A054932FD192EB38656FABE /* SpokenStudyView.swift */; };
@@ -25,6 +27,7 @@
 		35CACD703B8DCF5B272A008E /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
 		391F1EFC52CCCD1F77B9D2B3 /* SpokenStudyPrivacyCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenStudyPrivacyCover.swift; sourceTree = "<group>"; };
 		3B27E7F4DB295BFC198E6783 /* SpokenStudyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenStudyModels.swift; sourceTree = "<group>"; };
+		5504D8456C054886B73A6E76 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		586289FDCC16D8F6EEB1C5E3 /* SpokenStudyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenStudyApp.swift; sourceTree = "<group>"; };
 		679EC174570D2C1887EACB4C /* AVFAudio.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFAudio.framework; path = System/Library/Frameworks/AVFAudio.framework; sourceTree = SDKROOT; };
 		6BD12D91D7FF2DE338B4F4EC /* SpokenStudyAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenStudyAppIntents.swift; sourceTree = "<group>"; };
@@ -32,6 +35,7 @@
 		7A054932FD192EB38656FABE /* SpokenStudyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenStudyView.swift; sourceTree = "<group>"; };
 		8CB724D6EC8EE2427974485B /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		9F95705E6392FB39954B88AD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A43FF4601F0494D00DC20E2A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C3A19A9135B47B4AA3D48B87 /* SpokenStudy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SpokenStudy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CEC730BFEB9B4C7D1B51D263 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
@@ -55,7 +59,9 @@
 		249D480F73C3162047AA2C1E /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				5504D8456C054886B73A6E76 /* Assets.xcassets */,
 				9F95705E6392FB39954B88AD /* Info.plist */,
+				A43FF4601F0494D00DC20E2A /* PrivacyInfo.xcprivacy */,
 				586289FDCC16D8F6EEB1C5E3 /* SpokenStudyApp.swift */,
 				6BD12D91D7FF2DE338B4F4EC /* SpokenStudyAppIntents.swift */,
 				3B27E7F4DB295BFC198E6783 /* SpokenStudyModels.swift */,
@@ -103,6 +109,7 @@
 			buildConfigurationList = 6FC21138BD34182EA726EB59 /* Build configuration list for PBXNativeTarget "SpokenStudy" */;
 			buildPhases = (
 				B22DFD0DA42F541437F023C8 /* Sources */,
+				5D435720E657CF19FBE1D853 /* Resources */,
 				E1D4DFA31FF64B09EF09B9E6 /* Frameworks */,
 			);
 			buildRules = (
@@ -145,6 +152,18 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5D435720E657CF19FBE1D853 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B5E50076C5A627478B7BD48B /* Assets.xcassets in Resources */,
+				2097EF36575F0C9F2F43063B /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		B22DFD0DA42F541437F023C8 /* Sources */ = {
@@ -232,7 +251,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -319,7 +338,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

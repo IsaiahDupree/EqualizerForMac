@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		125C2F3F71A08A6D0B6D186D /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2EC24DE057D021E6B50FB13B /* UniformTypeIdentifiers.framework */; };
+		1626BE8E7295F2798EE039C1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 664B5AD08912E1B554063648 /* Assets.xcassets */; };
 		249288217005A7E7E51D59A6 /* VideoStudyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98E172E93030E8FC960B2367 /* VideoStudyStore.swift */; };
 		330BDB4DDD3DBF3CA46E589D /* VideoStudyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B36266D582D038C25ECDF0 /* VideoStudyViews.swift */; };
 		3393F426E98E30E25CC362ED /* VideoStudyExportReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5A6D0BF51C246A96650F4E /* VideoStudyExportReviewView.swift */; };
@@ -16,6 +17,7 @@
 		B7B30A244948BAA8E70A2F53 /* VideoStudyPrivacyCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57CFABEF0C4995124A731974 /* VideoStudyPrivacyCover.swift */; };
 		B93FBCB70F320DE3CEE6B20C /* VideoStudyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65B83BB5C7719899E6AB5651 /* VideoStudyModels.swift */; };
 		BD645486143FB4E3D2479F7D /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0B5720C51096B8C567CE3525 /* AppIntents.framework */; };
+		C5EF5B3BD1A345BB5071C5ED /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DACB6BA6A691C5B41DA9CC17 /* PrivacyInfo.xcprivacy */; };
 		C8DB1BC1B0DFBB8D19CA5E56 /* VideoStudyAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E989066658CF8535F3A65660 /* VideoStudyAppIntents.swift */; };
 		D45B41938FC4B8A75F292E23 /* AVKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DA560B0E5111A8E2BD193BD1 /* AVKit.framework */; };
 		F98D200FFFE5AD9F706230E6 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EA5915B199FF8333BE955019 /* AVFoundation.framework */; };
@@ -26,10 +28,12 @@
 		2EC24DE057D021E6B50FB13B /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
 		57CFABEF0C4995124A731974 /* VideoStudyPrivacyCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoStudyPrivacyCover.swift; sourceTree = "<group>"; };
 		65B83BB5C7719899E6AB5651 /* VideoStudyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoStudyModels.swift; sourceTree = "<group>"; };
+		664B5AD08912E1B554063648 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		8ABE37C748D474FA1E42C699 /* VideoStudyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoStudyApp.swift; sourceTree = "<group>"; };
 		98E172E93030E8FC960B2367 /* VideoStudyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoStudyStore.swift; sourceTree = "<group>"; };
 		D1B36266D582D038C25ECDF0 /* VideoStudyViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoStudyViews.swift; sourceTree = "<group>"; };
 		DA560B0E5111A8E2BD193BD1 /* AVKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVKit.framework; path = System/Library/Frameworks/AVKit.framework; sourceTree = SDKROOT; };
+		DACB6BA6A691C5B41DA9CC17 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		DE5A6D0BF51C246A96650F4E /* VideoStudyExportReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoStudyExportReviewView.swift; sourceTree = "<group>"; };
 		E989066658CF8535F3A65660 /* VideoStudyAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoStudyAppIntents.swift; sourceTree = "<group>"; };
 		EA5915B199FF8333BE955019 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
@@ -76,6 +80,8 @@
 		A90C0DA55D81D2399B822AF5 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				664B5AD08912E1B554063648 /* Assets.xcassets */,
+				DACB6BA6A691C5B41DA9CC17 /* PrivacyInfo.xcprivacy */,
 				8ABE37C748D474FA1E42C699 /* VideoStudyApp.swift */,
 				E989066658CF8535F3A65660 /* VideoStudyAppIntents.swift */,
 				DE5A6D0BF51C246A96650F4E /* VideoStudyExportReviewView.swift */,
@@ -104,6 +110,7 @@
 			buildConfigurationList = C83346119222BF0D80A6F483 /* Build configuration list for PBXNativeTarget "VideoStudy" */;
 			buildPhases = (
 				4D394FFD99FA8B854A32E5AD /* Sources */,
+				689F5983E6C8C75A899F4EC5 /* Resources */,
 				D609E37631E3ED88BF0FBA6B /* Frameworks */,
 			);
 			buildRules = (
@@ -146,6 +153,18 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		689F5983E6C8C75A899F4EC5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1626BE8E7295F2798EE039C1 /* Assets.xcassets in Resources */,
+				C5EF5B3BD1A345BB5071C5ED /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		4D394FFD99FA8B854A32E5AD /* Sources */ = {
@@ -218,7 +237,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -299,7 +318,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

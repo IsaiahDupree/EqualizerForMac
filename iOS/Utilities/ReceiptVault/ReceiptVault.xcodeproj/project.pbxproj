@@ -12,6 +12,8 @@
 		276BA0C7022D70EC9324FB86 /* ReceiptVaultViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 990698CC26F58F3669D23450 /* ReceiptVaultViews.swift */; };
 		285434241F5C35CCD8CACAD6 /* PhotosUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 02930B176CBC82BA472CC727 /* PhotosUI.framework */; };
 		35FBBE5EB76AD448AF39A438 /* PDFKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EC207CB2819EBE069781CFFD /* PDFKit.framework */; };
+		374B145C2F7FDD48C87FE989 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BB820DB3ABAC320344434671 /* Assets.xcassets */; };
+		8112E079E9E417E8AA37CC72 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1C4F77FB487925CF33298C1B /* PrivacyInfo.xcprivacy */; };
 		8F27DA21D6C824818587B895 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BE1B7ED9A32F5D08EC470FE2 /* AppIntents.framework */; };
 		99B3173D5674893C574886B0 /* ReceiptVaultCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFD74B6927A6054FB4813364 /* ReceiptVaultCore.swift */; };
 		9BE12F9774CB1FDDD49EB0F3 /* ReceiptVaultApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E3A787463E7C7554241D076 /* ReceiptVaultApp.swift */; };
@@ -22,6 +24,7 @@
 
 /* Begin PBXFileReference section */
 		02930B176CBC82BA472CC727 /* PhotosUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PhotosUI.framework; path = System/Library/Frameworks/PhotosUI.framework; sourceTree = SDKROOT; };
+		1C4F77FB487925CF33298C1B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		2CC90668B0A20DEBF192480A /* GearArchivePrivacyCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GearArchivePrivacyCover.swift; sourceTree = "<group>"; };
 		3574448459825C316DD2D166 /* ReceiptVault.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ReceiptVault.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		525D71C16693C5E88301B44D /* ReceiptSearchIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptSearchIntent.swift; sourceTree = "<group>"; };
@@ -29,6 +32,7 @@
 		7A114C7D9FEC06D3C6AEBAB8 /* Vision.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Vision.framework; path = System/Library/Frameworks/Vision.framework; sourceTree = SDKROOT; };
 		990698CC26F58F3669D23450 /* ReceiptVaultViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptVaultViews.swift; sourceTree = "<group>"; };
 		9E3A787463E7C7554241D076 /* ReceiptVaultApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptVaultApp.swift; sourceTree = "<group>"; };
+		BB820DB3ABAC320344434671 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BE1B7ED9A32F5D08EC470FE2 /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		CFD74B6927A6054FB4813364 /* ReceiptVaultCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptVaultCore.swift; sourceTree = "<group>"; };
 		EC207CB2819EBE069781CFFD /* PDFKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PDFKit.framework; path = System/Library/Frameworks/PDFKit.framework; sourceTree = SDKROOT; };
@@ -55,7 +59,9 @@
 		08EA45245111A86460E5B6FC /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				BB820DB3ABAC320344434671 /* Assets.xcassets */,
 				2CC90668B0A20DEBF192480A /* GearArchivePrivacyCover.swift */,
+				1C4F77FB487925CF33298C1B /* PrivacyInfo.xcprivacy */,
 				525D71C16693C5E88301B44D /* ReceiptSearchIntent.swift */,
 				9E3A787463E7C7554241D076 /* ReceiptVaultApp.swift */,
 				CFD74B6927A6054FB4813364 /* ReceiptVaultCore.swift */,
@@ -102,6 +108,7 @@
 			buildConfigurationList = 931D5DC3AC7AC961654B38D3 /* Build configuration list for PBXNativeTarget "ReceiptVault" */;
 			buildPhases = (
 				244E965A0AAF717DA723B701 /* Sources */,
+				B67893F7F61029B3CAF2E403 /* Resources */,
 				84F3BA4FC64C245EC8C135FE /* Frameworks */,
 			);
 			buildRules = (
@@ -144,6 +151,18 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B67893F7F61029B3CAF2E403 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				374B145C2F7FDD48C87FE989 /* Assets.xcassets in Resources */,
+				8112E079E9E417E8AA37CC72 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		244E965A0AAF717DA723B701 /* Sources */ = {
@@ -214,7 +233,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -320,7 +339,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

@@ -10,6 +10,7 @@
 		19B86F839265E793994E3A11 /* MeetingLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3657237F0D62CFD0E1FA5D93 /* MeetingLibraryView.swift */; };
 		29E8EFCD12555050765BD81E /* MeetingDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F5E825DBD1C296C22AEDD83 /* MeetingDetailView.swift */; };
 		2DDC06AC3B67F1A8E140F732 /* MeetingNotesScaledFont.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A9E28CCC30E293F4F005CE /* MeetingNotesScaledFont.swift */; };
+		417269F4D9435644102FB9FC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 165CDFAC8E08B00BE6EB9347 /* PrivacyInfo.xcprivacy */; };
 		4800986445F90DD68B764BD7 /* Speech.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CAEE8500ED7FCA3D20E5FBFB /* Speech.framework */; };
 		538ABF6060D121A3559A4E17 /* MeetingNotesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CC892F0CDC165645B9F7E87 /* MeetingNotesApp.swift */; };
 		5E24E6A09A32BF81CFACFFF5 /* MeetingNotesPrivacyCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C7E67C55D50CA8175FF5F78 /* MeetingNotesPrivacyCover.swift */; };
@@ -24,9 +25,11 @@
 		CC7EE74B8A5CB1B5DC2E5A8D /* MeetingSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4762F02645020C9936330A8 /* MeetingSession.swift */; };
 		CF01EA59F8A2AF3150B4182B /* MeetingNotesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A50C9F2DE6DF64BFE10891EE /* MeetingNotesStore.swift */; };
 		D796154E495EAA7948B9CAF5 /* MeetingNotesAppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9EF959B5466A87FFDFECA58 /* MeetingNotesAppShortcuts.swift */; };
+		FD7ACC8E93BBB6154909FD01 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 68ECD8A5DF10A6981883386C /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		165CDFAC8E08B00BE6EB9347 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		1F5E825DBD1C296C22AEDD83 /* MeetingDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingDetailView.swift; sourceTree = "<group>"; };
 		2CC892F0CDC165645B9F7E87 /* MeetingNotesApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingNotesApp.swift; sourceTree = "<group>"; };
 		3501DDF836CC42CBA644DF59 /* FoundationModelsMeetingSummarizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationModelsMeetingSummarizer.swift; sourceTree = "<group>"; };
@@ -34,6 +37,7 @@
 		3657237F0D62CFD0E1FA5D93 /* MeetingLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingLibraryView.swift; sourceTree = "<group>"; };
 		679A2A18D4EA1D48BFF2E5B9 /* MeetingBookmarkLabelSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingBookmarkLabelSheet.swift; sourceTree = "<group>"; };
 		67F0794D3D5F69889385FEDA /* MeetingTextExportReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingTextExportReviewView.swift; sourceTree = "<group>"; };
+		68ECD8A5DF10A6981883386C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		710012B4838BFD49FFFF122F /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		7C7E67C55D50CA8175FF5F78 /* MeetingNotesPrivacyCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingNotesPrivacyCover.swift; sourceTree = "<group>"; };
 		9B8A6BBD022A072C98F8CF21 /* MeetingNotes.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MeetingNotes.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -72,6 +76,7 @@
 		D81F895129E0981D223411F2 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				68ECD8A5DF10A6981883386C /* Assets.xcassets */,
 				3501DDF836CC42CBA644DF59 /* FoundationModelsMeetingSummarizer.swift */,
 				679A2A18D4EA1D48BFF2E5B9 /* MeetingBookmarkLabelSheet.swift */,
 				1F5E825DBD1C296C22AEDD83 /* MeetingDetailView.swift */,
@@ -86,6 +91,7 @@
 				D87E78CEBAF3F7C754CA1572 /* MeetingSummaryReviewView.swift */,
 				67F0794D3D5F69889385FEDA /* MeetingTextExportReviewView.swift */,
 				DDB52A817D9E15222B160F70 /* OnDeviceTranscriber.swift */,
+				165CDFAC8E08B00BE6EB9347 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -117,6 +123,7 @@
 			buildConfigurationList = E7AE0062FDC8590DE5883F0F /* Build configuration list for PBXNativeTarget "MeetingNotes" */;
 			buildPhases = (
 				50A41AED7D25DDF6A3EC3BCA /* Sources */,
+				5E80CFD3C272047E2AEC27D5 /* Resources */,
 				D3A697D23E6702261164F529 /* Frameworks */,
 			);
 			buildRules = (
@@ -159,6 +166,18 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5E80CFD3C272047E2AEC27D5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FD7ACC8E93BBB6154909FD01 /* Assets.xcassets in Resources */,
+				417269F4D9435644102FB9FC /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		50A41AED7D25DDF6A3EC3BCA /* Sources */ = {
@@ -261,7 +280,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -321,7 +340,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

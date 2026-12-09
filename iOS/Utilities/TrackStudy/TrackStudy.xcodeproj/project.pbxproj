@@ -17,11 +17,14 @@
 		540FD27D8B7A4053A54AFC07 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 60A5CC5E704452F942219333 /* WidgetKit.framework */; };
 		6A7C10E3CACDD35CB67BE463 /* TrackStudyPrivacyCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EEAB0C63B79DF24159C928F /* TrackStudyPrivacyCover.swift */; };
 		70AAAD36E399332AEA094421 /* TrackStudyWidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20CAD6A29E559F33790C2DFE /* TrackStudyWidgetBridge.swift */; };
+		7272DBDD07CB24D8AE967671 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BD5118E0F3BE5A1A8C17B3E3 /* PrivacyInfo.xcprivacy */; };
 		912A58C01DC1BFD18C6246F4 /* TrackStudyWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E666144EC4D5E81CD1346950 /* TrackStudyWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		93461F4B4C0DC14EA480EF10 /* TrackStudyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DB6B8800B5C69934378EDEB /* TrackStudyView.swift */; };
 		93AF6D71AD047E2E0420D939 /* TrackStudyAppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0339D5167F1000139B5A5EF /* TrackStudyAppShortcuts.swift */; };
 		CFA507AF60909F2BB8971E70 /* TrackStudyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26B91C1AE1D2E9A3A395813F /* TrackStudyModels.swift */; };
 		DC8727A0F5C33262ABB2AC74 /* TrackStudyWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 621B7D33AEAF2328A9D0F21B /* TrackStudyWidget.swift */; };
+		E03268D6213A0EAFDE4A6C2E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 43FE760E78A794DFDE17C30E /* PrivacyInfo.xcprivacy */; };
+		EF41F054E7B171AA8B3F15B9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E4FE6D46C8FD525C17F2B5CF /* Assets.xcassets */; };
 		F7A173F1F68E356B6770B654 /* TrackStudyWidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20CAD6A29E559F33790C2DFE /* TrackStudyWidgetBridge.swift */; };
 		F7DF14E17ADF1CB33FA53791 /* TrackStudyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E16383FFE5EF466ACE0A812E /* TrackStudyApp.swift */; };
 /* End PBXBuildFile section */
@@ -53,6 +56,7 @@
 /* Begin PBXFileReference section */
 		20CAD6A29E559F33790C2DFE /* TrackStudyWidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackStudyWidgetBridge.swift; sourceTree = "<group>"; };
 		26B91C1AE1D2E9A3A395813F /* TrackStudyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackStudyModels.swift; sourceTree = "<group>"; };
+		43FE760E78A794DFDE17C30E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		60A5CC5E704452F942219333 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		621B7D33AEAF2328A9D0F21B /* TrackStudyWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackStudyWidget.swift; sourceTree = "<group>"; };
 		6AE256147BEB873D5680E1A1 /* MusicUnderstandingAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicUnderstandingAnalyzer.swift; sourceTree = "<group>"; };
@@ -63,10 +67,12 @@
 		946732FE3B3462429ECB309D /* PracticePlanFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticePlanFormatter.swift; sourceTree = "<group>"; };
 		9A01EC167ACFFA33FA4001B4 /* TrackStudy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TrackStudy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9EEAB0C63B79DF24159C928F /* TrackStudyPrivacyCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackStudyPrivacyCover.swift; sourceTree = "<group>"; };
+		BD5118E0F3BE5A1A8C17B3E3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C3510B603DA702BF10E65394 /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		D0339D5167F1000139B5A5EF /* TrackStudyAppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackStudyAppShortcuts.swift; sourceTree = "<group>"; };
 		E16383FFE5EF466ACE0A812E /* TrackStudyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackStudyApp.swift; sourceTree = "<group>"; };
 		E2A8F7D0880D92E0C7428AD1 /* TrackStudyWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TrackStudyWidget.entitlements; sourceTree = "<group>"; };
+		E4FE6D46C8FD525C17F2B5CF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E666144EC4D5E81CD1346950 /* TrackStudyWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = TrackStudyWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -95,9 +101,11 @@
 		05423511F9BAFA71ADC621F9 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				E4FE6D46C8FD525C17F2B5CF /* Assets.xcassets */,
 				6AE256147BEB873D5680E1A1 /* MusicUnderstandingAnalyzer.swift */,
 				946732FE3B3462429ECB309D /* PracticePlanFormatter.swift */,
 				7300F4B648D5C8E905966808 /* PracticePlanReviewView.swift */,
+				43FE760E78A794DFDE17C30E /* PrivacyInfo.xcprivacy */,
 				E16383FFE5EF466ACE0A812E /* TrackStudyApp.swift */,
 				D0339D5167F1000139B5A5EF /* TrackStudyAppShortcuts.swift */,
 				26B91C1AE1D2E9A3A395813F /* TrackStudyModels.swift */,
@@ -141,6 +149,7 @@
 		DE064E67A8DF016EB14A00BA /* Widget */ = {
 			isa = PBXGroup;
 			children = (
+				BD5118E0F3BE5A1A8C17B3E3 /* PrivacyInfo.xcprivacy */,
 				E2A8F7D0880D92E0C7428AD1 /* TrackStudyWidget.entitlements */,
 				621B7D33AEAF2328A9D0F21B /* TrackStudyWidget.swift */,
 			);
@@ -155,6 +164,7 @@
 			buildConfigurationList = 7EE2BF761FEE84D5AE8BFE88 /* Build configuration list for PBXNativeTarget "TrackStudy" */;
 			buildPhases = (
 				FF07194E403853744F0E1D92 /* Sources */,
+				806065699315A7403283FD4C /* Resources */,
 				345C6F9959BA30DC1E7D7CFA /* Frameworks */,
 				81410E7AF59A075BD2A6AEFA /* Embed Foundation Extensions */,
 			);
@@ -175,6 +185,7 @@
 			buildConfigurationList = D20E299E586E17ECE6384258 /* Build configuration list for PBXNativeTarget "TrackStudyWidget" */;
 			buildPhases = (
 				7B30AA1C70B69F24C304CBCC /* Sources */,
+				6E201117C69DE58AB6EBF741 /* Resources */,
 				74430C8F8B7554A7ABAFF247 /* Frameworks */,
 			);
 			buildRules = (
@@ -218,6 +229,26 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		6E201117C69DE58AB6EBF741 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7272DBDD07CB24D8AE967671 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		806065699315A7403283FD4C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EF41F054E7B171AA8B3F15B9 /* Assets.xcassets in Resources */,
+				E03268D6213A0EAFDE4A6C2E /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		7B30AA1C70B69F24C304CBCC /* Sources */ = {
@@ -324,7 +355,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -455,7 +486,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

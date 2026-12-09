@@ -7,9 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		183651D64286338F72CD1EF2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1C40995EB6880592478F8DAC /* PrivacyInfo.xcprivacy */; };
 		22169C63E1632BFD815FD81E /* LifeStageJournalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7B8C16C345C5ECC72F2124C /* LifeStageJournalApp.swift */; };
 		3A2CA4D543C317FE21D62228 /* AppointmentNoteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F78F59235D89A9EE8D44F0 /* AppointmentNoteView.swift */; };
 		7D1C8ECCFF91E51510A9A8CB /* PrivacySceneCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0152F027E55E90A45D58BF88 /* PrivacySceneCover.swift */; };
+		B5281E497059225E2D552627 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3266336D69EC8485D9E2929F /* Assets.xcassets */; };
 		C2F5B3992C5264834386C2D9 /* LifeStageJournalStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B43742B19660E6B627572101 /* LifeStageJournalStore.swift */; };
 		C7D0829589ADCBBD4E4B1162 /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D5DDB6AE1D5FF8785067F36D /* HealthKit.framework */; };
 		CBFAD99F47921D7D6D9294BA /* JournalHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29D603DD28C9D04F1CE57092 /* JournalHomeView.swift */; };
@@ -19,7 +21,9 @@
 
 /* Begin PBXFileReference section */
 		0152F027E55E90A45D58BF88 /* PrivacySceneCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacySceneCover.swift; sourceTree = "<group>"; };
+		1C40995EB6880592478F8DAC /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		29D603DD28C9D04F1CE57092 /* JournalHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalHomeView.swift; sourceTree = "<group>"; };
+		3266336D69EC8485D9E2929F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3E0BB6E2527069942C560978 /* JournalModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalModels.swift; sourceTree = "<group>"; };
 		9919C3EBDEEF7464B5AA69D1 /* LifeStageJournal.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LifeStageJournal.entitlements; sourceTree = "<group>"; };
 		9A2D94455FB93B7245B99BB9 /* LifeStageJournal.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LifeStageJournal.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -71,12 +75,14 @@
 			isa = PBXGroup;
 			children = (
 				E4F78F59235D89A9EE8D44F0 /* AppointmentNoteView.swift */,
+				3266336D69EC8485D9E2929F /* Assets.xcassets */,
 				29D603DD28C9D04F1CE57092 /* JournalHomeView.swift */,
 				3E0BB6E2527069942C560978 /* JournalModels.swift */,
 				DCC4240456849AE3F358C7FC /* JournalTrendView.swift */,
 				9919C3EBDEEF7464B5AA69D1 /* LifeStageJournal.entitlements */,
 				F7B8C16C345C5ECC72F2124C /* LifeStageJournalApp.swift */,
 				B43742B19660E6B627572101 /* LifeStageJournalStore.swift */,
+				1C40995EB6880592478F8DAC /* PrivacyInfo.xcprivacy */,
 				0152F027E55E90A45D58BF88 /* PrivacySceneCover.swift */,
 			);
 			path = Sources;
@@ -90,6 +96,7 @@
 			buildConfigurationList = 5F69437049D78EE629160158 /* Build configuration list for PBXNativeTarget "LifeStageJournal" */;
 			buildPhases = (
 				3881FB02388E3DD7CEB68BB7 /* Sources */,
+				049C213AAD5B225C9C411706 /* Resources */,
 				B75754D9E87429FAF560EAB3 /* Frameworks */,
 			);
 			buildRules = (
@@ -132,6 +139,18 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		049C213AAD5B225C9C411706 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B5281E497059225E2D552627 /* Assets.xcassets in Resources */,
+				183651D64286338F72CD1EF2 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		3881FB02388E3DD7CEB68BB7 /* Sources */ = {
@@ -204,7 +223,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -288,7 +307,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

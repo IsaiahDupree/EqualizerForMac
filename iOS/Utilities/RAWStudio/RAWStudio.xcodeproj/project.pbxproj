@@ -8,7 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		1090B284CB662CA094947BCF /* RAWStudioModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89A804A6E34DDB378DCFFBF8 /* RAWStudioModels.swift */; };
+		516A768B93A6E5C45C88BD74 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E27D67B5479B2CABD0430A0A /* PrivacyInfo.xcprivacy */; };
 		63227599B77EB6ACD082D612 /* RAWStudioViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1558EE656AFF3164C59BDDD9 /* RAWStudioViews.swift */; };
+		72F44E331D1F854C3647EDA6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1E23CCC1C873F8C0B10C73F4 /* Assets.xcassets */; };
 		7715009C5F0C8681EB135A0C /* CoreImage.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F3F7D4D7682088B36D6E62B5 /* CoreImage.framework */; };
 		82CDF70A3175BAE0283524F4 /* RAWStudioStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0821164FEA75812BAA32CB1F /* RAWStudioStore.swift */; };
 		E8FCF97C117D7915212DD9F7 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2A3EA1D5730ED709D525D122 /* UniformTypeIdentifiers.framework */; };
@@ -20,9 +22,11 @@
 		0C3EA33CB68192F13A990376 /* RAWStudio.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = RAWStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0F84A502D7D0D42F4A75D1C7 /* RAWStudioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RAWStudioApp.swift; sourceTree = "<group>"; };
 		1558EE656AFF3164C59BDDD9 /* RAWStudioViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RAWStudioViews.swift; sourceTree = "<group>"; };
+		1E23CCC1C873F8C0B10C73F4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2A3EA1D5730ED709D525D122 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
 		89A804A6E34DDB378DCFFBF8 /* RAWStudioModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RAWStudioModels.swift; sourceTree = "<group>"; };
 		9252BF2E997307666E72C4A9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		E27D67B5479B2CABD0430A0A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F3F7D4D7682088B36D6E62B5 /* CoreImage.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreImage.framework; path = System/Library/Frameworks/CoreImage.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -51,7 +55,9 @@
 		5698386ED1702EF853E80907 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				1E23CCC1C873F8C0B10C73F4 /* Assets.xcassets */,
 				9252BF2E997307666E72C4A9 /* Info.plist */,
+				E27D67B5479B2CABD0430A0A /* PrivacyInfo.xcprivacy */,
 				0F84A502D7D0D42F4A75D1C7 /* RAWStudioApp.swift */,
 				89A804A6E34DDB378DCFFBF8 /* RAWStudioModels.swift */,
 				0821164FEA75812BAA32CB1F /* RAWStudioStore.swift */,
@@ -85,6 +91,7 @@
 			buildConfigurationList = 6EE9BC18CCCA2BEC790D714D /* Build configuration list for PBXNativeTarget "RAWStudio" */;
 			buildPhases = (
 				6DB89A02A8C83D0FA1A6DB92 /* Sources */,
+				35AC997533988B4825E0EBCC /* Resources */,
 				82AE16ADB2AAB34B6E1CC893 /* Frameworks */,
 			);
 			buildRules = (
@@ -127,6 +134,18 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		35AC997533988B4825E0EBCC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				72F44E331D1F854C3647EDA6 /* Assets.xcassets in Resources */,
+				516A768B93A6E5C45C88BD74 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		6DB89A02A8C83D0FA1A6DB92 /* Sources */ = {
@@ -190,7 +209,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -255,7 +274,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
