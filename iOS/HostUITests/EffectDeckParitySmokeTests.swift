@@ -4,6 +4,25 @@ import XCTest
 /// The routing case launches with a disposable seeded chain on the simulator.
 final class EffectDeckParitySmokeTests: XCTestCase {
     @MainActor
+    func testSonanceEditorAndLiveWorkspaceInCombinedHost() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let plot = app.descendants(matching: .any)["eqResponse"].firstMatch
+        XCTAssertTrue(plot.waitForExistence(timeout: 20), "Sonance EQ response is missing")
+        XCTAssertTrue(app.descendants(matching: .any)["sonanceRoutePicker"].firstMatch.exists,
+                      "Audio route picker is missing")
+        let live = app.buttons["Live"]
+        XCTAssertTrue(live.waitForExistence(timeout: 10), "Live workspace is missing")
+        live.tap()
+        XCTAssertTrue(app.staticTexts["Live Audio"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["chooseLiveAudio"].exists)
+        app.buttons["Equalizer"].tap()
+        XCTAssertTrue(plot.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.tabBars.buttons["Effects"].exists)
+    }
+
+    @MainActor
     func testRoutingAndEffectBrowserOpenAndDismiss() {
         let app = XCUIApplication()
         app.launch()
