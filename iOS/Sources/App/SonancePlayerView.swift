@@ -106,14 +106,12 @@ private struct EqualizerView: View {
                         }
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 12) {
-                        RoutePickerButton()
-                            .frame(width: 44, height: 44)
-                        Button("Output Correction", systemImage: "headphones") { showingCorrection = true }
-                            .labelStyle(.iconOnly)
-                            .accessibilityIdentifier("outputCorrection")
-                    }
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    RoutePickerButton()
+                        .frame(width: 44, height: 44)
+                    Button("Output Correction", systemImage: "headphones") { showingCorrection = true }
+                        .labelStyle(.iconOnly)
+                        .accessibilityIdentifier("outputCorrection")
                 }
             }
         }

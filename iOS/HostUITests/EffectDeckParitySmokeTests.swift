@@ -43,8 +43,10 @@ final class EffectDeckParitySmokeTests: XCTestCase {
 
         let plot = app.descendants(matching: .any)["eqResponse"].firstMatch
         XCTAssertTrue(plot.waitForExistence(timeout: 20), "Sonance EQ response is missing")
-        XCTAssertTrue(app.descendants(matching: .any)["sonanceRoutePicker"].firstMatch.exists,
+        XCTAssertTrue(app.descendants(matching: .any)["sonanceRoutePicker"].firstMatch.isHittable,
                       "Audio route picker is missing")
+        XCTAssertTrue(app.buttons["outputCorrection"].isHittable,
+                      "Output correction control is missing")
         let live = app.buttons["Live"]
         XCTAssertTrue(live.waitForExistence(timeout: 10), "Live workspace is missing")
         live.tap()

@@ -2,6 +2,14 @@
 
 ## Release blockers identified on 2026-12-09
 
+- Build 43 separates the route picker and headphone correction into distinct
+  toolbar items. Both were visible in simulator captures and hittable in the
+  combined-host UI check. The generic iOS Release configuration compiled with
+  signing disabled. The missing AudioUnit App Group profile still prevents a
+  signed build and physical verification.
+- Actual Debug simulator captures for medium and large iPhone and 13-inch iPad
+  are stored in `~/Library/Application Support/SonanceEQ/Review Captures/2026-12-09/`.
+  They need review against the final signed build before upload.
 - Build 40 fixes a shared-session conflict: the Effects engine no longer starts
   in response to the player engine's configuration notifications. The combined
   host simulator check played a local test tone, detected a Live spectrum,
