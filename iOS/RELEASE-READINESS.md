@@ -2,6 +2,13 @@
 
 ## Release blockers identified on 2026-12-09
 
+- The listing draft declares third-party content and identifies the bundled
+  catalog and effects-host licenses. It also explains the user-importable JSFX
+  effects and portable interpreter to App Review. Before asserting the app is
+  ready for review, assess Apple's current rules for plug-ins and downloaded
+  code against the actual JSFX feature, and the OPRA CC BY-SA 4.0 terms against
+  the distribution method. The presence of notices is not a legal determination
+  that every distribution requirement is satisfied.
 - Build 46 redirects the Effects settings' privacy and support links to
   Sonance while retaining EffectDeck and EffeTune attribution. The listing
   draft distinguishes the local player, Effects chain and AUv3. The live

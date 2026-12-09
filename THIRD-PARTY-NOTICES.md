@@ -5,6 +5,15 @@ respective authors and is used under its own license.
 
 ---
 
+## EffectDeck — iOS effects host
+
+The iOS effects workspace adapts EffectDeck by nemut.ai under the MIT License.
+The complete license and copyright notice are available in the app's Effects
+settings under About → Licenses, alongside the notices for the included DSP and
+other dependencies. Source: https://github.com/satomasahiro2005/EffectDeck
+
+---
+
 ## iOS 27 Media Device route experiment
 
 The debug-only `iOS/RouteExperiment` target adapts
@@ -71,7 +80,8 @@ Source: https://github.com/sean-o-sullivan/open-mac-eq/blob/929aa9145b6734fba0ea
 
 ## RevenueCat — purchases SDK
 
-In-app purchases use the **RevenueCat** `purchases-ios` SDK, licensed under the **MIT License**.
+The Mac app uses the **RevenueCat** `purchases-ios` SDK, licensed under the **MIT License**.
+The iOS host uses Apple's StoreKit directly.
 Copyright (c) RevenueCat, Inc. — https://github.com/RevenueCat/purchases-ios
 
 ---
