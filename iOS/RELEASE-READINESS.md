@@ -2,6 +2,19 @@
 
 ## Release blockers identified on 2026-12-09
 
+- **App record and purchase decision:** App Store Connect already has the
+  Mac app “Sonance EQ” under `com.isaiahdupree.SonanceEQ`, with an approved
+  non-consumable `com.isaiahdupree.SonanceEQ.pro`. The current iOS build uses
+  `com.isaiahdupree.SonanceEQ.iOSPrototype`, so it cannot be added to that
+  record or automatically share the Mac purchase as configured. Apple says a
+  new app record cannot reuse an existing app's name and that universal
+  purchase uses the existing record and matching bundle ID. The owner has
+  been asked to choose shared or separate purchases; do not create a separate
+  record or change the production bundle identifier until that decision.
+  A bundle-ID change also creates a distinct installed app, so preserve the
+  existing prototype and explicitly migrate its presets before any cleanup.
+  Apple references: [Add platforms](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-platforms/)
+  and [Add a new app](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/).
 - Release build 47 compiled and launched on the iPhone 18 Pro simulator with
   simulator ad-hoc signing. The actual 1206×2622 screen capture is at
   `~/Library/Application Support/SonanceEQ/Review Captures/2026-12-09/Release 47/iphone-simulator.png`.
