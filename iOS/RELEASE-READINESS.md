@@ -2,6 +2,15 @@
 
 ## Sonance EQ iOS 1.0.0 (37) — 2026-12-09
 
+- The standalone iOS project's focused simulator checks passed on iPhone 18 Pro
+  (iOS 27): 11 AudioUnitIntegrationTests, 11 EqualizerSessionTests and 6
+  PresetLibraryTests, with zero failures. This exercises the shared EQ/player
+  code and preset library; it does not verify the combined host or physical
+  iPhone audio routing. The run log is `/tmp/sonance-focused-tests.log`.
+- Build 37 was subsequently signed for Isaiah's iPhone 15, including the audio
+  unit and share extensions, and signature verification passed. All three
+  embedded development profiles include that phone. Installation remains
+  pending because CoreDevice reports the phone unavailable.
 - The iOS host now uses the Sonance EQ name and the Mac app's blue-violet
   waveform icon. Its App Store release target is `EffeTuneLive`, bundle ID
   `com.isaiahdupree.SonanceEQ.iOSPrototype`.
