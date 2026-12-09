@@ -1,0 +1,7 @@
+{
+  "name": "Screenshot Scout",
+  "platform": "IOS",
+  "scheme": "ScreenshotScout",
+  "bundle_id": "com.isaiahdupree.ScreenshotScout",
+  "archive_jobs": 1
+}

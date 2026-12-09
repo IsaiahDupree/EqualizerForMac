@@ -1,0 +1,7 @@
+{
+  "name": "Video Study",
+  "platform": "IOS",
+  "scheme": "VideoStudy",
+  "bundle_id": "com.isaiahdupree.videostudy",
+  "archive_jobs": 1
+}

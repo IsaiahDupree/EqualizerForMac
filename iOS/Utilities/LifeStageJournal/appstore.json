@@ -1,0 +1,7 @@
+{
+  "name": "Meno Notes",
+  "platform": "IOS",
+  "scheme": "LifeStageJournal",
+  "bundle_id": "com.isaiahdupree.lifestagejournal",
+  "archive_jobs": 1
+}

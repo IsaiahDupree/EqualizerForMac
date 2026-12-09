@@ -1,0 +1,11 @@
+{
+  "name": "BriefStack",
+  "platform": "IOS",
+  "scheme": "PocketBrief",
+  "bundle_id": "com.isaiahdupree.pocketbrief",
+  "archive_jobs": 1,
+  "provisioning_profiles": {
+    "com.isaiahdupree.pocketbrief": "BriefStack App Store",
+    "com.isaiahdupree.pocketbrief.widget": "BriefStack Widget App Store"
+  }
+}

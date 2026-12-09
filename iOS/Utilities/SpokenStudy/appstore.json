@@ -1,0 +1,7 @@
+{
+  "name": "Spoken Study",
+  "platform": "IOS",
+  "scheme": "SpokenStudy",
+  "bundle_id": "com.isaiahdupree.spokenstudy",
+  "archive_jobs": 1
+}

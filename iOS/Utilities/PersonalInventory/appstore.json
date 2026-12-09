@@ -1,0 +1,7 @@
+{
+  "name": "Item Cabinet",
+  "platform": "IOS",
+  "scheme": "PersonalInventory",
+  "bundle_id": "com.isaiahdupree.personalinventory",
+  "archive_jobs": 1
+}

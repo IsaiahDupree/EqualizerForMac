@@ -1,0 +1,7 @@
+{
+  "name": "ConsentTape",
+  "platform": "IOS",
+  "scheme": "MeetingNotes",
+  "bundle_id": "com.isaiahdupree.MeetingNotes",
+  "archive_jobs": 1
+}

@@ -1,0 +1,7 @@
+{
+  "name": "ZoneTrace",
+  "platform": "IOS",
+  "scheme": "ZoneCoach",
+  "bundle_id": "com.isaiahdupree.zonecoach",
+  "archive_jobs": 1
+}

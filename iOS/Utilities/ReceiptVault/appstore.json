@@ -1,0 +1,7 @@
+{
+  "name": "Gear Archive",
+  "platform": "IOS",
+  "scheme": "ReceiptVault",
+  "bundle_id": "com.isaiahdupree.receiptvault",
+  "archive_jobs": 1
+}

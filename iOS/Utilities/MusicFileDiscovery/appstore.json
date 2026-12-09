@@ -1,0 +1,7 @@
+{
+  "name": "TuneIndex",
+  "platform": "IOS",
+  "scheme": "MusicFileDiscovery",
+  "bundle_id": "com.isaiahdupree.musicfilediscovery",
+  "archive_jobs": 1
+}

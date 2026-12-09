@@ -1,0 +1,7 @@
+{
+  "name": "DNG Desk",
+  "platform": "IOS",
+  "scheme": "RAWStudio",
+  "bundle_id": "com.isaiahdupree.rawstudio",
+  "archive_jobs": 1
+}

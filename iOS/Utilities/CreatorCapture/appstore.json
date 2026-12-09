@@ -1,0 +1,11 @@
+{
+  "name": "Creator Capture",
+  "platform": "IOS",
+  "scheme": "CreatorCapture",
+  "bundle_id": "com.isaiahdupree.creatorcapture",
+  "archive_jobs": 1,
+  "provisioning_profiles": {
+    "com.isaiahdupree.creatorcapture": "Creator Capture App Store",
+    "com.isaiahdupree.creatorcapture.widget": "Creator Capture Widget App Store"
+  }
+}
