@@ -18,9 +18,9 @@
 ## First-release workflow
 
 1. Confirm participant consent before starting each recording.
-2. Record in the foreground with persistent state and a visible stop action.
+2. Record in the foreground with a visible stop action; stop on app deactivation or audio interruption.
 3. Transcribe only when the selected locale reports supported on-device recognition.
-4. Bookmark moments, edit transcript and summary drafts, review, and export selected text or audio explicitly.
+4. Bookmark moments, edit transcript and summary drafts, review, preview exact text exports, and share selected text or audio explicitly.
 
 ## iOS 27 capability and product limits
 
@@ -28,11 +28,11 @@
 
 **Boundary:** No calls, hidden/background recording, other-app/system audio capture, cloud transcription, or automatic sharing. Consent requirements differ by jurisdiction; the app must not present its checkbox as legal advice.
 
-The app stays useful when an optional model, HealthKit permission, framework feature, or source file is unavailable. Explain missing capability clearly; do not silently switch to a metered cloud provider. Generated or recognized content is reviewable and never saved or shared without an explicit user action.
+The app stays useful when an optional model, Speech locale, or source file is unavailable. Explain missing capability clearly; do not silently switch to a network provider. Generated or recognized content is reviewable and never saved or shared without an explicit user action.
 
 ## Localization and store discovery
 
-**First localization wave:** en-US/en-GB first; ja-JP/ko-KR and de-DE after Speech locale support and consent/privacy copy review; other locales only when on-device transcription capability is confirmed.
+**Current UI localization:** English only. Speech language labels come from the operating system, but the app's own interface and export text are not translated yet. Consider en-GB, ja-JP, ko-KR, and de-DE only after native-speaker consent/privacy copy review and confirmation of on-device Speech support.
 
 **Apple / Google Play query cluster:** Describe recording, searchable notes, and local review truthfully. Do not promise “AI meeting transcription” for unsupported locales or automatic calendar/call capture.
 
@@ -47,7 +47,7 @@ The localized phrase list is in the evidence table. Store listing keywords, titl
 - Provide a readable empty state, loading/cancel state, and recovery message for unavailable framework/model support.
 - Make generated suggestions editable, attributable to their source where possible, and explicitly saved by the user.
 - Provide VoiceOver labels, dynamic type support, and a clear destructive-action confirmation.
-- Store private content in the app container with file protection and backup behavior documented in the existing implementation; never add analytics or a network dependency without a separately approved privacy/product decision.
+- Store private content in the app container with complete file protection and backup-exclusion requests. Make the library read-only if protection, index decoding, or recovery fails. Never add analytics or a network dependency without a separately approved privacy/product decision.
 - Provide export only through explicit share/save actions, with content preview and predictable file scope.
 
 ## Validation plan
@@ -62,11 +62,11 @@ Test whether the audience values one-time purchase, paid advanced workflows, or 
 
 ## Current local implementation and open gates
 
-**Already present:** Implemented foreground recording, on-device transcription gating, searchable sessions, bookmarks, editable summaries, local storage, and explicit export.
+**MVP implemented:** Foreground recording with per-session consent confirmation, visible stop state, background/interruption handling, a two-hour cap, searchable sessions, playback controls, bookmarks, editable on-device transcripts, cancellable Speech recognition with no network fallback, optional reviewable Foundation Models summaries and App Intents, text export previews, separate explicit audio export, confirmed deletion, Dynamic Type-scaled text, VoiceOver labels, inactive-scene privacy cover, app-container file protection, backup-exclusion requests, path validation, missing-media reporting, fail-closed read-only recovery for storage/index errors, and a retry path for a recording whose index write fails. Source-level data-flow review: [PRIVACY-DATA-REVIEW.md](../../../Utilities/MeetingNotes/PRIVACY-DATA-REVIEW.md).
 
-**Still needs review:** Runtime-check supported Speech locales, permissions, interruption/foreground stop behavior, long transcript quality, and the actual in-person consent flow.
+**Runtime/release gates:** Confirm microphone and Speech permission prompts; background and interruption stop behavior; complete file protection while locked; device-specific Speech locales, recognition quality, and cancellation; playback; Foundation Models availability and summary quality; App Shortcuts; Dynamic Type/VoiceOver; and share/save destinations. Consent sufficiency, localized consent copy, privacy labels, and App Store acceptance require separate review. No iPhone has been installed to or used for validation.
 
-**Local build:** `bash iOS/MarketMap/build-portfolio-apps.sh --project MeetingNotes` from the repository root. This compiles for the generic Simulator target only; it does not run tests, launch a simulator, install an app, sign for distribution, publish, deploy, or start a cloud build.
+**Local build:** The portfolio build script compiled MeetingNotes successfully for generic iOS Simulator with the installed iOS 27.2 SDK on 2026-12-08. This compile does not run tests, launch a simulator, install an app, sign for distribution, publish, deploy, or start a cloud build.
 
 ## Product decision
 

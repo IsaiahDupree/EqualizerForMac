@@ -17,22 +17,22 @@ struct MeetingSummaryReviewView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Label("UNSAVED ON-DEVICE DRAFT", systemImage: "lock.shield")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .meetingNotesScaledFont(size: 11, weight: .bold, design: .rounded)
                         .tracking(1.3)
                         .foregroundStyle(.cyan)
 
                     Text(draft.sessionTitle)
-                        .font(.system(size: 21, weight: .bold, design: .rounded))
+                        .meetingNotesScaledFont(size: 21, weight: .bold, design: .rounded)
                         .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Text("Review names, decisions, owners, and dates. Nothing is saved until you choose Save.")
-                        .font(.system(size: 13, design: .rounded))
+                        .meetingNotesScaledFont(size: 13, design: .rounded)
                         .foregroundStyle(.white.opacity(0.66))
                         .fixedSize(horizontal: false, vertical: true)
 
                     TextEditor(text: $editedSummary)
-                        .font(.system(size: 15, design: .rounded))
+                        .meetingNotesScaledFont(size: 15, design: .rounded)
                         .foregroundStyle(.white.opacity(0.92))
                         .scrollContentBackground(.hidden)
                         .frame(minHeight: 260)
@@ -42,13 +42,13 @@ struct MeetingSummaryReviewView: View {
 
                     if let error = store.errorMessage {
                         Label(error, systemImage: "exclamationmark.circle.fill")
-                            .font(.system(size: 12, design: .rounded))
+                            .meetingNotesScaledFont(size: 12, design: .rounded)
                             .foregroundStyle(.orange)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Text("This draft was prepared from the saved transcript. If that transcript has changed, ConsentTape will refuse to attach this draft to it.")
-                        .font(.system(size: 11, design: .rounded))
+                        .meetingNotesScaledFont(size: 11, design: .rounded)
                         .foregroundStyle(.white.opacity(0.48))
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -79,5 +79,6 @@ struct MeetingSummaryReviewView: View {
         }
         .preferredColorScheme(.dark)
         .interactiveDismissDisabled()
+        .protectsMeetingNotesContent()
     }
 }

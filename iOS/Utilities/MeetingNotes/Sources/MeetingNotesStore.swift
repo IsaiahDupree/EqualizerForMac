@@ -3,6 +3,7 @@ import CryptoKit
 import Foundation
 import Observation
 import Speech
+import UIKit
 
 @MainActor @Observable
 final class MeetingNotesStore {
@@ -20,6 +21,10 @@ final class MeetingNotesStore {
     private(set) var playbackDuration: TimeInterval = 0
     private(set) var playbackRate: Float
     private(set) var isPlayingAudio = false
+    private(set) var canModifyLibrary = true
+    private(set) var storageWarning: String?
+    private(set) var needsIndexSaveRetry = false
+    private(set) var missingRecordingCount = 0
     var errorMessage: String?
 
     @ObservationIgnored private var recorder: AVAudioRecorder?
@@ -27,6 +32,7 @@ final class MeetingNotesStore {
     @ObservationIgnored private var audioPlayer: AVAudioPlayer?
     @ObservationIgnored private var playbackTimer: Timer?
     @ObservationIgnored private var interruptionObserver: NSObjectProtocol?
+    @ObservationIgnored private var recordingStartID: UUID?
 
     private var directory: URL {
         URL.applicationSupportDirectory.appending(path: "ClearRecord", directoryHint: .isDirectory)
@@ -34,23 +40,21 @@ final class MeetingNotesStore {
 
     private var indexURL: URL { directory.appending(path: "sessions.json") }
     private static let playbackRateDefaultsKey = "clearRecord.playbackRate"
+    var canEditLibrary: Bool { canModifyLibrary && !needsIndexSaveRetry }
 
     init() {
         let savedPlaybackRate = UserDefaults.standard.float(forKey: Self.playbackRateDefaultsKey)
         playbackRate = [0.75, 1, 1.25, 1.5, 2].contains(savedPlaybackRate) ? savedPlaybackRate : 1
         do {
             try prepareLocalDirectory()
-        } catch {
-            errorMessage = "ConsentTape couldn't set its backup exclusion: \(error.localizedDescription)"
-        }
-        loadIndex()
-        for session in sessions {
-            do {
-                try markExcludedFromBackup(at: audioURL(for: session))
-            } catch {
-                errorMessage = "A saved recording couldn't be marked for backup exclusion: \(error.localizedDescription)"
-                break
+            try loadIndex()
+            for session in sessions where FileManager.default.fileExists(atPath: audioURL(for: session).path) {
+                try applyPrivateStorage(to: audioURL(for: session))
             }
+        } catch {
+            disableLibraryWrites(
+                "ConsentTape couldn't confirm private local storage. Existing notes and recordings remain available where readable, but changes are disabled. \(error.localizedDescription)"
+            )
         }
         interruptionObserver = NotificationCenter.default.addObserver(
             forName: AVAudioSession.interruptionNotification,
@@ -61,7 +65,9 @@ final class MeetingNotesStore {
             guard type == AVAudioSession.InterruptionType.began.rawValue else { return }
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                if self.isRecording {
+                if self.isStartingRecording {
+                    self.cancelPendingRecordingStart(message: "Recording setup was canceled because the microphone was interrupted.")
+                } else if self.isRecording {
                     self.stopRecording()
                     self.errorMessage = "Recording stopped because the microphone was interrupted. The saved portion is in your sessions."
                 } else {
@@ -72,10 +78,23 @@ final class MeetingNotesStore {
     }
 
     func startRecording(consentConfirmed: Bool) async {
+        guard canEditLibrary else {
+            errorMessage = needsIndexSaveRetry
+                ? "Retry saving the pending recording before starting another session."
+                : (storageWarning ?? "ConsentTape is in read-only mode because private storage could not be confirmed.")
+            return
+        }
         guard !isRecording, !isStartingRecording else { return }
         stopPlayback()
+        let requestID = UUID()
+        recordingStartID = requestID
         isStartingRecording = true
-        defer { isStartingRecording = false }
+        defer {
+            if recordingStartID == requestID {
+                recordingStartID = nil
+                isStartingRecording = false
+            }
+        }
 
         guard consentConfirmed else {
             errorMessage = MeetingNotesError.consentRequired.localizedDescription
@@ -87,14 +106,26 @@ final class MeetingNotesStore {
                 continuation.resume(returning: allowed)
             }
         }
+        guard recordingStartID == requestID else { return }
+        guard UIApplication.shared.applicationState == .active else {
+            cancelPendingRecordingStart(message: "ConsentTape must be active to start a recording. Return to the app, confirm consent, and try again.")
+            return
+        }
         guard microphoneAllowed else {
             errorMessage = MeetingNotesError.microphoneDenied.localizedDescription
             return
         }
 
+        var pendingRecordingURL: URL?
         do {
             try prepareLocalDirectory()
             let url = directory.appending(path: "\(UUID().uuidString).m4a")
+            pendingRecordingURL = url
+            try createPrivateRecordingFile(at: url)
+            guard recordingStartID == requestID else {
+                try? FileManager.default.removeItem(at: url)
+                return
+            }
             let audioSession = AVAudioSession.sharedInstance()
             try audioSession.setCategory(.record, mode: .spokenAudio)
             try audioSession.setActive(true)
@@ -107,6 +138,18 @@ final class MeetingNotesStore {
             ]
             let newRecorder = try AVAudioRecorder(url: url, settings: settings)
             newRecorder.prepareToRecord()
+            try applyPrivateStorage(to: url)
+            guard recordingStartID == requestID else {
+                try? FileManager.default.removeItem(at: url)
+                try? audioSession.setActive(false, options: .notifyOthersOnDeactivation)
+                return
+            }
+            guard UIApplication.shared.applicationState == .active else {
+                try? FileManager.default.removeItem(at: url)
+                try? audioSession.setActive(false, options: .notifyOthersOnDeactivation)
+                cancelPendingRecordingStart(message: "ConsentTape must be active to start a recording. Return to the app, confirm consent, and try again.")
+                return
+            }
             guard newRecorder.record() else { throw MeetingNotesError.recordingCouldNotStart }
 
             recorder = newRecorder
@@ -122,8 +165,32 @@ final class MeetingNotesStore {
                 }
             }
         } catch {
+            if let pendingRecordingURL { try? FileManager.default.removeItem(at: pendingRecordingURL) }
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            if let storageError = error as? MeetingNotesStorageError,
+               case .privateStorage = storageError {
+                disableLibraryWrites(
+                    "ConsentTape couldn't confirm private file protection or backup exclusion. Existing content remains available where readable, but changes are disabled. \(error.localizedDescription)"
+                )
+            }
             errorMessage = error.localizedDescription
+        }
+    }
+
+    func cancelPendingRecordingStart(message: String? = nil) {
+        guard isStartingRecording else { return }
+        recordingStartID = nil
+        isStartingRecording = false
+        if let message { errorMessage = message }
+    }
+
+    func retryPendingIndexSave() {
+        guard needsIndexSaveRetry else { return }
+        do {
+            try saveIndex()
+            errorMessage = nil
+        } catch {
+            errorMessage = "ConsentTape still couldn't save the session index. The recording remains available in this session. \(error.localizedDescription)"
         }
     }
 
@@ -141,12 +208,7 @@ final class MeetingNotesStore {
         do {
             let fileValues = try url.resourceValues(forKeys: [.fileSizeKey])
             guard let size = fileValues.fileSize, size > 0 else { throw MeetingNotesError.recordingCouldNotStart }
-            var backupExclusionWarning: String?
-            do {
-                try markExcludedFromBackup(at: url)
-            } catch {
-                backupExclusionWarning = error.localizedDescription
-            }
+            try applyPrivateStorage(to: url)
             let now = Date()
             let session = MeetingSession(
                 id: UUID(),
@@ -160,19 +222,27 @@ final class MeetingNotesStore {
             do {
                 try saveIndex()
             } catch {
-                errorMessage = "The recording was created, but its session could not be saved to the library index: \(error.localizedDescription)"
+                needsIndexSaveRetry = true
+                errorMessage = "The recording is available during this launch, but its library index could not be saved. Keep ConsentTape open, unlock the device if needed, and retry the save. \(error.localizedDescription)"
                 return
             }
-            errorMessage = backupExclusionWarning.map {
-                "Recording saved, but its backup exclusion couldn't be set: \($0)"
-            }
+            errorMessage = nil
         } catch {
+            disableLibraryWrites(
+                "The recording stopped, but ConsentTape couldn't confirm complete file protection and backup exclusion. Further changes are disabled. \(error.localizedDescription)"
+            )
             errorMessage = error.localizedDescription
         }
     }
 
     func transcribe(_ session: MeetingSession, localeIdentifier: String) async {
         guard transcribingID == nil else { return }
+        guard canEditLibrary else {
+            errorMessage = needsIndexSaveRetry
+                ? "Retry saving the pending recording before changing the library."
+                : (storageWarning ?? "ConsentTape is in read-only mode.")
+            return
+        }
         stopPlayback()
         transcribingID = session.id
         defer { transcribingID = nil }
@@ -183,6 +253,7 @@ final class MeetingNotesStore {
                 throw MeetingNotesError.onDeviceRecognitionUnavailable
             }
             let speechStatus = await OnDeviceTranscriber.authorization()
+            try Task.checkCancellation()
             guard speechStatus == .authorized else { throw MeetingNotesError.speechDenied }
             let transcript = try await OnDeviceTranscriber.transcribe(
                 fileURL: audioURL(for: session),
@@ -197,6 +268,8 @@ final class MeetingNotesStore {
                 sessions[index] = previous
                 throw error
             }
+        } catch is CancellationError {
+            errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -421,7 +494,14 @@ final class MeetingNotesStore {
     }
 
     func audioURL(for session: MeetingSession) -> URL {
-        directory.appending(path: session.audioFileName)
+        let name = session.audioFileName
+        guard URL(fileURLWithPath: name).lastPathComponent == name,
+              !name.contains("/"),
+              !name.contains("\\"),
+              name.lowercased().hasSuffix(".m4a") else {
+            return directory.appending(path: "__invalid__\(session.id.uuidString).m4a")
+        }
+        return directory.appending(path: name)
     }
 
     func playbackTime(for sessionID: UUID) -> TimeInterval {
@@ -565,20 +645,24 @@ final class MeetingNotesStore {
         }
     }
 
-    private func loadIndex() {
-        if FileManager.default.fileExists(atPath: indexURL.path) {
-            do {
-                try markExcludedFromBackup(at: indexURL)
-            } catch {
-                errorMessage = "The session index couldn't be marked for backup exclusion: \(error.localizedDescription)"
-            }
+    private func loadIndex() throws {
+        guard FileManager.default.fileExists(atPath: indexURL.path) else { return }
+        try applyPrivateStorage(to: indexURL)
+        let data = try Data(contentsOf: indexURL)
+        let loaded: [MeetingSession]
+        do {
+            loaded = try JSONDecoder().decode([MeetingSession].self, from: data)
+        } catch {
+            throw MeetingNotesStorageError.unreadableIndex(error.localizedDescription)
         }
-        guard let data = try? Data(contentsOf: indexURL),
-              let loaded = try? JSONDecoder().decode([MeetingSession].self, from: data) else { return }
-        sessions = loaded.filter { FileManager.default.fileExists(atPath: audioURL(for: $0).path) }
+        sessions = loaded
+        missingRecordingCount = loaded.filter {
+            !FileManager.default.fileExists(atPath: audioURL(for: $0).path)
+        }.count
     }
 
     private func saveIndex() throws {
+        guard canModifyLibrary else { throw MeetingNotesStorageError.readOnly }
         try prepareLocalDirectory()
         let data = try JSONEncoder().encode(sessions)
         let existingIndex = FileManager.default.fileExists(atPath: indexURL.path)
@@ -589,21 +673,31 @@ final class MeetingNotesStore {
             previousData = nil
         }
         do {
-            try data.write(to: indexURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-            try markExcludedFromBackup(at: indexURL)
+            try data.write(to: indexURL, options: [.atomic, .completeFileProtection])
+            try applyPrivateStorage(to: indexURL)
+            needsIndexSaveRetry = false
         } catch {
             let saveError = error
+            if let storageError = saveError as? MeetingNotesStorageError,
+               case .privateStorage = storageError {
+                disableLibraryWrites(
+                    "ConsentTape couldn't confirm private file protection or backup exclusion. The previous index is being preserved and changes are disabled. \(saveError.localizedDescription)"
+                )
+            }
             do {
                 if let previousData {
                     try previousData.write(
                         to: indexURL,
-                        options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
+                        options: [.atomic, .completeFileProtection]
                     )
-                    try markExcludedFromBackup(at: indexURL)
+                    try applyPrivateStorage(to: indexURL)
                 } else if FileManager.default.fileExists(atPath: indexURL.path) {
                     try FileManager.default.removeItem(at: indexURL)
                 }
             } catch {
+                disableLibraryWrites(
+                    "ConsentTape couldn't restore and verify the previous index. Further changes are disabled. \(error.localizedDescription)"
+                )
                 throw SessionIndexPersistenceError.rollbackFailed(
                     save: saveError.localizedDescription,
                     rollback: error.localizedDescription
@@ -615,18 +709,62 @@ final class MeetingNotesStore {
 
     private func prepareLocalDirectory() throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try markExcludedFromBackup(at: directory)
+        try applyPrivateStorage(to: directory)
     }
 
-    private func markExcludedFromBackup(at url: URL) throws {
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        var localURL = url
-        try localURL.setResourceValues(values)
+    private func createPrivateRecordingFile(at url: URL) throws {
+        guard FileManager.default.createFile(
+            atPath: url.path,
+            contents: Data(),
+            attributes: [.protectionKey: FileProtectionType.complete]
+        ) else {
+            throw MeetingNotesStorageError.recordingFileCouldNotBeCreated
+        }
+        try applyPrivateStorage(to: url)
+    }
+
+    private func applyPrivateStorage(to url: URL) throws {
+        do {
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            var localURL = url
+            try localURL.setResourceValues(values)
+            try FileManager.default.setAttributes(
+                [.protectionKey: FileProtectionType.complete],
+                ofItemAtPath: url.path
+            )
+        } catch {
+            throw MeetingNotesStorageError.privateStorage(error.localizedDescription)
+        }
+    }
+
+    private func disableLibraryWrites(_ message: String) {
+        canModifyLibrary = false
+        storageWarning = message
     }
 
     private static func digest(_ value: String) -> String {
         SHA256.hash(data: Data(value.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+private enum MeetingNotesStorageError: LocalizedError {
+    case readOnly
+    case unreadableIndex(String)
+    case recordingFileCouldNotBeCreated
+    case privateStorage(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .readOnly:
+            "ConsentTape is in read-only mode because its private storage could not be confirmed."
+        case .unreadableIndex(let reason):
+            "The session index could not be read. Its file was preserved and further changes are disabled. \(reason)"
+        case .recordingFileCouldNotBeCreated:
+            "A protected recording file could not be created. No recording was started."
+        case .privateStorage(let reason):
+            "Private file protection or backup exclusion could not be confirmed. \(reason)"
+        }
     }
 }
 

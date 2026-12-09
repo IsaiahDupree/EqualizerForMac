@@ -66,9 +66,9 @@ enum MeetingNotesError: LocalizedError {
         case .consentRequired:
             "Confirm that everyone present has agreed before recording."
         case .microphoneDenied:
-            "Microphone access is required to record a session."
+            "Microphone access is off. Allow it in Settings, then return to ConsentTape to record."
         case .speechDenied:
-            "Speech Recognition access is required to transcribe on this device."
+            "Speech Recognition access is off. Allow it in Settings, then choose on-device transcription again."
         case .onDeviceRecognitionUnavailable:
             "On-device recognition is unavailable for this language on this device. The recording is saved; no audio was sent for transcription."
         case .speechServiceUnavailable:

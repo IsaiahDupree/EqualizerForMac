@@ -9,10 +9,12 @@ struct MeetingDetailView: View {
     @State private var summaryDraft = ""
     @State private var summaryTranscriptSnapshot = ""
     @State private var bookmarkDraft: MeetingBookmarkDraft?
+    @State private var exportReview: MeetingTextExportReview?
     @State private var isEditingTranscript = false
     @State private var isEditingSummary = false
     @State private var isGeneratingSummary = false
     @State private var summaryGenerationTask: Task<Void, Never>?
+    @State private var transcriptionTask: Task<Void, Never>?
     @State private var onDeviceLocales: [Locale] = []
     @State private var confirmDelete = false
     @AppStorage("clearRecord.transcriptionLocaleIdentifier") private var transcriptionLocaleIdentifier = "en-US"
@@ -39,33 +41,51 @@ struct MeetingDetailView: View {
                 Menu {
                     if let session {
                         if !session.transcript.isEmpty || !(session.aiSummary ?? "").isEmpty || !(session.bookmarks ?? []).isEmpty {
-                            ShareLink(
-                                item: MeetingNotesExport.text(
+                            Button {
+                                exportReview = MeetingTextExportReview(
+                                    title: "Meeting notes",
+                                    content: MeetingNotesExport.text(
                                     for: session,
                                     summaryIsCurrent: store.summaryIsCurrent(for: session)
+                                    ),
+                                    scope: "Preview of the session title, date, duration, saved summary, transcript, and bookmarked moments. The recording audio is excluded."
                                 )
-                            ) {
-                                Label("Share meeting notes as text", systemImage: "doc.text")
+                            } label: {
+                                Label("Preview meeting notes export", systemImage: "doc.text.magnifyingglass")
                             }
                             .disabled(isEditingTranscript || isEditingSummary || isGeneratingSummary)
                         }
                         ShareLink(item: store.shareAudioURL(for: session)) {
                             Label("Share audio file", systemImage: "waveform")
                         }
+                        .disabled(!FileManager.default.fileExists(atPath: store.audioURL(for: session).path))
                         if !session.transcript.isEmpty && !isEditingTranscript {
-                            ShareLink(item: session.transcript) {
-                                Label("Share transcript", systemImage: "text.alignleft")
+                            Button {
+                                exportReview = MeetingTextExportReview(
+                                    title: "Transcript",
+                                    content: session.transcript,
+                                    scope: "This export contains only the saved transcript text. Audio and the meeting summary are excluded."
+                                )
+                            } label: {
+                                Label("Preview transcript export", systemImage: "text.alignleft")
                             }
                         }
                         if let summary = session.aiSummary {
-                            ShareLink(item: summary) {
-                                Label("Share saved summary", systemImage: "text.quote")
+                            Button {
+                                exportReview = MeetingTextExportReview(
+                                    title: "Saved summary",
+                                    content: summary,
+                                    scope: "This export contains only the saved summary text. Audio and the transcript are excluded."
+                                )
+                            } label: {
+                                Label("Preview saved summary export", systemImage: "text.quote")
                             }
                         }
                     }
                     Button(role: .destructive) { confirmDelete = true } label: {
                         Label("Delete recording and notes", systemImage: "trash")
                     }
+                    .disabled(!store.canEditLibrary)
                 } label: { Image(systemName: "ellipsis.circle") }
             }
         }
@@ -82,6 +102,9 @@ struct MeetingDetailView: View {
             MeetingBookmarkLabelSheet(draft: draft) { label in
                 _ = store.addBookmark(sessionID: draft.sessionID, title: label, time: draft.time)
             }
+        }
+        .sheet(item: $exportReview) { export in
+            MeetingTextExportReviewView(export: export)
         }
         .alert("ConsentTape", isPresented: errorPresented) {
             Button("OK", role: .cancel) { store.errorMessage = nil }
@@ -111,29 +134,53 @@ struct MeetingDetailView: View {
             isEditingSummary = false
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase != .active { store.stopPlayback(for: sessionID) }
+            if phase != .active {
+                store.stopPlayback(for: sessionID)
+                transcriptionTask?.cancel()
+            }
         }
         .onDisappear {
             summaryGenerationTask?.cancel()
+            transcriptionTask?.cancel()
             store.stopPlayback(for: sessionID)
         }
+        .protectsMeetingNotesContent()
     }
 
     @ViewBuilder
     private func detail(_ session: MeetingSession) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
+                if let warning = store.storageWarning {
+                    Label(warning, systemImage: "lock.trianglebadge.exclamationmark")
+                        .meetingNotesScaledFont(size: 12, design: .rounded)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(13)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.orange.opacity(0.09), in: RoundedRectangle(cornerRadius: 14))
+                }
+                if !FileManager.default.fileExists(atPath: store.audioURL(for: session).path) {
+                    Label("The private audio file is unavailable. Saved notes remain here; playback, transcription, and audio sharing are unavailable for this session.", systemImage: "waveform.slash")
+                        .meetingNotesScaledFont(size: 12, design: .rounded)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(13)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.orange.opacity(0.09), in: RoundedRectangle(cornerRadius: 14))
+                }
                 VStack(alignment: .leading, spacing: 10) {
                     Text("SESSION TITLE")
-                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .meetingNotesScaledFont(size: 10, weight: .bold, design: .rounded)
                         .tracking(1.5)
                         .foregroundStyle(.white.opacity(0.45))
                     TextField("Meeting title", text: $title)
-                        .font(.system(size: 23, weight: .bold, design: .rounded))
+                        .meetingNotesScaledFont(size: 23, weight: .bold, design: .rounded)
                         .foregroundStyle(.white)
                         .submitLabel(.done)
+                        .disabled(!store.canEditLibrary)
                     Text("\(session.createdAt.formatted(date: .long, time: .shortened)) · \(Int(session.duration / 60)) minutes")
-                        .font(.system(size: 12, design: .rounded))
+                        .meetingNotesScaledFont(size: 12, design: .rounded)
                         .foregroundStyle(.white.opacity(0.5))
                 }
 
@@ -142,15 +189,15 @@ struct MeetingDetailView: View {
                 if session.transcript.isEmpty {
                     VStack(alignment: .leading, spacing: 13) {
                         Label("ON DEVICE", systemImage: "iphone.and.lock")
-                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .meetingNotesScaledFont(size: 10, weight: .bold, design: .rounded)
                             .tracking(1.4)
                             .foregroundStyle(.cyan)
                         Text("Create a transcript from the saved recording. Recognition stays on this device.")
-                            .font(.system(size: 14, design: .rounded))
+                            .meetingNotesScaledFont(size: 14, design: .rounded)
                             .foregroundStyle(.white.opacity(0.68))
                         if onDeviceLocales.isEmpty {
                             Text("No on-device transcription language is currently available. You can still keep and share the recording.")
-                                .font(.system(size: 13, design: .rounded))
+                                .meetingNotesScaledFont(size: 13, design: .rounded)
                                 .foregroundStyle(.orange.opacity(0.9))
                         } else {
                             Picker("Transcription language", selection: $transcriptionLocaleIdentifier) {
@@ -164,11 +211,13 @@ struct MeetingDetailView: View {
                             .accessibilityIdentifier("transcriptionLanguagePicker")
                         }
                         Button {
-                            Task {
+                            transcriptionTask?.cancel()
+                            transcriptionTask = Task {
                                 await store.transcribe(
                                     session,
                                     localeIdentifier: transcriptionLocaleIdentifier
                                 )
+                                transcriptionTask = nil
                             }
                         } label: {
                             HStack {
@@ -176,13 +225,21 @@ struct MeetingDetailView: View {
                                 else { Image(systemName: "text.badge.plus") }
                                 Text(store.transcribingID == session.id ? "Transcribing…" : "Transcribe on this device")
                             }
-                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .meetingNotesScaledFont(size: 14, weight: .bold, design: .rounded)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                             .foregroundStyle(.black)
                             .background(Color.cyan, in: RoundedRectangle(cornerRadius: 14))
                         }
-                        .disabled(store.transcribingID != nil || onDeviceLocales.isEmpty)
+                        .disabled(!store.canEditLibrary || store.transcribingID != nil || onDeviceLocales.isEmpty)
+                        if store.transcribingID == session.id {
+                            Button("Cancel transcription", role: .cancel) {
+                                transcriptionTask?.cancel()
+                            }
+                            .meetingNotesScaledFont(size: 12, weight: .semibold, design: .rounded)
+                            .foregroundStyle(.white.opacity(0.7))
+                            .frame(maxWidth: .infinity)
+                        }
                     }
                     .padding(17)
                     .background(Color(red: 0.105, green: 0.12, blue: 0.16), in: RoundedRectangle(cornerRadius: 18))
@@ -190,26 +247,33 @@ struct MeetingDetailView: View {
                     VStack(alignment: .leading, spacing: 13) {
                         HStack {
                             Label("TRANSCRIPT", systemImage: "text.alignleft")
-                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                .meetingNotesScaledFont(size: 10, weight: .bold, design: .rounded)
                                 .tracking(1.4)
                                 .foregroundStyle(.cyan)
                             Spacer()
                             if !isEditingTranscript {
-                                ShareLink(item: session.transcript) {
+                                Button {
+                                    exportReview = MeetingTextExportReview(
+                                        title: "Transcript",
+                                        content: session.transcript,
+                                        scope: "This export contains only the saved transcript text. Audio and the meeting summary are excluded."
+                                    )
+                                } label: {
                                     Image(systemName: "square.and.arrow.up").foregroundStyle(.cyan)
                                 }
+                                .accessibilityLabel("Preview transcript export")
                                 Button("Edit") {
                                     transcriptDraft = session.transcript
                                     isEditingTranscript = true
                                 }
-                                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                .meetingNotesScaledFont(size: 13, weight: .semibold, design: .rounded)
                                 .foregroundStyle(.cyan)
-                                .disabled(isEditingSummary || isGeneratingSummary)
+                                .disabled(!store.canEditLibrary || isEditingSummary || isGeneratingSummary)
                             }
                         }
                         if isEditingTranscript {
                             TextEditor(text: $transcriptDraft)
-                                .font(.system(size: 15, design: .rounded))
+                                .meetingNotesScaledFont(size: 15, design: .rounded)
                                 .foregroundStyle(.white.opacity(0.9))
                                 .scrollContentBackground(.hidden)
                                 .frame(minHeight: 260)
@@ -220,7 +284,7 @@ struct MeetingDetailView: View {
                                     transcriptDraft = session.transcript
                                     isEditingTranscript = false
                                 }
-                                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                .meetingNotesScaledFont(size: 13, weight: .semibold, design: .rounded)
                                 .foregroundStyle(.white.opacity(0.7))
                                 Spacer()
                                 Button {
@@ -230,7 +294,7 @@ struct MeetingDetailView: View {
                                     }
                                 } label: {
                                     Label("Save corrections", systemImage: "checkmark")
-                                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                                        .meetingNotesScaledFont(size: 13, weight: .bold, design: .rounded)
                                         .foregroundStyle(.black)
                                         .padding(.horizontal, 13)
                                         .padding(.vertical, 9)
@@ -239,7 +303,7 @@ struct MeetingDetailView: View {
                             }
                         } else {
                             Text(session.transcript)
-                                .font(.system(size: 15, design: .rounded))
+                                .meetingNotesScaledFont(size: 15, design: .rounded)
                                 .lineSpacing(5)
                                 .foregroundStyle(.white.opacity(0.88))
                                 .textSelection(.enabled)
@@ -255,7 +319,7 @@ struct MeetingDetailView: View {
                 }
 
                 Label("Audio stays local and is marked for backup exclusion.", systemImage: "lock.fill")
-                    .font(.system(size: 12, design: .rounded))
+                    .meetingNotesScaledFont(size: 12, design: .rounded)
                     .foregroundStyle(.white.opacity(0.45))
             }
             .padding(20)
@@ -270,7 +334,7 @@ struct MeetingDetailView: View {
 
         return VStack(alignment: .leading, spacing: 14) {
             Label("RECORDING PLAYBACK", systemImage: "waveform")
-                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .meetingNotesScaledFont(size: 10, weight: .bold, design: .rounded)
                 .tracking(1.4)
                 .foregroundStyle(.cyan)
 
@@ -279,7 +343,7 @@ struct MeetingDetailView: View {
                     store.seekPlayback(to: max(0, currentTime - 15), in: session)
                 } label: {
                     Image(systemName: "gobackward.15")
-                        .font(.system(size: 24, weight: .medium))
+                        .meetingNotesScaledFont(size: 24, weight: .medium)
                 }
                 .accessibilityLabel("Back 15 seconds")
                 .disabled(!isActiveSession)
@@ -288,7 +352,7 @@ struct MeetingDetailView: View {
                     store.togglePlayback(session)
                 } label: {
                     Image(systemName: isActiveSession && store.isPlayingAudio ? "pause.fill" : "play.fill")
-                        .font(.system(size: 20, weight: .bold))
+                        .meetingNotesScaledFont(size: 20, weight: .bold)
                         .frame(width: 54, height: 54)
                         .foregroundStyle(.black)
                         .background(Color.cyan, in: Circle())
@@ -300,7 +364,7 @@ struct MeetingDetailView: View {
                     store.seekPlayback(to: min(duration, currentTime + 15), in: session)
                 } label: {
                     Image(systemName: "goforward.15")
-                        .font(.system(size: 24, weight: .medium))
+                        .meetingNotesScaledFont(size: 24, weight: .medium)
                 }
                 .accessibilityLabel("Forward 15 seconds")
                 .disabled(!isActiveSession)
@@ -310,7 +374,7 @@ struct MeetingDetailView: View {
 
             HStack {
                 Label("Speed", systemImage: "speedometer")
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .meetingNotesScaledFont(size: 12, weight: .medium, design: .rounded)
                     .foregroundStyle(.white.opacity(0.65))
                 Spacer()
                 Picker("Playback speed", selection: Binding(
@@ -342,7 +406,7 @@ struct MeetingDetailView: View {
                 Spacer()
                 Text("−\(playbackTimestamp(max(0, duration - currentTime)))")
             }
-            .font(.system(size: 11, weight: .medium, design: .monospaced))
+            .meetingNotesScaledFont(size: 11, weight: .medium, design: .monospaced)
             .foregroundStyle(.white.opacity(0.55))
 
             Button {
@@ -354,7 +418,7 @@ struct MeetingDetailView: View {
                 )
             } label: {
                 Label("Bookmark this moment", systemImage: "bookmark")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .meetingNotesScaledFont(size: 13, weight: .semibold, design: .rounded)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .foregroundStyle(.cyan)
             }
@@ -364,7 +428,7 @@ struct MeetingDetailView: View {
             if let bookmarks = session.bookmarks, !bookmarks.isEmpty {
                 VStack(alignment: .leading, spacing: 9) {
                     Text("BOOKMARKED MOMENTS")
-                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .meetingNotesScaledFont(size: 10, weight: .bold, design: .rounded)
                         .tracking(1.3)
                         .foregroundStyle(.white.opacity(0.48))
 
@@ -381,7 +445,7 @@ struct MeetingDetailView: View {
                                         .foregroundStyle(.white)
                                     Spacer(minLength: 8)
                                     Text(playbackTimestamp(bookmark.time))
-                                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                                        .meetingNotesScaledFont(size: 11, weight: .medium, design: .monospaced)
                                         .foregroundStyle(.white.opacity(0.58))
                                 }
                                 .contentShape(Rectangle())
@@ -416,27 +480,34 @@ struct MeetingDetailView: View {
         VStack(alignment: .leading, spacing: 13) {
             HStack {
                 Label("ON-DEVICE MEETING SUMMARY", systemImage: "sparkles")
-                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                    .meetingNotesScaledFont(size: 10, weight: .bold, design: .rounded)
                     .tracking(1.2)
                     .foregroundStyle(.cyan)
                 Spacer()
                 if let savedSummary = session.aiSummary, !isEditingSummary {
-                    ShareLink(item: savedSummary) {
+                    Button {
+                        exportReview = MeetingTextExportReview(
+                            title: "Saved summary",
+                            content: savedSummary,
+                            scope: "This export contains only the saved summary text. Audio and the transcript are excluded."
+                        )
+                    } label: {
                         Image(systemName: "square.and.arrow.up").foregroundStyle(.cyan)
                     }
+                    .accessibilityLabel("Preview saved summary export")
                 }
             }
 
             if let savedSummary = session.aiSummary, !isEditingSummary {
                 Text(savedSummary)
-                    .font(.system(size: 14, design: .rounded))
+                    .meetingNotesScaledFont(size: 14, design: .rounded)
                     .lineSpacing(4)
                     .foregroundStyle(.white.opacity(0.88))
                     .textSelection(.enabled)
 
                 if !store.summaryIsCurrent(for: session) {
                     Label("The transcript changed after this summary was saved.", systemImage: "exclamationmark.circle")
-                        .font(.system(size: 11, design: .rounded))
+                        .meetingNotesScaledFont(size: 11, design: .rounded)
                         .foregroundStyle(.orange.opacity(0.9))
                 }
 
@@ -446,21 +517,21 @@ struct MeetingDetailView: View {
                         summaryTranscriptSnapshot = session.transcript
                         isEditingSummary = true
                     }
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .meetingNotesScaledFont(size: 13, weight: .semibold, design: .rounded)
                     .foregroundStyle(.cyan)
-                    .disabled(isEditingTranscript || isGeneratingSummary)
+                    .disabled(!store.canEditLibrary || isEditingTranscript || isGeneratingSummary)
                     Button("Remove summary", role: .destructive) {
                         if store.clearSummary(session.id) { summaryDraft = "" }
                     }
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .disabled(isEditingTranscript || isGeneratingSummary)
+                    .meetingNotesScaledFont(size: 13, weight: .semibold, design: .rounded)
+                    .disabled(!store.canEditLibrary || isEditingTranscript || isGeneratingSummary)
                 }
             } else if isEditingSummary {
                 Text("Review names, decisions, action items, and dates. The model can make mistakes.")
-                    .font(.system(size: 12, design: .rounded))
+                    .meetingNotesScaledFont(size: 12, design: .rounded)
                     .foregroundStyle(.white.opacity(0.6))
                 TextEditor(text: $summaryDraft)
-                    .font(.system(size: 14, design: .rounded))
+                    .meetingNotesScaledFont(size: 14, design: .rounded)
                     .foregroundStyle(.white.opacity(0.9))
                     .scrollContentBackground(.hidden)
                     .frame(minHeight: 210)
@@ -472,7 +543,7 @@ struct MeetingDetailView: View {
                         summaryTranscriptSnapshot = session.transcript
                         isEditingSummary = false
                     }
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .meetingNotesScaledFont(size: 13, weight: .semibold, design: .rounded)
                     .foregroundStyle(.white.opacity(0.7))
                     Spacer()
                     Button {
@@ -486,7 +557,7 @@ struct MeetingDetailView: View {
                         }
                     } label: {
                         Label("Save reviewed summary", systemImage: "checkmark")
-                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .meetingNotesScaledFont(size: 12, weight: .bold, design: .rounded)
                             .foregroundStyle(.black)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 9)
@@ -495,7 +566,7 @@ struct MeetingDetailView: View {
                 }
             } else {
                 Text("Draft a short summary, decisions, action items, and open questions from the saved transcript.")
-                    .font(.system(size: 13, design: .rounded))
+                    .meetingNotesScaledFont(size: 13, design: .rounded)
                     .foregroundStyle(.white.opacity(0.66))
             }
 
@@ -509,14 +580,15 @@ struct MeetingDetailView: View {
                          ? (session.transcript.count > 6_000 ? "Summarizing sections on this device…" : "Drafting on this device…")
                          : (store.summaryDraftingSessionID != nil ? "Another draft is in progress…" : (session.aiSummary == nil ? "Create editable draft" : "Refresh draft")))
                 }
-                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .meetingNotesScaledFont(size: 13, weight: .bold, design: .rounded)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .foregroundStyle(.black)
                 .background(Color.cyan, in: RoundedRectangle(cornerRadius: 13))
             }
             .disabled(
-                !FoundationModelsMeetingSummarizer.isAvailable
+                !store.canEditLibrary
+                    || !FoundationModelsMeetingSummarizer.isAvailable
                     || isGeneratingSummary
                     || isEditingTranscript
                     || isEditingSummary
@@ -529,25 +601,25 @@ struct MeetingDetailView: View {
                 Button("Cancel local draft", role: .cancel) {
                     summaryGenerationTask?.cancel()
                 }
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .meetingNotesScaledFont(size: 12, weight: .semibold, design: .rounded)
                 .foregroundStyle(.white.opacity(0.7))
                 .frame(maxWidth: .infinity, alignment: .center)
             }
 
             if session.transcript.count > 6_000 {
                 Text("Long transcripts are summarized in local sections and combined. Review names, decisions, and action items before sharing.")
-                    .font(.system(size: 11, design: .rounded))
+                    .meetingNotesScaledFont(size: 11, design: .rounded)
                     .foregroundStyle(.white.opacity(0.48))
             }
 
             if !FoundationModelsMeetingSummarizer.isAvailable {
                 Text(FoundationModelsMeetingSummarizer.unavailableMessage)
-                    .font(.system(size: 11, design: .rounded))
+                    .meetingNotesScaledFont(size: 11, design: .rounded)
                     .foregroundStyle(.white.opacity(0.48))
             }
 
             Text("The draft uses only this saved transcript and stays local until you choose to share it.")
-                .font(.system(size: 10, design: .rounded))
+                .meetingNotesScaledFont(size: 10, design: .rounded)
                 .foregroundStyle(.white.opacity(0.43))
         }
         .padding(17)

@@ -17,7 +17,7 @@ struct MeetingBookmarkLabelSheet: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Add a short label so you can recognize this part of the recording later.")
-                    .font(.system(size: 14, design: .rounded))
+                    .meetingNotesScaledFont(size: 14, design: .rounded)
                     .foregroundStyle(.secondary)
 
                 TextField("Moment name", text: $title)
@@ -26,7 +26,7 @@ struct MeetingBookmarkLabelSheet: View {
                     .submitLabel(.done)
 
                 Label("Recording position: \(timestamp(draft.time))", systemImage: "waveform")
-                    .font(.system(size: 13, design: .rounded))
+                    .meetingNotesScaledFont(size: 13, design: .rounded)
                     .foregroundStyle(.secondary)
 
                 Spacer(minLength: 0)

@@ -12,7 +12,12 @@ struct MeetingLibraryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     hero
-                    if let error = store.errorMessage { errorCard(error) }
+                    if store.needsIndexSaveRetry { pendingIndexSaveCard }
+                    else if let warning = store.storageWarning { errorCard(warning, dismissible: false) }
+                    else if let error = store.errorMessage { errorCard(error) }
+                    if store.missingRecordingCount > 0 {
+                        errorCard("\(store.missingRecordingCount) saved session(s) refer to audio that is unavailable. Their notes were preserved; missing files were not recreated.", dismissible: false)
+                    }
                     recordingCard
                     sessionList
                     privacyNote
@@ -33,39 +38,50 @@ struct MeetingLibraryView: View {
                 summaryReviewDraft = draft
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase != .active && store.isRecording {
-                    store.stopRecording()
-                    store.errorMessage = "Recording stopped when ConsentTape left the foreground. The saved portion is in your sessions."
+                if phase != .active {
+                    consentConfirmed = false
+                    if store.isStartingRecording {
+                        if phase == .background {
+                            store.cancelPendingRecordingStart(message: "Recording setup was canceled when ConsentTape left the foreground.")
+                        }
+                    } else if store.isRecording {
+                        store.stopRecording()
+                        store.errorMessage = "Recording stopped when ConsentTape left the foreground. The saved portion is in your sessions."
+                    }
                 }
             }
-            .onChange(of: store.isRecording) { _, isRecording in
-                if isRecording { consentConfirmed = false }
+            .onChange(of: store.isRecording) { _, _ in
+                consentConfirmed = false
+            }
+            .onChange(of: store.isStartingRecording) { _, isStarting in
+                if !isStarting && !store.isRecording { consentConfirmed = false }
             }
         }
+        .protectsMeetingNotesContent()
     }
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("CLEAR RECORD")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                    Text("CONSENTTAPE")
+                        .meetingNotesScaledFont(size: 11, weight: .bold, design: .rounded)
                         .tracking(2.2)
                         .foregroundStyle(.cyan)
-                    Text("Meetings,\nkept clear.")
-                        .font(.system(size: 35, weight: .bold, design: .rounded))
+                    Text("Conversations,\nkept clear.")
+                        .meetingNotesScaledFont(size: 35, weight: .bold, design: .rounded)
                         .tracking(-0.8)
                         .foregroundStyle(.white)
                 }
                 Spacer()
                 Image(systemName: "waveform.and.mic")
-                    .font(.system(size: 31, weight: .medium))
+                    .meetingNotesScaledFont(size: 31, weight: .medium)
                     .foregroundStyle(.cyan)
                     .frame(width: 72, height: 72)
                     .background(.cyan.opacity(0.12), in: RoundedRectangle(cornerRadius: 23))
             }
             Text("Record a conversation with everyone's agreement. Transcription is optional and requested only when you choose it.")
-                .font(.system(size: 14, design: .rounded))
+                .meetingNotesScaledFont(size: 14, design: .rounded)
                 .foregroundStyle(.white.opacity(0.64))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -79,24 +95,34 @@ struct MeetingLibraryView: View {
 
     private var recordingCard: some View {
         VStack(alignment: .leading, spacing: 16) {
-            if store.isRecording {
+            if !store.canEditLibrary {
+                Label(store.canModifyLibrary ? "Session save pending" : "Library is read-only", systemImage: "lock.fill")
+                    .meetingNotesScaledFont(size: 14, weight: .semibold, design: .rounded)
+                    .foregroundStyle(.orange)
+                Text(store.needsIndexSaveRetry
+                     ? "A recording needs its library index saved before you can make other changes."
+                     : "Existing content remains available where readable. New recordings and saved changes are disabled until private storage can be confirmed.")
+                    .meetingNotesScaledFont(size: 13, design: .rounded)
+                    .foregroundStyle(.white.opacity(0.66))
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if store.isRecording {
                 HStack(spacing: 11) {
                     Circle().fill(.red).frame(width: 11, height: 11)
                     Text("RECORDING")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .meetingNotesScaledFont(size: 11, weight: .bold, design: .rounded)
                         .tracking(1.6)
                         .foregroundStyle(.red)
                     Spacer()
                     Text(durationString(store.recordingSeconds))
-                        .font(.system(size: 22, weight: .semibold, design: .monospaced))
+                        .meetingNotesScaledFont(size: 22, weight: .semibold, design: .monospaced)
                         .foregroundStyle(.white)
                 }
                 Text("The microphone is active. Stop when the session ends.")
-                    .font(.system(size: 13, design: .rounded))
+                    .meetingNotesScaledFont(size: 13, design: .rounded)
                     .foregroundStyle(.white.opacity(0.65))
                 Button(action: store.stopRecording) {
                     Label("Stop and save", systemImage: "stop.fill")
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .meetingNotesScaledFont(size: 15, weight: .bold, design: .rounded)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .foregroundStyle(.white)
@@ -105,11 +131,12 @@ struct MeetingLibraryView: View {
             } else {
                 Toggle(isOn: $consentConfirmed) {
                     Text("Everyone whose voice will be recorded has agreed.")
-                        .font(.system(size: 14, weight: .medium, design: .rounded))
+                        .meetingNotesScaledFont(size: 14, weight: .medium, design: .rounded)
                         .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .tint(.cyan)
+                .disabled(store.isStartingRecording)
 
                 Button {
                     Task { await store.startRecording(consentConfirmed: consentConfirmed) }
@@ -121,7 +148,7 @@ struct MeetingLibraryView: View {
                             Label("Start recording", systemImage: "record.circle")
                         }
                     }
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .meetingNotesScaledFont(size: 15, weight: .bold, design: .rounded)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 15)
                     .foregroundStyle(Color(red: 0.03, green: 0.10, blue: 0.13))
@@ -129,8 +156,8 @@ struct MeetingLibraryView: View {
                 }
                 .disabled(!consentConfirmed || store.isStartingRecording)
                 .accessibilityIdentifier("startRecording")
-                Text("You can stop at any time. Speech access is requested only if you later choose on-device transcription. Recording is limited to two hours.")
-                    .font(.system(size: 12, design: .rounded))
+                Text("You can stop at any time. Recording is limited to two hours. Consent requirements vary by location; this checklist is a reminder, not legal advice. Speech access is requested only if you later choose on-device transcription.")
+                    .meetingNotesScaledFont(size: 12, design: .rounded)
                     .foregroundStyle(.white.opacity(0.46))
             }
         }
@@ -143,14 +170,14 @@ struct MeetingLibraryView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("SAVED SESSIONS")
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .meetingNotesScaledFont(size: 11, weight: .bold, design: .rounded)
                     .tracking(1.8)
                     .foregroundStyle(.white.opacity(0.55))
                 Spacer()
                 Text(sessionSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                      ? "\(store.sessions.count)"
                      : "\(matchingSessions.count) OF \(store.sessions.count)")
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .meetingNotesScaledFont(size: 11, weight: .bold, design: .rounded)
                     .foregroundStyle(.cyan)
             }
 
@@ -159,7 +186,7 @@ struct MeetingLibraryView: View {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(.white.opacity(0.48))
                     TextField("Search title, transcript, summary, or bookmark", text: $sessionSearch)
-                        .font(.system(size: 14, design: .rounded))
+                        .meetingNotesScaledFont(size: 14, design: .rounded)
                         .foregroundStyle(.white)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -219,18 +246,45 @@ struct MeetingLibraryView: View {
     }
 
     private var privacyNote: some View {
-        Label("Audio and notes stay in this app and are marked for backup exclusion. Transcription stays on device.", systemImage: "lock.shield")
-            .font(.system(size: 12, design: .rounded))
+        Label("Audio and notes use complete file protection and are marked for backup exclusion. Apple treats backup exclusion as guidance. Transcription stays on device.", systemImage: "lock.shield")
+            .meetingNotesScaledFont(size: 12, design: .rounded)
             .foregroundStyle(.white.opacity(0.47))
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func errorCard(_ message: String) -> some View {
+    private var pendingIndexSaveCard: some View {
+        VStack(alignment: .leading, spacing: 11) {
+            Label("A recording needs to be saved to the library", systemImage: "externaldrive.badge.exclamationmark")
+                .meetingNotesScaledFont(size: 14, weight: .semibold, design: .rounded)
+                .foregroundStyle(.orange)
+            Text(store.errorMessage ?? "The recording is available during this session. Unlock the device if needed, then retry the index save before leaving ConsentTape.")
+                .meetingNotesScaledFont(size: 12, design: .rounded)
+                .foregroundStyle(.white.opacity(0.75))
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                store.retryPendingIndexSave()
+            } label: {
+                Label("Retry saving session", systemImage: "arrow.clockwise")
+                    .meetingNotesScaledFont(size: 13, weight: .bold, design: .rounded)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .foregroundStyle(.black)
+                    .background(Color.cyan, in: RoundedRectangle(cornerRadius: 13))
+            }
+        }
+        .padding(15)
+        .background(.orange.opacity(0.09), in: RoundedRectangle(cornerRadius: 15))
+    }
+
+    private func errorCard(_ message: String, dismissible: Bool = true) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange)
-            Text(message).font(.system(size: 13, design: .rounded)).foregroundStyle(.white.opacity(0.82))
+            Text(message).meetingNotesScaledFont(size: 13, design: .rounded).foregroundStyle(.white.opacity(0.82))
             Spacer(minLength: 0)
-            Button { store.errorMessage = nil } label: { Image(systemName: "xmark").foregroundStyle(.white.opacity(0.5)) }
+            if dismissible {
+                Button { store.errorMessage = nil } label: { Image(systemName: "xmark").foregroundStyle(.white.opacity(0.5)) }
+                    .accessibilityLabel("Dismiss message")
+            }
         }
         .padding(14)
         .background(.orange.opacity(0.09), in: RoundedRectangle(cornerRadius: 14))
@@ -284,22 +338,22 @@ private struct SessionRow: View {
     var body: some View {
         HStack(spacing: 13) {
             Image(systemName: "waveform")
-                .font(.system(size: 16, weight: .semibold))
+                .meetingNotesScaledFont(size: 16, weight: .semibold)
                 .foregroundStyle(.cyan)
                 .frame(width: 45, height: 45)
                 .background(.cyan.opacity(0.11), in: RoundedRectangle(cornerRadius: 14))
             VStack(alignment: .leading, spacing: 5) {
-                Text(session.title).font(.system(size: 14, weight: .semibold, design: .rounded)).foregroundStyle(.white).lineLimit(1)
+                Text(session.title).meetingNotesScaledFont(size: 14, weight: .semibold, design: .rounded).foregroundStyle(.white).lineLimit(1)
                 Text("\(session.createdAt.formatted(date: .abbreviated, time: .shortened)) · \(Int(session.duration / 60)) min")
-                    .font(.system(size: 11, design: .rounded)).foregroundStyle(.white.opacity(0.48))
+                    .meetingNotesScaledFont(size: 11, design: .rounded).foregroundStyle(.white.opacity(0.48))
                 ForEach(Array(matchingExcerpts.enumerated()), id: \.offset) { entry in
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(entry.element.source)
-                            .font(.system(size: 9, weight: .bold, design: .rounded))
+                            .meetingNotesScaledFont(size: 9, weight: .bold, design: .rounded)
                             .tracking(0.6)
                             .foregroundStyle(.cyan.opacity(0.85))
                         Text(entry.element.text)
-                            .font(.system(size: 11, design: .rounded))
+                            .meetingNotesScaledFont(size: 11, design: .rounded)
                             .foregroundStyle(.white.opacity(0.65))
                             .lineLimit(2)
                     }

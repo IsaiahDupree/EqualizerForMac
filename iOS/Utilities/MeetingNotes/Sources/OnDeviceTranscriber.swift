@@ -35,32 +35,77 @@ enum OnDeviceTranscriber {
         request.requiresOnDeviceRecognition = true
         request.shouldReportPartialResults = false
 
-        return try await withCheckedThrowingContinuation { continuation in
-            let completion = OneShotSpeechCompletion(continuation)
-            recognizer.recognitionTask(with: request) { result, error in
-                if let error {
-                    completion.finish(.failure(error))
-                } else if let result, result.isFinal {
-                    completion.finish(.success(result.bestTranscription.formattedString))
+        let operation = SpeechRecognitionOperation()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                operation.install(continuation)
+                let task = recognizer.recognitionTask(with: request) { result, error in
+                    if let error {
+                        operation.finish(.failure(error))
+                    } else if let result, result.isFinal {
+                        operation.finish(.success(result.bestTranscription.formattedString))
+                    }
                 }
+                operation.install(task)
             }
+        } onCancel: {
+            operation.cancel()
         }
     }
 }
 
-private final class OneShotSpeechCompletion: @unchecked Sendable {
+private final class SpeechRecognitionOperation: @unchecked Sendable {
     private let lock = NSLock()
     private var continuation: CheckedContinuation<String, Error>?
+    private var task: SFSpeechRecognitionTask?
+    private var isCancelled = false
+    private var isFinished = false
 
-    init(_ continuation: CheckedContinuation<String, Error>) {
-        self.continuation = continuation
+    func install(_ continuation: CheckedContinuation<String, Error>) {
+        lock.lock()
+        let shouldCancel = isCancelled || isFinished
+        if !shouldCancel { self.continuation = continuation }
+        lock.unlock()
+        if shouldCancel { continuation.resume(throwing: CancellationError()) }
+    }
+
+    func install(_ task: SFSpeechRecognitionTask) {
+        lock.lock()
+        let shouldCancel = isCancelled || isFinished
+        if !shouldCancel { self.task = task }
+        lock.unlock()
+        if shouldCancel { task.cancel() }
+    }
+
+    func cancel() {
+        lock.lock()
+        guard !isFinished else {
+            lock.unlock()
+            return
+        }
+        isCancelled = true
+        isFinished = true
+        let pendingContinuation = continuation
+        let pendingTask = task
+        continuation = nil
+        task = nil
+        lock.unlock()
+
+        pendingTask?.cancel()
+        pendingContinuation?.resume(throwing: CancellationError())
     }
 
     func finish(_ result: Result<String, Error>) {
         lock.lock()
-        let pending = continuation
+        guard !isFinished else {
+            lock.unlock()
+            return
+        }
+        isFinished = true
+        let pendingContinuation = continuation
         continuation = nil
+        task = nil
         lock.unlock()
-        pending?.resume(with: result)
+        pendingContinuation?.resume(with: result)
     }
 }

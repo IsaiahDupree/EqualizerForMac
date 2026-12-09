@@ -15,7 +15,7 @@ Finish one app's local MVP before opening the next project: implement its core u
 | 3 | Creator Capture | `CreatorCapture` | Local MVP implemented; app and widget targets compiled successfully with the iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
 | 4 | Track Study | `TrackStudy` | Local MVP implemented; app and widget targets compiled successfully with the iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
 | 5 | Video Study | `VideoStudy` | Local MVP implemented; compiled successfully with the iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
-| 6 | ConsentTape | `MeetingNotes` | Next |
+| 6 | ConsentTape | `MeetingNotes` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
 | 7 | Gear Archive | `ReceiptVault` | Queued |
 | 8 | BriefStack | `PocketBrief` | Queued |
 | 9 | ZoneTrace | `ZoneCoach` | Queued |
@@ -73,3 +73,13 @@ Finish one app's local MVP before opening the next project: implement its core u
 - Study-note text is previewed with its fields and exact contents before Share or Save to Files; video, resume position, and captions are excluded.
 - Sensitive screens use an inactive-scene cover. Source-level data-flow review: `Utilities/VideoStudy/PRIVACY-DATA-REVIEW.md`.
 - Generic iOS Simulator compile passed with the installed iOS 27.2 SDK. No tests or device install; codec playback, subtitles/languages, progress/resume, Spotlight, App Shortcuts, export destinations, accessibility, localization, and release review remain runtime/release gates.
+
+## ConsentTape outcome
+
+- Consent-confirmed foreground recording with a visible stop control, background/interruption stop behavior, two-hour cap, searchable session library, playback, seeking, playback speed, and labeled moment bookmarks.
+- Speech permission is requested only for user-started transcription. The locale picker reflects system-reported on-device support; recognition requires on-device processing, supports cancellation, and does not overwrite an existing transcript. Transcript corrections are editable and saved locally.
+- Optional iOS 27 Foundation Models summaries use the saved transcript only, remain editable, can be canceled, and require explicit review/save. App Intents expose specific foreground workflows without automatic capture, save, or share.
+- Complete file protection and backup-exclusion requests cover the app directory, session index, and recordings. Unreadable indexes are preserved; protection failures disable changes; a failed session-index save remains visible during the current session with an explicit retry action. Audio names are validated before file access.
+- Meeting-note, transcript-only, and summary-only exports show their contents and file scope before the system share sheet. Audio remains a separate explicit export. Deletion requires confirmation and changes the index before removing the selected app recording.
+- Dynamic Type-scaled text, VoiceOver labels, an inactive-scene privacy cover, participant-consent caveat, missing-audio state, and setup/storage error messages are implemented. Source-level data-flow review: `Utilities/MeetingNotes/PRIVACY-DATA-REVIEW.md`.
+- Generic iOS Simulator compile passed with the installed iOS 27.2 SDK on 2026-12-08. No tests, simulator launch, or phone install; microphone/Speech permission, interruption timing, file protection while locked, device Speech locales and accuracy, Foundation Models output, App Shortcuts, playback, accessibility, export destinations, localization, and release/legal review remain gates.
