@@ -2,6 +2,12 @@
 
 ## Release blockers identified on 2026-12-09
 
+- Release build 47 compiled and launched on the iPhone 18 Pro simulator with
+  simulator ad-hoc signing. The actual 1206×2622 screen capture is at
+  `~/Library/Application Support/SonanceEQ/Review Captures/2026-12-09/Release 47/iphone-simulator.png`.
+  It shows the EQ editor, route picker, and headphone button; it is not a
+  physical-device capture, a distribution-signed build, or proof that the
+  system route menu opens. Existing Debug capture candidates are preserved.
 - The Mac EQ engine now reserves eight biquad sections per portable filter,
   matching the iOS 32-filter limit instead of truncating after 32 sections.
   Its real audio-engine tests pass with 31 steep cuts followed by a peaking
