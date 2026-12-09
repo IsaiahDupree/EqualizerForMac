@@ -26,6 +26,7 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_NSHealthShareUsageDescription: Read optional menopausal-state and bleeding-after-menopause records you choose to share from Health. Meno Notes does not write Health data.
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: Meno Notes reads optional Health records you choose to share. It does not add or change any Health data.
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
     dependencies:
