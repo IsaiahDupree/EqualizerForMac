@@ -2,6 +2,12 @@
 
 ## Release blockers identified on 2026-12-09
 
+- An isolated signed iPhone simulator StoreKit configuration passed purchase,
+  reopening, restore, refund, and shared audio-extension access checks using
+  the app's real access store and a local $9.99 non-consumable. This is Apple's
+  local test environment, not a live App Store purchase or physical-device test.
+  Run the opt-in `SonanceEQiOS-StoreKit` scheme serially; its test clears local
+  StoreKit test transactions. Log: `/tmp/sonance-storekit-final.log`.
 - Build 45 aligns the portable preamp range to -24...+12 dB and the Mac Q
   control to 0.1...18. The signed simulator run passed 13 audio-unit and 8
   preset-library tests, including measured +12 dB processing; the Mac library,

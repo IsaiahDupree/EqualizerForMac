@@ -163,3 +163,16 @@ schemes:
           parallelizable: false
         - name: SonanceEQiOSUITests
           parallelizable: false
+
+  SonanceEQiOS-StoreKit:
+    build:
+      targets:
+        SonanceEQiOS: all
+    run:
+      storeKitConfiguration: Tests/Fixtures/SonanceStoreKit.storekit
+    test:
+      environmentVariables:
+        SONANCE_STOREKIT_TESTS: "1"
+      targets:
+        - name: SonanceEQiOSTests
+          parallelizable: false
