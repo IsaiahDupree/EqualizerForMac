@@ -2,6 +2,11 @@
 
 ## Release blockers identified on 2026-12-09
 
+- The Mac 1024-pixel source icon and iOS source icon are byte-identical
+  (SHA-256 `a6ef8903e5bdb50495bce91f0b8d8929900e4519e23f58d2c4e90b1427a9d5c0`).
+  The unsigned iPhoneOS build 48 declares `SonanceEQIcon` as its primary icon,
+  and its compiled asset catalog includes that named icon for phone and iPad.
+  This does not verify its appearance on the physical iPhone.
 - The version-text helper `iOS/Tools/appstore-version-metadata.py` requires an
   exact App Store app, bundle ID, editable version and `IOS` platform. A real
   read-only test against the existing Mac version rejected it before any write.
