@@ -1,5 +1,37 @@
 # Sonance EQ for iPhone — build status
 
+## Sonance EQ iOS 1.0.0 (37) — 2026-12-09
+
+- The iOS host now uses the Sonance EQ name and the Mac app's blue-violet
+  waveform icon. Its App Store release target is `EffeTuneLive`, bundle ID
+  `com.isaiahdupree.SonanceEQ.iOSPrototype`.
+- The EQ response graph is placed above the secondary and linear-phase controls;
+  those controls sit in the collapsed Advanced Settings group near the bottom.
+  The player toolbar includes Apple's audio route picker. The Equalizer and Live
+  workspaces now direct users to choose a local audio file before expecting
+  audio output or analyzer readings.
+- Preset import applies the complete EQ state. iOS, macOS, and the browser
+  library use the shared `SonanceEQ` preset/collection JSON format for explicit
+  import/export between devices. The browser library stores presets locally;
+  it is not a cloud sync service.
+- A StoreKit 2 hard gate allows seven days from first launch, then offers the
+  existing `$9.99` one-time `com.isaiahdupree.SonanceEQ.pro` purchase and restore.
+  Seven days was selected from the 5–9 day trial range reported by RevenueCat's
+  2026 subscription-app cohorts. That is observational subscription data, not a
+  causal estimate for a one-time audio utility or a proof that seven days is
+  optimal. The gate is local and has no recurring billing.
+- Xcode Release build 37 compiled successfully for generic iOS with code signing
+  disabled. This establishes compilation only; it is not the signed archive or
+  App Store upload. The requested iPhone 15 was paired but unavailable to
+  CoreDevice at the time of the install attempt, so this build has not yet been
+  installed or launched on that phone.
+- App Store Connect has no app record yet for this iOS bundle ID. Its app record
+  must be created in the web interface before AppFleet can provision, upload,
+  attach the build, and prepare the listing. A matching Apple two-factor prompt
+  appeared during sign-in; code entry is pending direct owner completion.
+
+Source: [RevenueCat State of Subscription Apps 2026](https://www.revenuecat.com/state-of-subscription-apps).
+
 This branch is a development prototype. It is not a finished, distribution-ready
 iOS 27 cross-app product and has not been submitted or published.
 

@@ -39,6 +39,13 @@ struct PresetFile: Codable {
     }
 }
 
+/// Portable multi-preset envelope used by iPhone, Mac, and the preset website.
+struct PresetCollection: Codable {
+    var app = "SonanceEQ"
+    var version = 1
+    let presets: [PresetFile]
+}
+
 struct PortableBand: Codable {
     var type: FilterType
     var frequency: Double

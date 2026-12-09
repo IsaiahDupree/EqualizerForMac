@@ -317,7 +317,27 @@ final class AppState {
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
-            let file = try JSONDecoder().decode(PresetFile.self, from: Data(contentsOf: url))
+            let data = try Data(contentsOf: url)
+            let decoder = JSONDecoder()
+            let file: PresetFile
+            if let collection = try? decoder.decode(PresetCollection.self, from: data),
+               collection.app == "SonanceEQ", collection.version == 1,
+               !collection.presets.isEmpty {
+                let picker = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 300, height: 28), pullsDown: false)
+                picker.addItems(withTitles: collection.presets.map(\.name))
+                let choice = NSAlert()
+                choice.messageText = "Choose a preset to import"
+                choice.informativeText = "This collection contains \(collection.presets.count) Sonance EQ presets."
+                choice.accessoryView = picker
+                choice.addButton(withTitle: "Import")
+                choice.addButton(withTitle: "Cancel")
+                guard choice.runModal() == .alertFirstButtonReturn,
+                      collection.presets.indices.contains(picker.indexOfSelectedItem) else { return }
+                file = collection.presets[picker.indexOfSelectedItem]
+            } else {
+                file = try decoder.decode(PresetFile.self, from: data)
+            }
+            guard file.app == "SonanceEQ", file.version == 1 else { throw CocoaError(.fileReadCorruptFile) }
             let imported = file.eqBands()
             let importedSide = file.eqSideBands() ?? Presets.flat
             guard !imported.isEmpty || (file.midSideEnabled == true && !importedSide.isEmpty) else {

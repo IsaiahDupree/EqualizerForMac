@@ -22,6 +22,7 @@ struct LiveAudioView: View {
     let waitingMessage: String
     let read: () -> AudioAnalysisFrame?
     var readMetrics: () -> AudioRenderMetrics? = { nil }
+    var onChooseAudio: () -> Void = {}
 
     @State private var frame: AudioAnalysisFrame?
     @State private var renderMetrics: AudioRenderMetrics?
@@ -38,9 +39,17 @@ struct LiveAudioView: View {
                 }
             }
             if frame == nil {
-                Text(waitingMessage)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(waitingMessage)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Button(action: onChooseAudio) {
+                        Label("Choose Audio File", systemImage: "folder")
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("chooseLiveAudio")
+                }
             }
             levels
             if let renderMetrics, renderMetrics.completedBlocks > 0 {

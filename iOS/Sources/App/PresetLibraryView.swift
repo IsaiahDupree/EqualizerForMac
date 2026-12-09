@@ -92,10 +92,7 @@ struct PresetLibraryView: View {
                     let settings = try MobileEQSettings(preset: entry.file)
                     session.auditionReference(false)
                     session.editingChanged(true)
-                    session.updateEQ {
-                        $0.bands = settings.bands
-                        $0.preamp = settings.preamp
-                    }
+                    session.updateEQ { $0 = settings }
                     session.selectBand(settings.bands.firstIndex(where: \.enabled))
                     session.editingChanged(false)
                     dismiss()

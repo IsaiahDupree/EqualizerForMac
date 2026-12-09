@@ -4,6 +4,8 @@ import UniformTypeIdentifiers
 
 private struct EqualizerView: View {
     let session: EqualizerSession
+    let showProUpgrade: Bool
+    let onUpgrade: () -> Void
     @State private var pickingFile = false
     @State private var showingPresets = false
     @State private var showingHeadphoneCatalog = false
@@ -24,9 +26,22 @@ private struct EqualizerView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     AudioWorkspacePicker(workspace: $workspace)
                     if workspace == .live {
-                        LiveAudioView(active: player.state == .playing, waitingMessage: "Play an audio file to see its output.",
-                                      read: player.readAnalysis, readMetrics: player.readRenderMetrics)
+                        LiveAudioView(active: player.state == .playing,
+                                      waitingMessage: player.fileName.map { "\($0) is selected. Tap Play below to view its output." } ?? "Choose an audio file, then tap Play to view its output.",
+                                      read: player.readAnalysis, readMetrics: player.readRenderMetrics,
+                                      onChooseAudio: { pickingFile = true })
                     } else {
+                        if player.fileName == nil {
+                            Button { pickingFile = true } label: {
+                                Label("Choose audio to hear your EQ", systemImage: "folder")
+                                    .font(.subheadline.weight(.medium))
+                                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                    .padding(.horizontal, 14)
+                            }
+                            .buttonStyle(.plain)
+                            .background(.background, in: RoundedRectangle(cornerRadius: 14))
+                            .accessibilityIdentifier("chooseEQAudio")
+                        }
                         EqualizerEditor(
                             settings: Binding(
                                 get: {
@@ -80,14 +95,25 @@ private struct EqualizerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Getting Started", systemImage: "questionmark.circle") { showingGuide = true }
-                        .labelStyle(.iconOnly)
-                        .accessibilityIdentifier("gettingStarted")
+                    HStack(spacing: 10) {
+                        Button("Getting Started", systemImage: "questionmark.circle") { showingGuide = true }
+                            .labelStyle(.iconOnly)
+                            .accessibilityIdentifier("gettingStarted")
+                        if showProUpgrade {
+                            Button("Sonance EQ Pro", systemImage: "sparkles", action: onUpgrade)
+                                .labelStyle(.iconOnly)
+                                .accessibilityIdentifier("sonanceProUpgrade")
+                        }
+                    }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Output Correction", systemImage: "headphones") { showingCorrection = true }
-                        .labelStyle(.iconOnly)
-                        .accessibilityIdentifier("outputCorrection")
+                    HStack(spacing: 12) {
+                        RoutePickerButton()
+                            .frame(width: 44, height: 44)
+                        Button("Output Correction", systemImage: "headphones") { showingCorrection = true }
+                            .labelStyle(.iconOnly)
+                            .accessibilityIdentifier("outputCorrection")
+                    }
                 }
             }
         }
@@ -222,13 +248,17 @@ private struct ListeningGuideView: View {
 public struct SonancePlayerView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var session = EqualizerSession.shared
+    private let showProUpgrade: Bool
+    private let onUpgrade: () -> Void
 
-    public init() {
+    public init(showProUpgrade: Bool = false, onUpgrade: @escaping () -> Void = {}) {
+        self.showProUpgrade = showProUpgrade
+        self.onUpgrade = onUpgrade
         SonanceAppShortcuts.updateAppShortcutParameters()
     }
 
     public var body: some View {
-        EqualizerView(session: session)
+        EqualizerView(session: session, showProUpgrade: showProUpgrade, onUpgrade: onUpgrade)
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { session.checkpointForBackground() }
             }

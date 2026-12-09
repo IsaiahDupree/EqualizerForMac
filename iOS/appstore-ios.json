@@ -1,0 +1,41 @@
+{
+  "name": "Sonance EQ",
+  "platform": "ios",
+  "scheme": "EffeTuneLive",
+  "configuration": "Release",
+  "project": "iOS/Vendor/EffectDeck/SonanceEQHost.xcodeproj",
+  "bundle_id": "com.isaiahdupree.SonanceEQ.iOSPrototype",
+  "version": "1.0.0",
+  "build_number": "37",
+  "target_project": "iOS/Vendor/EffectDeck/SonanceEQHost.xcodeproj",
+  "archive_jobs": 1,
+  "provisioning_profiles": {
+    "com.isaiahdupree.SonanceEQ.iOSPrototype": "Sonance EQ iOS App Store",
+    "com.isaiahdupree.SonanceEQ.iOSPrototype.AudioUnit": "Sonance EQ Audio Unit App Store",
+    "com.isaiahdupree.SonanceEQ.iOSPrototype.Share": "Sonance EQ Share Extension App Store"
+  },
+  "in_app_purchases": {
+    "products": [
+      {
+        "product_id": "com.isaiahdupree.SonanceEQ.pro",
+        "reference_name": "Sonance EQ Pro Lifetime",
+        "type": "non_consumable",
+        "review_note": "A one-time purchase permanently unlocks Sonance EQ Pro after the seven-day free access period. No subscription is used.",
+        "localizations": {
+          "en-US": {
+            "name": "Sonance EQ Pro",
+            "description": "Permanently unlock Sonance EQ after the seven-day free access period. One-time purchase; no subscription."
+          }
+        },
+        "price": {
+          "base_territory": "USA",
+          "customer_price": "9.99"
+        },
+        "availability": {
+          "available_in_new_territories": true,
+          "territories": "all"
+        }
+      }
+    ]
+  }
+}

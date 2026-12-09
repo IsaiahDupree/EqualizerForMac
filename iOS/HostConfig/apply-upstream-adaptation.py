@@ -2,14 +2,23 @@
 """Apply Sonance EQ identity and compatibility changes to the pinned host source tree."""
 from pathlib import Path
 import re
+import shutil
 
 root = Path(__file__).resolve().parents[1] / "Vendor" / "EffectDeck"
 host_config = Path(__file__).resolve().parent
+shutil.copytree(
+    host_config / "SonanceEQIcon.appiconset",
+    root / "Sources/EffeTuneLive/Assets.xcassets/SonanceEQIcon.appiconset",
+    dirs_exist_ok=True,
+)
 (root / "Sources/EffeTuneLive/Audio/ETRouteChangeHistory.swift").write_text(
     (host_config / "ETRouteChangeHistory.swift").read_text(encoding="utf-8"), encoding="utf-8")
 (root / "Tests/Unit/ETRouteChangeHistoryTests.swift").write_text(
     (host_config / "ETRouteChangeHistoryTests.swift").read_text(encoding="utf-8"), encoding="utf-8")
 changes = {
+    root / "Sources/Extension/Info.plist": {
+        "<string>EffectDeck Audio</string>": "<string>Sonance EQ Audio</string>",
+    },
     root / "Sources/Shared/ETNames.h": {
         '#define ET_NAME_STEM "EffectDeck"': '#define ET_NAME_STEM "Sonance EQ"',
         '#define ET_ROUTE_NAME "EffectDeck"': '#define ET_ROUTE_NAME "Sonance EQ"',
@@ -787,13 +796,15 @@ new_root = (
     '                // （ReorderProbeView.swift の頭）。\n'
     '                ETReorderProbeView()\n'
     '            } else {\n'
-    '                TabView(selection: $selectedTab) {\n'
-    '                    SonancePlayerView()\n'
+    '                SonanceAccessGate { access, onUpgrade in\n'
+    '                    TabView(selection: $selectedTab) {\n'
+    '                    SonancePlayerView(showProUpgrade: !access.hasPro, onUpgrade: onUpgrade)\n'
     '                        .tabItem { Label("Sonance EQ", systemImage: "slider.horizontal.3") }\n'
     '                        .tag("player")\n'
     '                    PipelineView(openLocalPlayer: { selectedTab = "player" })\n'
     '                        .tabItem { Label("Effects", systemImage: "point.3.connected.trianglepath.dotted") }\n'
     '                        .tag("effects")\n'
+    '                    }\n'
     '                }\n'
     '            }')
 if old_root in source:
@@ -815,8 +826,20 @@ if 'TabView(selection: $selectedTab)' not in source:
         '                        .tabItem { Label("Effects", systemImage: "point.3.connected.trianglepath.dotted") }\n',
         '                        .tabItem { Label("Effects", systemImage: "point.3.connected.trianglepath.dotted") }\n'
         '                        .tag("effects")\n', 1)
+if 'SonanceAccessGate { access, onUpgrade in' not in source:
+    source = source.replace(
+        '                TabView(selection: $selectedTab) {\n',
+        '                SonanceAccessGate { access, onUpgrade in\n'
+        '                    TabView(selection: $selectedTab) {\n', 1)
+    source = source.replace(
+        '                    SonancePlayerView()\n',
+        '                    SonancePlayerView(showProUpgrade: !access.hasPro, onUpgrade: onUpgrade)\n', 1)
+    source = source.replace(
+        '                        .tag("effects")\n                }\n',
+        '                        .tag("effects")\n                    }\n                }\n', 1)
 if "import SonanceEQPlayer" not in source or "SonancePlayerView()" not in source or "PipelineView(openLocalPlayer:" not in source:
-    raise SystemExit(f"Could not generate the combined Sonance and EffectDeck root: {host_app}")
+    if "import SonanceEQPlayer" not in source or "SonancePlayerView(showProUpgrade:" not in source or "PipelineView(openLocalPlayer:" not in source:
+        raise SystemExit(f"Could not generate the combined Sonance and EffectDeck root: {host_app}")
 host_app.write_text(source)
 
 # The legacy picker route is still labeled EffectDeck on devices that already

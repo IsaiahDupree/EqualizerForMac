@@ -58,32 +58,6 @@ struct EqualizerEditor: View {
                 }
                 presets
             }
-            HStack {
-                Toggle("Mid-Side", isOn: $settings.midSideEnabled)
-                    .font(.subheadline.weight(.medium))
-                    .accessibilityIdentifier("midSideEQ")
-                Spacer()
-                if settings.midSideEnabled {
-                    Picker("EQ curve", selection: $editingSide) {
-                        Text("Mid").tag(false)
-                        Text("Side").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(width: 150)
-                    .accessibilityIdentifier("midSideCurvePicker")
-                }
-            }
-            HStack {
-                Toggle("Linear-Phase FIR", isOn: $settings.linearPhaseEnabled)
-                    .font(.subheadline.weight(.medium))
-                    .accessibilityIdentifier("linearPhaseEQ")
-                Spacer()
-                if settings.linearPhaseEnabled {
-                    Text("About 21 ms latency at 48 kHz")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
             ResponsePlot(bands: editingBands, sampleRate: sampleRate, selection: currentBand?.id,
                          bypassed: settings.bypassed,
                          interaction: listeningToReference ? nil :
@@ -95,6 +69,40 @@ struct EqualizerEditor: View {
                 .disabled(listeningToReference)
             bandControls
                 .disabled(listeningToReference)
+            DisclosureGroup("Advanced Settings") {
+                VStack(spacing: 12) {
+                    HStack {
+                        Toggle("Mid-Side", isOn: $settings.midSideEnabled)
+                            .font(.subheadline.weight(.medium))
+                            .accessibilityIdentifier("midSideEQ")
+                        Spacer()
+                        if settings.midSideEnabled {
+                            Picker("EQ curve", selection: $editingSide) {
+                                Text("Mid").tag(false)
+                                Text("Side").tag(true)
+                            }
+                            .pickerStyle(.segmented)
+                            .frame(width: 150)
+                            .accessibilityIdentifier("midSideCurvePicker")
+                        }
+                    }
+                    HStack {
+                        Toggle("Linear-Phase FIR", isOn: $settings.linearPhaseEnabled)
+                            .font(.subheadline.weight(.medium))
+                            .accessibilityIdentifier("linearPhaseEQ")
+                        Spacer()
+                        if settings.linearPhaseEnabled {
+                            Text("About 21 ms latency at 48 kHz")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .padding(.top, 10)
+            }
+            .font(.subheadline.weight(.medium))
+            .padding(14)
+            .background(.background, in: RoundedRectangle(cornerRadius: 16))
         }
         .onChange(of: settings.midSideEnabled) { _, enabled in
             if !enabled { editingSide = false }

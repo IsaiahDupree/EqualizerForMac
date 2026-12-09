@@ -11,12 +11,6 @@ struct SavedPreset: Codable, Identifiable {
     }
 }
 
-struct PresetCollection: Codable {
-    var app = "SonanceEQ"
-    var version = 1
-    let presets: [PresetFile]
-}
-
 enum PresetError: LocalizedError {
     case nameRequired, nameTaken, invalidFile, tooManyFilters, outOfRange, libraryUnavailable
     case unsupportedAutoEqLine(Int)
@@ -103,7 +97,8 @@ struct PresetImport {
            collection.app == "SonanceEQ", collection.version == 1, !collection.presets.isEmpty {
             return FileResult(files: collection.presets)
         }
-        guard let file = try? decoder.decode(PresetFile.self, from: data) else { throw PresetError.invalidFile }
+        guard let file = try? decoder.decode(PresetFile.self, from: data),
+              file.app == "SonanceEQ", file.version == 1 else { throw PresetError.invalidFile }
         return FileResult(files: [file])
     }
 }
