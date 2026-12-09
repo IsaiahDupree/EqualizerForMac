@@ -16,8 +16,12 @@ iOS 27 cross-app product and has not been submitted or published.
   `/tmp/SonanceEQHostBuild36Signed/Build/Products/Debug-iphoneos/SonanceEQHost.app`
   passes `codesign --verify --deep --strict`; its bundle ID is
   `com.isaiahdupree.SonanceEQ.iOSPrototype` and its minimum OS is iOS 27.0.
-- Installation on Sarah's stationary iPhone 11 is pending: its exact UDID was
-  unavailable to Xcode and absent from USB inventory. No other phone was used.
+- At Isaiah's direction, installed build 36 on his iPhone 15
+  (`00008120-000465A20C52201E`, iOS 27.3) over the available network CoreDevice
+  tunnel. `devicectl device info apps` verified the app name, bundle ID,
+  marketing version, and build number. The app was not launched or audio-tested.
+- Sarah's stationary iPhone 11 was unavailable to Xcode and absent from USB
+  inventory, so it was not used for this install.
 
 ## Latest physical install and Xcode checks — 2026-11-27
 
