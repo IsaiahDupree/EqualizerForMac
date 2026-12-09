@@ -52,10 +52,13 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.pocketbrief.widget
         CODE_SIGN_ENTITLEMENTS: Widget/PocketBriefWidget.entitlements
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
-        INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PocketBriefWidgetBundle
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
+    info:
+      path: Widget/PocketBriefWidget-Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
     dependencies:
       - sdk: AppIntents.framework
       - sdk: WidgetKit.framework

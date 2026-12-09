@@ -54,6 +54,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		02A7F0CB4682894A148F9730 /* TrackStudyWidget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "TrackStudyWidget-Info.plist"; sourceTree = "<group>"; };
 		20CAD6A29E559F33790C2DFE /* TrackStudyWidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackStudyWidgetBridge.swift; sourceTree = "<group>"; };
 		26B91C1AE1D2E9A3A395813F /* TrackStudyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackStudyModels.swift; sourceTree = "<group>"; };
 		43FE760E78A794DFDE17C30E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -150,6 +151,7 @@
 			isa = PBXGroup;
 			children = (
 				BD5118E0F3BE5A1A8C17B3E3 /* PrivacyInfo.xcprivacy */,
+				02A7F0CB4682894A148F9730 /* TrackStudyWidget-Info.plist */,
 				E2A8F7D0880D92E0C7428AD1 /* TrackStudyWidget.entitlements */,
 				621B7D33AEAF2328A9D0F21B /* TrackStudyWidget.swift */,
 			);
@@ -294,8 +296,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = Widget/TrackStudyWidget.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier = "com.apple.widgetkit-extension";
-				INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass = "$(PRODUCT_MODULE_NAME).TrackStudyWidgetBundle";
+				INFOPLIST_FILE = "Widget/TrackStudyWidget-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -419,8 +420,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = Widget/TrackStudyWidget.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier = "com.apple.widgetkit-extension";
-				INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass = "$(PRODUCT_MODULE_NAME).TrackStudyWidgetBundle";
+				INFOPLIST_FILE = "Widget/TrackStudyWidget-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

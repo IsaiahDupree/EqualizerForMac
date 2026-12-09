@@ -58,6 +58,7 @@
 		08107CD5DE93EA595E3771DD /* CreatorCaptureViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorCaptureViews.swift; sourceTree = "<group>"; };
 		147F225327400B2CF9D23878 /* CreatorPrivacyCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorPrivacyCover.swift; sourceTree = "<group>"; };
 		160EA178949C89807601C403 /* CreatorCaptureWidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorCaptureWidgetBridge.swift; sourceTree = "<group>"; };
+		1B12BF391067786D619A8A73 /* CreatorCaptureWidget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "CreatorCaptureWidget-Info.plist"; sourceTree = "<group>"; };
 		36F82AB547D77ABDBDF15CDD /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
 		4BC9A94D6FC4450E4C4536EE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		4FCE24CED46052F5CC9F5839 /* CreatorCaptureWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CreatorCaptureWidget.entitlements; sourceTree = "<group>"; };
@@ -114,6 +115,7 @@
 		62D8A24B07FCA008F33A807D /* Widget */ = {
 			isa = PBXGroup;
 			children = (
+				1B12BF391067786D619A8A73 /* CreatorCaptureWidget-Info.plist */,
 				4FCE24CED46052F5CC9F5839 /* CreatorCaptureWidget.entitlements */,
 				F378B20FC37E873B045DDC4C /* CreatorCaptureWidget.swift */,
 				FE6266E2FF90705AD6E7FC6C /* PrivacyInfo.xcprivacy */,
@@ -395,8 +397,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = Widget/CreatorCaptureWidget.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier = "com.apple.widgetkit-extension";
-				INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass = "$(PRODUCT_MODULE_NAME).CreatorCaptureWidgetBundle";
+				INFOPLIST_FILE = "Widget/CreatorCaptureWidget-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -415,8 +416,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = Widget/CreatorCaptureWidget.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier = "com.apple.widgetkit-extension";
-				INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass = "$(PRODUCT_MODULE_NAME).CreatorCaptureWidgetBundle";
+				INFOPLIST_FILE = "Widget/CreatorCaptureWidget-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

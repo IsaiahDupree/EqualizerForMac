@@ -49,10 +49,13 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.trackstudy.widget
         CODE_SIGN_ENTITLEMENTS: Widget/TrackStudyWidget.entitlements
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
-        INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).TrackStudyWidgetBundle
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
+    info:
+      path: Widget/TrackStudyWidget-Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
     dependencies:
       - sdk: WidgetKit.framework
 schemes:
