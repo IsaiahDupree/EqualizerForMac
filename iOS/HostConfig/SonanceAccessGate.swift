@@ -13,6 +13,7 @@ final class SonanceAccessStore {
     private(set) var firstUseDate: Date
     private(set) var hasPro = false
     private(set) var isLoading = true
+    private(set) var isFetchingProducts = false
     var message: String?
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
 
@@ -32,15 +33,26 @@ final class SonanceAccessStore {
 
     func load() async {
         guard isLoading else { return }
-        do {
-            let loaded = try await Product.products(for: [Self.proProductID])
-            products = Dictionary(uniqueKeysWithValues: loaded.map { ($0.id, $0) })
-        } catch {
-            message = "The App Store couldn’t load Sonance EQ purchases. Check your connection and try again."
-        }
+        await refreshProducts()
         await refreshEntitlements()
         isLoading = false
         observeTransactions()
+    }
+
+    func refreshProducts() async {
+        guard !isFetchingProducts else { return }
+        isFetchingProducts = true
+        defer { isFetchingProducts = false }
+        message = nil
+        do {
+            let loaded = try await Product.products(for: [Self.proProductID])
+            products = Dictionary(uniqueKeysWithValues: loaded.map { ($0.id, $0) })
+            if products[Self.proProductID] == nil {
+                message = "This purchase isn’t available yet. Please try again."
+            }
+        } catch {
+            message = "The App Store couldn’t load Sonance EQ purchases. Check your connection and try again."
+        }
     }
 
     func unlockPro() async {
@@ -117,7 +129,7 @@ final class SonanceAccessStore {
         var result: CFTypeRef?
         if SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
            let data = result as? Data, data.count == MemoryLayout<Double>.size {
-            let seconds = data.withUnsafeBytes { $0.load(as: Double.self) }
+            let seconds = data.withUnsafeBytes { $0.loadUnaligned(as: Double.self) }
             if seconds.isFinite, seconds > 0 { return Date(timeIntervalSince1970: seconds) }
         }
 
@@ -202,6 +214,13 @@ struct SonancePaywall: View {
             }
             .buttonStyle(.borderedProminent)
             .disabled(proProduct == nil)
+            if proProduct == nil {
+                Button(access.isFetchingProducts ? "Checking App Store…" : "Try Again") {
+                    Task { await access.refreshProducts() }
+                }
+                .disabled(access.isFetchingProducts)
+                .font(.subheadline)
+            }
             Button("Restore Purchases") { Task { await access.restorePurchases() } }
                 .font(.subheadline)
             if let message = access.message {
