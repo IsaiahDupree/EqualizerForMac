@@ -27,9 +27,10 @@ gates Apple Music Understanding analysis behind iOS 27 SDK availability. It
 can share a text practice plan without attaching audio. Batch import can be
 stopped after the current file.
 
-The standalone player target supports iOS 17 and later. The full EffectDeck
-host currently requires iOS 27 because its ordered-effects UI uses SwiftUI
-reordering APIs introduced in that release. Open a mono or stereo file from
+The standalone player target supports iOS 17 and later. The expanded Sonance EQ
+host, which embeds the EffectDeck-derived effects chain, currently requires
+iOS 27 because its ordered-effects UI uses SwiftUI reordering APIs introduced
+in that release. Open a mono or stereo file from
 Files, tap Play, and compare your changes with Bypass EQ. The app includes
 the Mac app’s ten starting bands, five built-in presets, and the bundled 8,862
 entry headphone correction catalog. Choose a band
@@ -218,8 +219,8 @@ checks still require the designated physical iPhone.
 Build 3 passed the simulator tests for touch selection and dragging, the
 floating transport, rendering the curve and progress into video frames, and
 loading the custom AUv3 editor. The app and extension built for arm64 iOS.
-Verify the Picture in Picture window and EffectDeck's presentation on a
-supported physical device.
+Verify Picture in Picture and Sonance EQ's effects screen on a supported
+physical device.
 
 Build 4 passed 15 simulator tests. These cover preset persistence and batch
 import, A/B auditioning, shelf and cut response in AUv3, and measured
@@ -233,8 +234,8 @@ their AUv3 parameter addresses.
 Build 6 compiled the arm64 iPhone app and its simulator test bundles. A local
 offline render verified AutoEq import and measured the two EQ stages with
 each bypassed independently. The simulator service was unavailable for the
-UI run, and physical output switching and EffectDeck playback still need a
-device check.
+UI run, and physical output switching and Sonance EQ host playback still need
+a device check.
 
 The UI lifecycle suite changes the EQ, goes to the Home Screen, and terminates
 and relaunches Sonance to verify restored settings. An independent test host

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Install the EffectDeck-derived Sonance EQ host on the assigned stationary iPhone 11 by
-# exact UDID. The optional Media Device route companion is a separate Apple
+# Install Sonance EQ on the assigned stationary iPhone 11 by exact UDID. The
+# optional Media Device route companion is a separate Apple
 # capability and must not prevent installing or testing the full host.
 DEVICE_ID="${SONANCE_IPHONE_UDID:-00008030-000359A13688802E}"
 TEAM_ID="${SONANCE_DEVELOPMENT_TEAM:-Y4HDXFWXUV}"

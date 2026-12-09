@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the small Sonance identity bridge to the pinned EffectDeck source tree."""
+"""Apply Sonance EQ identity and compatibility changes to the pinned host source tree."""
 from pathlib import Path
 import re
 
@@ -30,6 +30,18 @@ changes = {
         'return "No audio is reaching Sonance EQ. If the player says it does not support EffectDeck Audio or Sonance EQ Audio, it cannot send audio to that route. Choose CarPlay directly for car audio, or use a compatible player or local file for EQ. If audio switches back without that message, tap Help."',
         'return "Pick Sonance EQ as the output in Control Center."':
         'return "No audio is reaching Sonance EQ. If the player says it does not support EffectDeck Audio or Sonance EQ Audio, it cannot send audio to that route. Choose CarPlay directly for car audio, or use a compatible player or local file for EQ. If audio switches back without that message, tap Help."',
+        'title: "Output is set to EffectDeck"':
+        'title: "Output is set to Sonance EQ"',
+        'var out = ["EffectDeck \\(version) diagnostics", device, ""]':
+        'var out = ["Sonance EQ \\(version) diagnostics", device, ""]',
+    },
+    root / "Sources/EffeTuneLive/Views/BackupSection.swift": {
+        'defaultFilename: "EffectDeck Presets"':
+        'defaultFilename: "Sonance EQ Presets"',
+    },
+    root / "Sources/EffeTuneLive/Views/SettingsView.swift": {
+        'Data on this device was erased. EffectDeck will erase its iCloud copy the next time it starts.':
+        'Data on this device was erased. Sonance EQ will erase its iCloud copy the next time it starts.',
     },
     root / "Sources/EffeTuneLive/Views/PipelineView.swift": {
         'Image(systemName: restartNeeded ? "exclamationmark.triangle.fill" : "airplayaudio")':
@@ -152,6 +164,10 @@ test_changes = {
     root / "Tests/Unit/StatusReadingsTests.swift": {
         '"Pick EffectDeck as the output in Control Center."':
         '"No audio is reaching Sonance EQ. If the player says it does not support EffectDeck Audio or Sonance EQ Audio, it cannot send audio to that route. Choose CarPlay directly for car audio, or use a compatible player or local file for EQ. If audio switches back without that message, tap Help."',
+        '"Output is set to EffectDeck"':
+        '"Output is set to Sonance EQ"',
+        'EffectDeck 2.9.0 (5) diagnostics':
+        'Sonance EQ 2.9.0 (5) diagnostics',
     },
 }
 for path, replacements in test_changes.items():

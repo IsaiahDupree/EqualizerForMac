@@ -3,6 +3,22 @@
 This branch is a development prototype. It is not a finished, distribution-ready
 iOS 27 cross-app product and has not been submitted or published.
 
+## Sonance EQ identity update — 2026-12-08
+
+- Kept the iPhone app, settings, route, AUv3 effect, and share extension branded
+  as **Sonance EQ**. EffectDeck remains in technical references, compatibility
+  guidance for legacy iOS route labels, and descriptions of the embedded
+  effects-chain source.
+- Updated the current status and diagnostics headings, preset export filename,
+  and iCloud cleanup notice to say Sonance EQ. Advanced the host to build 36.
+- Built and signed the iPhoneOS app as Sonance EQ **0.2.0 (36)** with Xcode
+  27.2. The app bundle at
+  `/tmp/SonanceEQHostBuild36Signed/Build/Products/Debug-iphoneos/SonanceEQHost.app`
+  passes `codesign --verify --deep --strict`; its bundle ID is
+  `com.isaiahdupree.SonanceEQ.iOSPrototype` and its minimum OS is iOS 27.0.
+- Installation on Sarah's stationary iPhone 11 is pending: its exact UDID was
+  unavailable to Xcode and absent from USB inventory. No other phone was used.
+
 ## Latest physical install and Xcode checks — 2026-11-27
 
 - Restored the host target's iOS 27 minimum after an iOS 26 device build exposed
