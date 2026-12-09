@@ -16,8 +16,8 @@ Finish one app's local MVP before opening the next project: implement its core u
 | 4 | Track Study | `TrackStudy` | Local MVP implemented; app and widget targets compiled successfully with the iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
 | 5 | Video Study | `VideoStudy` | Local MVP implemented; compiled successfully with the iOS 27.2 SDK on 2026-12-08. No tests or device install. Release gates remain in the project brief. |
 | 6 | ConsentTape | `MeetingNotes` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
-| 7 | Gear Archive | `ReceiptVault` | Queued |
-| 8 | BriefStack | `PocketBrief` | Queued |
+| 7 | Gear Archive | `ReceiptVault` | Local MVP implemented; generic Simulator build succeeded with iOS 27.2 SDK on 2026-12-08. No tests or device install. Runtime/release gates remain in the project brief. |
+| 8 | BriefStack | `PocketBrief` | In progress — next in the sequential portfolio |
 | 9 | ZoneTrace | `ZoneCoach` | Queued |
 | 10 | Spoken Study | `SpokenStudy` | Queued |
 | 11 | Screenshot Scout | `ScreenshotScout` | Queued |
@@ -83,3 +83,14 @@ Finish one app's local MVP before opening the next project: implement its core u
 - Meeting-note, transcript-only, and summary-only exports show their contents and file scope before the system share sheet. Audio remains a separate explicit export. Deletion requires confirmation and changes the index before removing the selected app recording.
 - Dynamic Type-scaled text, VoiceOver labels, an inactive-scene privacy cover, participant-consent caveat, missing-audio state, and setup/storage error messages are implemented. Source-level data-flow review: `Utilities/MeetingNotes/PRIVACY-DATA-REVIEW.md`.
 - Generic iOS Simulator compile passed with the installed iOS 27.2 SDK on 2026-12-08. No tests, simulator launch, or phone install; microphone/Speech permission, interruption timing, file protection while locked, device Speech locales and accuracy, Foundation Models output, App Shortcuts, playback, accessibility, export destinations, localization, and release/legal review remain gates.
+
+## Gear Archive outcome
+
+- Local receipt/gear records through a Photos picker, camera capture, or coordinated Files PDF import. PDFs are capped at 40 MB and 50 pages; Vision reads pages locally and the first page preview plus the original PDF are stored separately.
+- Editable gear name, serial number, merchant, purchase date, amount, currency, other purchased items, notes, and an optional user-entered warranty date. No warranty term is inferred, coverage interpreted, or reminder scheduled.
+- Optional cancellable iOS 27 Foundation Models field suggestions use OCR text on device, require an available system model, and remain editable until the user saves.
+- Protected local JSON, image, and PDF files request complete file protection and backup exclusion. Damaged indexes are preserved; protection failures disable changes; missing attachments remain visible as recovery states.
+- Local search includes the gear name, serial, purchase/warranty data, notes, and OCR. The Find Gear Receipts App Intent opens the local search without reading record details or match counts aloud.
+- CSV and per-record text show the exact content before Share/Save. CSV protects formula-like values and excludes OCR and attachments; original PDF export is a separate user action. Confirmed deletion removes only the app's private copies after the index update.
+- Dynamic system text, VoiceOver-aware labels, inactive-scene privacy cover, and data-flow review: `Utilities/ReceiptVault/PRIVACY-DATA-REVIEW.md`.
+- Generic iOS Simulator compile passed with the installed iOS 27.2 SDK on 2026-12-08. No tests or device install; Photo/camera/PDF provider behavior, OCR quality, Siri/App Intent handoff, Foundation Models, file protection while locked, export destinations, accessibility, translations, and release review remain gates.

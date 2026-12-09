@@ -17,18 +17,18 @@
 
 ## First-release workflow
 
-1. Select a receipt or manual image/PDF.
-2. Extract text and suggest merchant, purchase date, item, amount, serial, or warranty date.
-3. Review every field and attach it to a user-created item.
-4. Search/export the private catalog and optionally set a reminder.
+1. Select a receipt/manual image in Photos, take a photo, or select a PDF from Files.
+2. Run on-device OCR and, when available, request optional Foundation Models suggestions for the merchant, gear item, serial, date, amount, currency, and line items.
+3. Review and edit the fields, then explicitly save the receipt under a user-entered gear item name. A warranty date is set only when the user chooses one.
+4. Search the private catalog, preview and export metadata, or explicitly save the original PDF separately.
 
 ## iOS 27 capability and product limits
 
-**Capability:** Vision OCR and optional iOS 27 on-device image/text understanding; App Intents for a user-requested find action.
+**Capability:** Vision OCR, optional iOS 27 Foundation Models suggestions, PDFKit rendering, and App Intents for a user-requested local find action.
 
 **Boundary:** User-selected documents only. No tax advice, warranty interpretation, price valuation, product authenticity, background email scanning, or guarantee that an OCR field is correct.
 
-The app stays useful when an optional model, HealthKit permission, framework feature, or source file is unavailable. Explain missing capability clearly; do not silently switch to a metered cloud provider. Generated or recognized content is reviewable and never saved or shared without an explicit user action.
+The app stays useful when the optional model is unavailable or a file cannot be read. Explain the missing capability clearly; do not silently switch to a metered cloud provider. Generated or recognized content is reviewable and never saved or shared without an explicit user action. Gear Archive does not send reminders, verify warranty coverage, predict expiry dates, or infer a warranty term.
 
 ## Localization and store discovery
 
@@ -49,6 +49,7 @@ The localized phrase list is in the evidence table. Store listing keywords, titl
 - Provide VoiceOver labels, dynamic type support, and a clear destructive-action confirmation.
 - Store private content in the app container with file protection and backup behavior documented in the existing implementation; never add analytics or a network dependency without a separately approved privacy/product decision.
 - Provide export only through explicit share/save actions, with content preview and predictable file scope.
+- Keep OCR, Foundation Models processing, library search, and PDF retention on device; limit PDF import to 40 MB and 50 pages.
 
 ## Validation plan
 
@@ -62,11 +63,11 @@ Test whether the audience values one-time purchase, paid advanced workflows, or 
 
 ## Current local implementation and open gates
 
-**Already present:** Implemented receipt capture/import, local OCR, reviewed fields, and searchable records.
+**Implemented local MVP:** Photo picker, in-app camera, and user-selected PDF import; bounded multi-page local OCR; editable gear name, serial number, merchant, purchase, item, note, and optional warranty fields; cancellable on-device field suggestions; local search and an App Intent find workflow; protected, backup-excluded JSON/image/PDF storage with read-only recovery and missing-attachment states; CSV and receipt-text previews; separate original-PDF export; confirmed deletion; and an inactive-scene privacy cover. The source-level data-flow review is [`PRIVACY-DATA-REVIEW.md`](../../../Utilities/ReceiptVault/PRIVACY-DATA-REVIEW.md).
 
-**Still needs review:** Validate recognized fields on varied receipt formats, reminder behavior, and the distinct gear-owner workflow. Consider merging into Item Cabinet if users want one inventory.
+**Not implemented / release gates:** Reminders are intentionally deferred. The UI is currently English-only. Validate field extraction with diverse receipts/manuals; test PDF provider access, OCR, App Intent handoff, model availability, file protection, export behavior, accessibility, and the distinct gear-owner workflow on supported devices. Obtain native review of en-US/en-GB and de-DE wording. Consider merging into Item Cabinet if users want one inventory.
 
-**Local build:** `bash iOS/MarketMap/build-portfolio-apps.sh --project ReceiptVault` from the repository root. This compiles for the generic Simulator target only; it does not run tests, launch a simulator, install an app, sign for distribution, publish, deploy, or start a cloud build.
+**Local build:** `bash iOS/MarketMap/build-portfolio-apps.sh --project ReceiptVault` compiled successfully for the generic iOS Simulator target with the iOS 27.2 SDK on 2026-12-08. It does not run tests, launch a simulator, install an app, sign for distribution, publish, deploy, or start a cloud build.
 
 ## Product decision
 
