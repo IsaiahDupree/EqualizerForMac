@@ -7,7 +7,6 @@
 "%@ test purchases · %@ refunds" = "%@ test purchases · %@ refunds";
 "%@ total" = "%@ total";
 "+%.0f ms latency" = "+%.0f ms latency";
-"8,850 AutoEq headphone corrections" = "8,850 AutoEq headphone corrections";
 "A system-wide, driverless equalizer for macOS." = "A system-wide, driverless equalizer for macOS.";
 "AAC (compact)" = "AAC (compact)";
 "About Sonance EQ" = "About Sonance EQ";
@@ -20,6 +19,7 @@
 "App icon" = "App icon";
 "Apple Lossless" = "Apple Lossless";
 "Apply" = "Apply";
+"Apply headphone corrections" = "Apply headphone corrections";
 "Apply with Pro" = "Apply with Pro";
 "Audio Capture permission is required to equalize system audio." = "Audio Capture permission is required to equalize system audio.";
 "Audio Capture permission request timed out. Check the permission in System Settings, then try again." = "Audio Capture permission request timed out. Check the permission in System Settings, then try again.";
@@ -78,6 +78,7 @@
 "Headphones" = "Headphones";
 "Hear the same sample at matched levels. The preview plays locally without capturing system audio." = "Hear the same sample at matched levels. The preview plays locally without capturing system audio.";
 "Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics." = "Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics.";
+"If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying." = "If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying.";
 "Import & export presets" = "Import & export presets";
 "Import failed: not a Sonance EQ preset." = "Import failed: not a Sonance EQ preset.";
 "Import…" = "Import…";

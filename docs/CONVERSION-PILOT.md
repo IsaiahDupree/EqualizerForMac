@@ -6,6 +6,12 @@ Prepared December 21, 2026. Review January 20, 2027. The candidate is based on t
 
 The November 18 review of version 1.0.9 build 13 cited Guideline 5.2.5 for the use of Mac in the subtitle. The eight additional locale drafts shared this issue, including inflected forms in Polish and Hungarian. The English and French subtitles did not contain the term. Compare the eight corrected source files with the actual pending localizations before resubmitting. Native language review is outstanding. The German experiment is intentionally separate.
 
+## Shipping observations and scope
+
+A December 21 check of the signed 1.0.8 build 11 showed that Headphones opens the one-time purchase sheet before search. The sheet loaded the US price and Restore Purchase control. Dismissing the sheet returned to the stopped screen. No transaction or account restore was attempted. The candidate shows the selected model and measurement source locally above checkout. Its benefit list describes applying a correction without relying on a fixed library count.
+
+On the signed build the OS requested Audio Capture at startup of the audio route. After Stop, the app remained responsive but could not start another route while Core Audio waited. The captured stack showed AudioDeviceCreateIOProcIDWithBlock. This observation does not establish a failure after a grant. The candidate adds conditional help during cleanup and counts a stopped route still pending after three seconds only for opted-in users. Leave route serialization intact. Verify a grant and denial separately and check that the prompt resolves, cleanup finishes and Start becomes available again. No production listening claim is justified yet.
+
 ## First session and checkout
 
 1. Use a clean free account. Confirm permission denial, retry and a valid route. Compare the built-in Flat and Treble presets with unprotected audio. Verify that Bypass, changing outputs and stopping EQ work. Record listener confirmation separately from software callbacks.
@@ -27,7 +33,7 @@ Keep collection off until the user opts in. No query, preset name, device name, 
 | --- | --- | --- |
 | Exposure | Search impressions, first downloads by direct and product-page source | Same source and time window |
 | First consent | first_consented_session, return_session | Distinct consenting subjects per version |
-| Audio | eq_startRequested, eq_startAttempted, eq_permissionDenied, eq_permissionTimeout, eq_routeFailed, onboarding_step with valid_audio_route_callbacks | Subjects requesting start |
+| Audio | eq_startRequested, eq_startAttempted, eq_permissionDenied, eq_permissionTimeout, eq_routeFailed, eq_stopStillPending, onboarding_step with valid_audio_route_callbacks | Subjects requesting start |
 | Preset use | eq_presetDuringFlow | Subjects with callbacks, no audibility inference |
 | Lookup | eq_finderOpened, eq_resultsFound, eq_noResults | Consenting finder visitors who searched |
 | Purchase intent | eq_applyRequested, eq_headphonePaywall, eq_paywallShown | Visitors with a matching result, separate browsing without queries |
@@ -48,7 +54,9 @@ A checkout callback, shared entitlement and restore are never sales. Count each 
 
 Use genuine audio at matched levels for any listening claim. Capture the signed app and visible model result, with no unrelated windows or account details. Require the existing research, rights and copy receipts before producing or publishing any new promotional media.
 
-Use a verified Apple provider token. Proposed campaign names are sonance_web_lookup, sonance_ig_curve, sonance_ig_lookup, sonance_fb_curve and sonance_fb_lookup. Use a distinct link for each directly linkable placement. If only a shared profile link is available, report one channel total and leave creative attribution unknown. Configure and verify the real links in App Store Connect before a campaign. Never infer a specific Reel from a shared profile link. Retain post ID, version, publication timestamp, outbound URL and evidence for each approved placement. Apple's [campaign requirements](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links/) can suppress small cells. Record those as unknown. A custom URL alone is never proof of attribution.
+On December 21 App Store Connect generated eight private review links. The website placements use sonance_web_start and sonance_web_lookup. Direct placements use sonance_ig_curve, sonance_ig_lookup, sonance_fb_curve and sonance_fb_lookup. Shared profiles use sonance_ig_profile or sonance_fb_profile. Keep the actual Apple URL and media type intact. The private preview uses the two website links. The public repository still uses the plain app URL. Use a distinct link for each directly linkable placement. If only a shared profile link is available, report one channel total and leave creative attribution unknown. Check the exact destination at placement time and keep the release time and test window with the link receipt. Never infer a specific Reel from a shared profile link. Retain post ID, version, publication timestamp, outbound URL and evidence for each approved placement. Apple's [campaign requirements](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links/) can suppress small cells. Record those as unknown. A custom URL alone is never proof of attribution.
+
+Measure direct placements by channel and creative when a unique link exists. Keep the localized Search comparisons in App Analytics rather than attributing them to campaign links. Store links cannot identify individual in-app events. Suppressed cells, unverified handoffs and missing history remain unknown.
 
 ## Decision rules
 

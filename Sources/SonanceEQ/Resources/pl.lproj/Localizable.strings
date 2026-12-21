@@ -7,7 +7,6 @@
 "%@ test purchases · %@ refunds" = "%@ zakupów testowych · %@ zwrotów";
 "%@ total" = "Łącznie: %@";
 "+%.0f ms latency" = "+%.0f ms opóźnienia";
-"8,850 AutoEq headphone corrections" = "8 850 korekcji słuchawek AutoEq";
 "A system-wide, driverless equalizer for macOS." = "Korektor dla całego systemu macOS, bez sterownika.";
 "AAC (compact)" = "AAC (mały plik)";
 "About Sonance EQ" = "O Sonance EQ";
@@ -20,6 +19,7 @@
 "App icon" = "Ikona aplikacji";
 "Apple Lossless" = "Apple Lossless";
 "Apply" = "Zastosuj";
+"Apply headphone corrections" = "Zastosuj korekcję słuchawek";
 "Apply with Pro" = "Zastosuj z Pro";
 "Audio Capture permission is required to equalize system audio." = "Korekcja dźwięku systemowego wymaga dostępu do przechwytywania dźwięku.";
 "Audio Capture permission request timed out. Check the permission in System Settings, then try again." = "Upłynął czas na odpowiedź na prośbę o zgodę. Sprawdź zgodę w Ustawieniach systemowych i spróbuj ponownie.";
@@ -78,6 +78,7 @@
 "Headphones" = "Słuchawki";
 "Hear the same sample at matched levels. The preview plays locally without capturing system audio." = "Posłuchaj tej samej próbki z wyrównanym poziomem. Odsłuch działa lokalnie, bez przechwytywania dźwięku systemowego.";
 "Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics." = "Pomóż ulepszyć konfigurację i zakupy. Dźwięk, nazwy i adresy e-mail nigdy nie są przesyłane. Wyłącz tę opcję, aby usunąć niewysłane dane.";
+"If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying." = "Jeśli macOS zapyta o przechwytywanie dźwięku, odpowiedz na pytanie. Poczekaj, aż przycisk uruchamiania korektora będzie aktywny.";
 "Import & export presets" = "Import i eksport ustawień";
 "Import failed: not a Sonance EQ preset." = "Import nie powiódł się: to nie są ustawienia Sonance EQ.";
 "Import…" = "Importuj…";

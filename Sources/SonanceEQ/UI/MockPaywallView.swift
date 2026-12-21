@@ -17,7 +17,7 @@ struct MockPaywallView: View {
     /// Keep these as `LocalizedStringKey` values. Passing runtime `String` values to `Label` would
     /// render the English source text verbatim and silently bypass Localizable.strings.
     private let features: [(id: String, icon: String, text: LocalizedStringKey)] = [
-        ("headphones", "headphones", "8,850 AutoEq headphone corrections"),
+        ("headphones", "headphones", "Apply headphone corrections"),
         ("parametric", "slider.horizontal.3", "Full parametric EQ — up to 32 bands"),
         ("linear-phase", "waveform.path", "Linear-phase mode"),
         ("mid-side", "circle.lefthalf.filled", "Mid-Side EQ (center vs. width)"),

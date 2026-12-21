@@ -52,7 +52,7 @@ final class ProductJourneyTracker {
 
     // Closed vocabulary. No model, free text, audio, device or error strings.
     enum Step: String, CaseIterable {
-        case startRequested, startAttempted, permissionDenied, permissionTimeout, routeFailed
+        case startRequested, startAttempted, permissionDenied, permissionTimeout, routeFailed, stopStillPending
         case presetDuringFlow, finderOpened, resultsFound, noResults
         case applyRequested, headphonePaywall, correctionApplied
         case paywallShown, checkoutStarted, checkoutCancelled, checkoutFailed, checkoutCallback

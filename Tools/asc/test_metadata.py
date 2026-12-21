@@ -13,9 +13,16 @@ class MetadataValidationTests(unittest.TestCase):
 
     def test_rejects_repeated_visible_keyword(self):
         original = metadata.LOCALIZATIONS["en-US"]
-        invalid = dataclasses.replace(original, keywords=original.keywords + ",Mac")
+        invalid = dataclasses.replace(original, keywords=original.keywords + ",Tune")
         with self.assertRaisesRegex(ValueError, "repeat indexed title/subtitle words"):
             metadata.validate_copy(invalid)
+
+    def test_rejected_platform_term_does_not_return(self):
+        original = metadata.LOCALIZATIONS["en-US"]
+        for invalid in (dataclasses.replace(original, keywords=original.keywords + ",Mac"),
+                        dataclasses.replace(original, subtitle="EQ for Mac")):
+            with self.assertRaisesRegex(ValueError, "platform term Mac"):
+                metadata.validate_copy(invalid)
 
     def test_rejects_keyword_field_over_100_bytes(self):
         original = metadata.LOCALIZATIONS["fr-FR"]

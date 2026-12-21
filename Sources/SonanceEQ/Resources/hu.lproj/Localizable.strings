@@ -7,7 +7,6 @@
 "%@ test purchases · %@ refunds" = "%@ tesztvásárlás · %@ visszatérítés";
 "%@ total" = "Összesen: %@";
 "+%.0f ms latency" = "+%.0f ms késleltetés";
-"8,850 AutoEq headphone corrections" = "8 850 AutoEq fejhallgató-korrekció";
 "A system-wide, driverless equalizer for macOS." = "Rendszerszintű hangszínszabályzó macOS-hez, illesztőprogram nélkül.";
 "AAC (compact)" = "AAC (kis méret)";
 "About Sonance EQ" = "A Sonance EQ névjegye";
@@ -20,6 +19,7 @@
 "App icon" = "Alkalmazásikon";
 "Apple Lossless" = "Apple Lossless";
 "Apply" = "Alkalmazás";
+"Apply headphone corrections" = "Fejhallgató-korrekció alkalmazása";
 "Apply with Pro" = "Alkalmazás Pro verzióval";
 "Audio Capture permission is required to equalize system audio." = "A rendszerhang szabályozásához hangrögzítési engedély szükséges.";
 "Audio Capture permission request timed out. Check the permission in System Settings, then try again." = "Lejárt a hangrögzítési engedélykérés. Ellenőrizze az engedélyt a Rendszerbeállításokban, majd próbálja újra.";
@@ -78,6 +78,7 @@
 "Headphones" = "Fejhallgatók";
 "Hear the same sample at matched levels. The preview plays locally without capturing system audio." = "Hallgassa meg ugyanazt a mintát azonos jelszinten. Az előnézet helyben szól, a rendszerhang rögzítése nélkül.";
 "Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics." = "Segítsen javítani a beállítást és a vásárlást. Hangot, neveket és e-mail-címeket soha nem küldünk. Kapcsolja ki ezt a beállítást a még el nem küldött adatok törléséhez.";
+"If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying." = "Ha a macOS engedélyt kér a hangrögzítéshez, válaszoljon a kérdésre. Várja meg, amíg újra elindíthatja a hangszínszabályzót.";
 "Import & export presets" = "Beállítások importálása és exportálása";
 "Import failed: not a Sonance EQ preset." = "Sikertelen importálás: nem Sonance EQ-beállítás.";
 "Import…" = "Importálás…";

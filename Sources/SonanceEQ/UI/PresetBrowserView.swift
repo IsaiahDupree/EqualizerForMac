@@ -54,7 +54,7 @@ struct PresetBrowserView: View {
             recordResult()
         }
         .onDisappear { Task { await app.journey.flush() } }
-        .sheet(isPresented: $showingPaywall) { ProPaywallSheet(app: app) }
+        .sheet(isPresented: $showingPaywall) { ProPaywallSheet(app: app, headphone: pending) }
     }
 
     // MARK: Header

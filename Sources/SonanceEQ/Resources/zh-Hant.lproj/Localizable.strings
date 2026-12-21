@@ -7,7 +7,6 @@
 "%@ test purchases · %@ refunds" = "%@ 筆測試購買 · %@ 筆退款";
 "%@ total" = "共 %@ 筆";
 "+%.0f ms latency" = "延遲 +%.0f 毫秒";
-"8,850 AutoEq headphone corrections" = "8,850 種 AutoEq 耳機校正";
 "A system-wide, driverless equalizer for macOS." = "適用於 macOS 的全系統等化器，無須驅動程式。";
 "AAC (compact)" = "AAC（精簡）";
 "About Sonance EQ" = "關於 Sonance EQ";
@@ -20,6 +19,7 @@
 "App icon" = "App 圖示";
 "Apple Lossless" = "Apple Lossless";
 "Apply" = "套用";
+"Apply headphone corrections" = "套用耳機校正";
 "Apply with Pro" = "使用 Pro 套用";
 "Audio Capture permission is required to equalize system audio." = "等化系統音訊需要音訊擷取權限。";
 "Audio Capture permission request timed out. Check the permission in System Settings, then try again." = "音訊擷取權限要求逾時。請在「系統設定」中檢查權限後再試一次。";
@@ -78,6 +78,7 @@
 "Headphones" = "耳機";
 "Hear the same sample at matched levels. The preview plays locally without capturing system audio." = "以相同音量聆聽同一段音訊。試聽會在本機播放，無須擷取系統音訊。";
 "Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics." = "協助改善設定與購買流程。音訊、名稱和電子郵件地址一律不會傳送。關閉此選項即可清除尚未傳送的統計資料。";
+"If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying." = "若 macOS 詢問是否允許擷取音訊，請回應提示。等到可以再次啟動等化器後再試一次。";
 "Import & export presets" = "匯入與匯出預設";
 "Import failed: not a Sonance EQ preset." = "匯入失敗：並非 Sonance EQ 預設。";
 "Import…" = "匯入⋯";

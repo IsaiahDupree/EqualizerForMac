@@ -132,7 +132,18 @@ struct ContentView: View {
                     .lineLimit(1)
                     .help(output)
                 }
-                if !app.isRunning && app.permission.status != .denied && !app.permissionRecoverySuggested {
+                if !app.isRunning && app.audioRouteFinishing {
+                    // The App Store build cannot preflight the system prompt. Core Audio
+                    // may still own an in-flight request even after the user presses Stop.
+                    Text("If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying.")
+                        .fixedSize(horizontal: false, vertical: true)
+                        .task {
+                            do { try await Task.sleep(for: .seconds(3)) } catch { return }
+                            guard !Task.isCancelled, !app.isRunning, app.audioRouteFinishing else { return }
+                            app.journey.observeStep(.stopStillPending)
+                            await app.journey.flush()
+                        }
+                } else if !app.isRunning && app.permission.status != .denied && !app.permissionRecoverySuggested {
                     Text("macOS may ask for Audio Capture permission when you start EQ.")
                         .fixedSize(horizontal: false, vertical: true)
                 }

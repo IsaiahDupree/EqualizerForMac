@@ -7,7 +7,6 @@
 "%@ test purchases · %@ refunds" = "%@ δοκιμαστικές αγορές · %@ επιστροφές χρημάτων";
 "%@ total" = "Σύνολο: %@";
 "+%.0f ms latency" = "Καθυστέρηση +%.0f ms";
-"8,850 AutoEq headphone corrections" = "8.850 διορθώσεις ακουστικών AutoEq";
 "A system-wide, driverless equalizer for macOS." = "Ισοσταθμιστής για όλο το macOS, χωρίς οδηγό.";
 "AAC (compact)" = "AAC (μικρό αρχείο)";
 "About Sonance EQ" = "Σχετικά με το Sonance EQ";
@@ -20,6 +19,7 @@
 "App icon" = "Εικονίδιο εφαρμογής";
 "Apple Lossless" = "Apple Lossless";
 "Apply" = "Εφαρμογή";
+"Apply headphone corrections" = "Εφαρμογή διορθώσεων ακουστικών";
 "Apply with Pro" = "Εφαρμογή με Pro";
 "Audio Capture permission is required to equalize system audio." = "Απαιτείται άδεια καταγραφής ήχου για ισοστάθμιση του ήχου συστήματος.";
 "Audio Capture permission request timed out. Check the permission in System Settings, then try again." = "Το αίτημα άδειας καταγραφής ήχου έληξε. Ελέγξτε την άδεια στις Ρυθμίσεις συστήματος και δοκιμάστε ξανά.";
@@ -78,6 +78,7 @@
 "Headphones" = "Ακουστικά";
 "Hear the same sample at matched levels. The preview plays locally without capturing system audio." = "Ακούστε το ίδιο δείγμα σε ίση στάθμη. Η προεπισκόπηση παίζει τοπικά χωρίς καταγραφή του ήχου του συστήματος.";
 "Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics." = "Βοηθήστε μας να βελτιώσουμε τη ρύθμιση και τις αγορές. Ο ήχος, τα ονόματα και οι διευθύνσεις email δεν αποστέλλονται ποτέ. Απενεργοποιήστε αυτή την επιλογή για να διαγράψετε τα δεδομένα που δεν έχουν αποσταλεί.";
+"If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying." = "Αν το macOS ζητήσει άδεια για καταγραφή ήχου, απαντήστε στο μήνυμα. Περιμένετε μέχρι να είναι ξανά διαθέσιμη η έναρξη του ισοσταθμιστή.";
 "Import & export presets" = "Εισαγωγή και εξαγωγή προεπιλογών";
 "Import failed: not a Sonance EQ preset." = "Η εισαγωγή απέτυχε: δεν είναι προεπιλογή Sonance EQ.";
 "Import…" = "Εισαγωγή…";

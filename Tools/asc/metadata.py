@@ -48,16 +48,17 @@ LOCALIZATIONS = {
         locale="en-US",
         subtitle="Tune every app's playback",
         description=(
-            "Sonance EQ equalizes everything your Mac plays — Spotify, Safari and Chrome, Zoom, "
-            "games, even system sounds — before it reaches your speakers or headphones. No audio "
-            "driver, no kernel extension, no reboot.\n\n"
+            "Search for your headphones for free. Check the model and measurement source before "
+            "you buy Pro. A one-time purchase lets you apply a matching correction.\n\n"
+            "Try Flat and Treble with a familiar track. Sonance EQ needs Audio Capture permission "
+            "to process supported playback on your Mac. Some protected streams may bypass EQ. "
+            "No separate driver or restart is required.\n\n"
             "FEATURES\n"
             "• System-wide EQ via Core Audio process taps (macOS 14.4+)\n"
             "• Parametric editor with a live response curve — drag bands to shape frequency, gain, "
             "Q and type\n"
             "• Filter shapes: peaking, low/high shelf, variable-slope low/high cut (6–96 dB/oct), "
             "notch, band-pass and all-pass\n"
-            "• 8,850 AutoEq headphone corrections — search your model and apply instantly\n"
             "• Linear-phase mode (zero phase distortion) and Mid-Side EQ\n"
             "• Per-app EQ, an app volume mixer with per-app output routing, and an audio recorder\n"
             "• Preset import/export, bypass A/B and master preamp\n\n"
@@ -69,29 +70,29 @@ LOCALIZATIONS = {
             "loudness,boost"
         ),
         promotional_text=(
-            "Tune every app on your Mac with precise system-wide EQ, 8,850 AutoEq headphone "
-            "corrections, per-app mixing, and no audio driver."
+            "Search for your headphones before buying Pro. Try the free presets first, then "
+            "apply a matching correction with a one-time purchase."
         ),
         whats_new=(
-            "Adds a lightweight App Store update indicator, more complete French localization, "
-            "and locale-aware purchase diagnostics."
+            "Search for your headphones for free. Check the model and measurement source "
+            "before you unlock Pro and apply the correction."
         ),
     ),
     "fr-FR": AppStoreCopy(
         locale="fr-FR",
         subtitle="Égaliseur pour chaque app",
         description=(
-            "Sonance EQ égalise tout ce que votre Mac lit — Spotify, Safari et Chrome, Zoom, les jeux "
-            "et même les sons du système — avant que le signal n’atteigne vos enceintes ou votre "
-            "casque. Aucun pilote audio, aucune extension du noyau, aucun redémarrage.\n\n"
+            "Recherchez gratuitement votre casque. Vérifiez le modèle et la source des mesures "
+            "avant d’acheter Pro. Un achat unique permet d’appliquer la correction.\n\n"
+            "Essayez les préréglages sur un morceau familier. Sonance EQ requiert l’autorisation "
+            "de capturer le son pour traiter les contenus compatibles sur votre Mac. Certains "
+            "flux protégés peuvent contourner l’égaliseur. Aucun pilote ni redémarrage requis.\n\n"
             "FONCTIONNALITÉS\n"
             "• Égalisation de tout le système grâce aux process taps de Core Audio (macOS 14.4+)\n"
             "• Éditeur paramétrique avec courbe de réponse en direct — réglez la fréquence, le gain, "
             "le facteur Q et le type de chaque bande\n"
             "• Filtres en cloche, plateaux grave/aigu, coupes grave/aigu à pente variable "
             "(6 à 96 dB/oct), coupe-bande, passe-bande et passe-tout\n"
-            "• 8 850 corrections AutoEq pour casques — recherchez votre modèle et appliquez-les "
-            "instantanément\n"
             "• Mode à phase linéaire (sans distorsion de phase) et égalisation Mid-Side\n"
             "• Égalisation par app, mixeur de volume avec sortie par app et enregistreur audio\n"
             "• Import/export de préréglages, comparaison avec contournement et préampli principal\n\n"
@@ -103,12 +104,12 @@ LOCALIZATIONS = {
             "applications,enceinte"
         ),
         promotional_text=(
-            "Réglez le son de chaque app avec un égaliseur système précis, 8 850 corrections AutoEq "
-            "pour casques, un mixeur par app et aucun pilote audio."
+            "Recherchez votre casque et essayez les préréglages gratuits. Un achat unique "
+            "débloque Pro pour appliquer la correction."
         ),
         whats_new=(
-            "Ajoute un indicateur discret de mise à jour, une localisation française plus complète "
-            "et des diagnostics d’achat associés à la langue active."
+            "Recherchez gratuitement votre casque. Vérifiez le modèle et la source des mesures "
+            "avant de débloquer Pro et d’appliquer la correction."
         ),
     ),
 }
@@ -123,6 +124,10 @@ def validate_copy(copy: AppStoreCopy) -> None:
     keyword_bytes = len(copy.keywords.encode("utf-8"))
     keyword_terms = copy.keywords.split(",")
 
+    if "mac" in indexed_words(copy.subtitle):
+        errors.append("avoid the platform term Mac in the subtitle after the 5.2.5 rejection")
+    if "mac" in indexed_words(copy.keywords):
+        errors.append("omit the platform term Mac from this pilot's keyword list")
     if len(copy.subtitle) > 30:
         errors.append(f"subtitle is {len(copy.subtitle)} characters (max 30)")
     if len(copy.description) > 4_000:

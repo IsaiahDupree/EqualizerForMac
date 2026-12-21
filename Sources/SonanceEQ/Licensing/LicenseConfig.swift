@@ -39,7 +39,7 @@ enum LicenseConfig {
 /// Pro unlocks the differentiators. Change the gating in one place: `PurchaseManager.canUse(_:)`.
 enum ProFeature: CaseIterable {
     case parametricEQ    // M2 — vDSP_biquadm 32-band parametric engine
-    case autoEqLibrary   // M2 — 8,850-headphone AutoEq correction database
+    case autoEqLibrary   // Apply a bundled correction. Browsing is free.
     case importExport    // M2 — preset import/export
     case perAppEQ        // M3 — per-application equalization
     case audioRecorder   // Tier 1 — record system / per-app audio to a file

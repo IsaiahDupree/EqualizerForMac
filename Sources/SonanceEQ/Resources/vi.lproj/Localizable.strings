@@ -7,7 +7,6 @@
 "%@ test purchases · %@ refunds" = "%@ giao dịch mua thử nghiệm · %@ giao dịch hoàn tiền";
 "%@ total" = "Tổng: %@";
 "+%.0f ms latency" = "Độ trễ +%.0f ms";
-"8,850 AutoEq headphone corrections" = "8.850 cấu hình hiệu chỉnh tai nghe AutoEq";
 "A system-wide, driverless equalizer for macOS." = "Bộ chỉnh âm toàn hệ thống macOS, không cần trình điều khiển.";
 "AAC (compact)" = "AAC (nhỏ gọn)";
 "About Sonance EQ" = "Giới thiệu Sonance EQ";
@@ -20,6 +19,7 @@
 "App icon" = "Biểu tượng ứng dụng";
 "Apple Lossless" = "Apple Lossless";
 "Apply" = "Áp dụng";
+"Apply headphone corrections" = "Áp dụng hiệu chỉnh tai nghe";
 "Apply with Pro" = "Áp dụng với Pro";
 "Audio Capture permission is required to equalize system audio." = "Cần quyền thu âm hệ thống để chỉnh âm thanh hệ thống.";
 "Audio Capture permission request timed out. Check the permission in System Settings, then try again." = "Yêu cầu quyền thu âm thanh đã hết thời gian chờ. Hãy kiểm tra quyền trong Cài đặt hệ thống rồi thử lại.";
@@ -78,6 +78,7 @@
 "Headphones" = "Tai nghe";
 "Hear the same sample at matched levels. The preview plays locally without capturing system audio." = "Nghe cùng một đoạn âm thanh với mức âm lượng đã cân bằng. Bản nghe thử phát trên máy mà không thu âm thanh hệ thống.";
 "Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics." = "Giúp cải thiện quá trình thiết lập và mua hàng. Âm thanh, tên và địa chỉ email không bao giờ được gửi. Tắt tùy chọn này để xóa số liệu chưa gửi.";
+"If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying." = "Nếu macOS hỏi về quyền thu âm thanh, hãy trả lời. Chờ đến khi có thể bật lại EQ rồi thử lại.";
 "Import & export presets" = "Nhập và xuất cấu hình";
 "Import failed: not a Sonance EQ preset." = "Nhập thất bại: không phải cấu hình Sonance EQ.";
 "Import…" = "Nhập…";

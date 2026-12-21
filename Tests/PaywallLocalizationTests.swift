@@ -12,7 +12,7 @@ import Testing
             "Sonance EQ Pro": "Sonance EQ Pro",
             "Unlock the full equalizer — a one-time purchase.":
                 "Débloquez l’égaliseur complet avec un achat unique.",
-            "8,850 AutoEq headphone corrections": "8 850 corrections AutoEq pour casques",
+            "Apply headphone corrections": "Appliquer les corrections pour casque",
             "Full parametric EQ — up to 32 bands":
                 "Égaliseur paramétrique complet — jusqu’à 32 bandes",
             "Linear-phase mode": "Mode à phase linéaire",

@@ -6,7 +6,7 @@
 "No purchase option is available right now." = "Aucune option d’achat n’est disponible pour le moment.";
 "Sonance EQ Pro" = "Sonance EQ Pro";
 "Unlock the full equalizer — a one-time purchase." = "Débloquez l’égaliseur complet avec un achat unique.";
-"8,850 AutoEq headphone corrections" = "8 850 corrections AutoEq pour casques";
+"Apply headphone corrections" = "Appliquer les corrections pour casque";
 "Full parametric EQ — up to 32 bands" = "Égaliseur paramétrique complet — jusqu’à 32 bandes";
 "Linear-phase mode" = "Mode à phase linéaire";
 "Mid-Side EQ (center vs. width)" = "Égaliseur Mid-Side (centre et largeur)";
@@ -121,3 +121,4 @@
 "Apply" = "Appliquer";
 "Apply with Pro" = "Appliquer avec Pro";
 "Search for free. Applying a correction requires Pro." = "La recherche est gratuite. Pro est requis pour appliquer une correction.";
+"If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying." = "Si macOS demande l’autorisation de capturer le son, répondez à la demande. Attendez de pouvoir redémarrer l’égaliseur avant de réessayer.";

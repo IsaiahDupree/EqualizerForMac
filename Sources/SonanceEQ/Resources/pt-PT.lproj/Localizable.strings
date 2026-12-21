@@ -7,7 +7,6 @@
 "%@ test purchases · %@ refunds" = "%@ compras de teste · %@ reembolsos";
 "%@ total" = "Total: %@";
 "+%.0f ms latency" = "Latência +%.0f ms";
-"8,850 AutoEq headphone corrections" = "8 850 correções AutoEq para auscultadores";
 "A system-wide, driverless equalizer for macOS." = "Equalizador para todo o macOS, sem controladores.";
 "AAC (compact)" = "AAC (compacto)";
 "About Sonance EQ" = "Acerca do Sonance EQ";
@@ -20,6 +19,7 @@
 "App icon" = "Ícone da aplicação";
 "Apple Lossless" = "Apple Lossless";
 "Apply" = "Aplicar";
+"Apply headphone corrections" = "Aplicar correções para auscultadores";
 "Apply with Pro" = "Aplicar com Pro";
 "Audio Capture permission is required to equalize system audio." = "É necessária permissão de captura de áudio para equalizar o som do sistema.";
 "Audio Capture permission request timed out. Check the permission in System Settings, then try again." = "O pedido de permissão de captura de áudio expirou. Verifique a permissão nas Definições do Sistema e tente novamente.";
@@ -78,6 +78,7 @@
 "Headphones" = "Auscultadores";
 "Hear the same sample at matched levels. The preview plays locally without capturing system audio." = "Ouça a mesma amostra com níveis equivalentes. A pré-visualização é reproduzida localmente sem capturar o áudio do sistema.";
 "Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics." = "Ajude a melhorar a configuração e as compras. O áudio, os nomes e os endereços de e-mail nunca são enviados. Desative esta opção para apagar os dados ainda não enviados.";
+"If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying." = "Se o macOS pedir autorização para captar áudio, responda ao pedido. Aguarde até poder iniciar o equalizador de novo.";
 "Import & export presets" = "Importar e exportar predefinições";
 "Import failed: not a Sonance EQ preset." = "A importação falhou: não é uma predefinição Sonance EQ.";
 "Import…" = "Importar…";

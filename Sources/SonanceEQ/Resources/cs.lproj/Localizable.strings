@@ -7,7 +7,6 @@
 "%@ test purchases · %@ refunds" = "%@ testovacích nákupů · %@ vrácených plateb";
 "%@ total" = "Celkem: %@";
 "+%.0f ms latency" = "Latence +%.0f ms";
-"8,850 AutoEq headphone corrections" = "8 850 korekcí sluchátek AutoEq";
 "A system-wide, driverless equalizer for macOS." = "Ekvalizér pro celý macOS bez ovladače.";
 "AAC (compact)" = "AAC (kompaktní)";
 "About Sonance EQ" = "O Sonance EQ";
@@ -20,6 +19,7 @@
 "App icon" = "Ikona aplikace";
 "Apple Lossless" = "Apple Lossless";
 "Apply" = "Použít";
+"Apply headphone corrections" = "Použít korekci sluchátek";
 "Apply with Pro" = "Použít s Pro";
 "Audio Capture permission is required to equalize system audio." = "Pro ekvalizaci systémového zvuku je nutné povolit záznam zvuku.";
 "Audio Capture permission request timed out. Check the permission in System Settings, then try again." = "Žádost o povolení zachytávání zvuku vypršela. Zkontrolujte oprávnění v Nastavení systému a zkuste to znovu.";
@@ -78,6 +78,7 @@
 "Headphones" = "Sluchátka";
 "Hear the same sample at matched levels. The preview plays locally without capturing system audio." = "Poslechněte si stejnou ukázku se srovnanou hlasitostí. Ukázka se přehrává místně bez zachytávání systémového zvuku.";
 "Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics." = "Pomozte vylepšit nastavení a nákupy. Zvuk, jména ani e-mailové adresy se nikdy neodesílají. Vypnutím této volby smažete neodeslané údaje.";
+"If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying." = "Pokud se macOS zeptá na zachytávání zvuku, odpovězte. Počkejte, až bude možné ekvalizér znovu spustit.";
 "Import & export presets" = "Import a export předvoleb";
 "Import failed: not a Sonance EQ preset." = "Import selhal: nejde o předvolbu Sonance EQ.";
 "Import…" = "Importovat…";

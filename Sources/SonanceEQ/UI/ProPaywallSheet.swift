@@ -13,6 +13,8 @@ import RevenueCatUI
 /// Other app languages use the bundled native translations until hosted localization is verified.
 struct ProPaywallSheet: View {
     @Bindable var app: AppState
+    // The selected correction stays local to the sheet. Never send model details to analytics.
+    var headphone: AutoEqPreset? = nil
     @Environment(\.dismiss) private var dismiss
 
     /// nil = still deciding, true = offering has a dashboard paywall, false = fall back to native.
@@ -20,6 +22,24 @@ struct ProPaywallSheet: View {
     @State private var dashboardOffering: Offering?
 
     var body: some View {
+        VStack(spacing: 0) {
+            if let headphone {
+                VStack(spacing: 4) {
+                    Label("Apply with Pro", systemImage: "headphones")
+                        .font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: headphone.model).font(.headline)
+                    Text(verbatim: headphone.source).font(.caption).foregroundStyle(.secondary)
+                }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 16).padding(.top, 12)
+                .frame(width: 380)
+            }
+            checkout
+        }
+    }
+
+    private var checkout: some View {
         Group {
             if app.license.store != .revenueCat || !app.license.isConfigured {
                 MockPaywallView(app: app)                       // dev / mock store
