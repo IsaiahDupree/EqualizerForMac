@@ -164,6 +164,7 @@
 "Search for free. Applying a correction requires Pro." = "Tìm kiếm miễn phí. Cần Pro để áp dụng hiệu chỉnh.";
 "Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "Chia sẻ thông tin thiết lập, cách dùng tính năng, mã chiến dịch và trạng thái mua với PostHog. Các sự kiện được liên kết bằng mã ngẫu nhiên và mã giao dịch đã băm. Âm thanh và nội dung tìm kiếm vẫn riêng tư. Tắt để xóa dữ liệu chưa gửi.";
 "Share usage metrics" = "Chia sẻ số liệu sử dụng";
+"Sharing is off in this session. Retry clearing saved metrics before quitting." = "Tính năng chia sẻ đang tắt trong phiên này. Hãy thử xóa lại dữ liệu đã lưu trước khi thoát.";
 "Side" = "Hai bên";
 "Sonance EQ" = "Sonance EQ";
 "Sonance EQ %@ is available in the Mac App Store" = "Sonance EQ %@ đã có trên Mac App Store";

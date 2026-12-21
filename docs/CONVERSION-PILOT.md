@@ -25,6 +25,12 @@ The default suite retains the off-device SKTestSession path. On macOS 26.6.1 wit
 
 A diagnostic host can use the distinct bundle ID com.isaiahdupree.SonanceEQ.StoreKitGate20261221 and compile with SONANCE_ISOLATED_STOREKIT. That build accepts only local Xcode transactions matching both this ID and the running bundle. Keep this flag out of every shipping and standard scheme. The regular reader continues to require the shipping ID. A local receipt validates app policy but cannot prove the production RevenueCat exchange, real price, permission grant or customer experience. The price in the local fixture is deliberately excluded from revenue reporting.
 
+### Check consent over real process exits
+
+On a Mac with the local Xcode tools run `python3 Tools/tests/verify_journey_restart.py` from the repository root. It launches ad hoc signed, isolated apps with the Mac App Store sandbox entitlements. Eight optimized launches check the off state, first consent, queued events, return visit, opt-out and a new consent period. Ten Debug launches also use a local HTTP receiver to reject and then accept the same batch. The receiver checks event IDs and payloads. No remote analytics token, checkout or audio permission is used. The probe calls the real tracker directly. It does not test the About panel UI, App Store signing or a production receipt.
+
+The first sandbox experiment with preferences lost the queue after process exit even though reads succeeded inside the writing process. The Mac logged rejected preference writes. This is a local observation, with no evidence that it affected customers. The candidate now stores the opt-in and queue together in a private Application Support file. The unshipped preferences experiment grants no consent to the new implementation. Start a new consent period explicitly. An unusable file disables sharing. If the cleanup warning appears, restore writable storage and choose Try again in About before quitting. Confirm the saved state is gone on relaunch. Purchase processing and Pro access stay independent.
+
 ## Measurement
 
 Keep collection off until the user opts in. No query, preset name, device name, audio sample or raw receipt belongs in tracking. Do not activate an external collector without the required service and privacy approvals. Retain the store environment, app version, build and a pseudonymous consent subject. First consent can occur after download. Do not call that event first install.

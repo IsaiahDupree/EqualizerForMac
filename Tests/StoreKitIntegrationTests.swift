@@ -357,7 +357,10 @@ struct StoreKitIntegrationTests {
         let suite = "test.storekit.nativeJourney.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
-        let journey = ProductJourneyTracker(defaults: defaults, configuration: nil)
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let journeyFile = directory.appendingPathComponent("journey-v1.json")
+        let journey = ProductJourneyTracker(file: journeyFile, configuration: nil)
         journey.setConsent(true)
         let session = try newSession()
         let transaction = try await buyInLocalStore(session)
@@ -389,7 +392,10 @@ struct StoreKitIntegrationTests {
         defer { server.close() }
         let endpoint = try await server.endpoint()
         let session = try newSession()
-        let journey = ProductJourneyTracker(defaults: defaults, configuration: nil)
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let journeyFile = directory.appendingPathComponent("journey-v1.json")
+        let journey = ProductJourneyTracker(file: journeyFile, configuration: nil)
         journey.setConsent(true)
         journey.observeSession()
         let purchase = try await buyInLocalStore(session)
@@ -406,7 +412,7 @@ struct StoreKitIntegrationTests {
         #expect(original["is_test"] as? Bool == true)
         try session.refundTransaction(identifier: UInt(purchase.id))
         let revoked = try await awaitHistory(reader) { $0.revokedPurchaseCount == 1 }
-        let reopened = ProductJourneyTracker(defaults: defaults, configuration: nil)
+        let reopened = ProductJourneyTracker(file: journeyFile, configuration: nil)
         reopened.observe(revoked)
         reopened.observe(revoked)
         #expect(reopened.pendingCount == 1)
@@ -418,7 +424,7 @@ struct StoreKitIntegrationTests {
         #expect(correction["is_test"] as? Bool == true)
         #expect(correction["store_environment"] as? String == "xcode")
         #expect(correction["revenue_verified"] as? Bool == false)
-        let again = ProductJourneyTracker(defaults: defaults, configuration: nil)
+        let again = ProductJourneyTracker(file: journeyFile, configuration: nil)
         again.observe(revoked)
         again.observe(bought)
         #expect(again.pendingCount == 0)

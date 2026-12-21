@@ -164,6 +164,7 @@
 "Search for free. Applying a correction requires Pro." = "A pesquisa é gratuita. Para aplicar uma correção é necessário o Pro.";
 "Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "Partilhe com o PostHog dados de configuração, utilização das funcionalidades, IDs de campanhas e estado da compra. Um ID aleatório e um hash do ID da compra ligam os eventos. O áudio e as pesquisas ficam privados. Desative para apagar os dados por enviar.";
 "Share usage metrics" = "Partilhar dados de utilização";
+"Sharing is off in this session. Retry clearing saved metrics before quitting." = "A partilha está desativada nesta sessão. Volte a tentar apagar as métricas guardadas antes de sair.";
 "Side" = "Laterais";
 "Sonance EQ" = "Sonance EQ";
 "Sonance EQ %@ is available in the Mac App Store" = "O Sonance EQ %@ está disponível na Mac App Store";

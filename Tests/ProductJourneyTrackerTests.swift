@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import SonanceEQ
 
-/// Real UserDefaults and a separate actual loopback HTTP server. The receiver
+/// Local storage and a separate actual loopback HTTP server. The receiver
 /// owns its acceptance protocol; these tests never impersonate PostHog.
 final class JourneyAcceptanceServer {
     let directory: URL
@@ -65,34 +65,72 @@ final class JourneyAcceptanceServer {
 
 @MainActor @Suite(.serialized, .timeLimit(.minutes(1)))
 struct ProductJourneyTrackerTests {
-    private func fresh() throws -> (ProductJourneyTracker, UserDefaults, String) {
-        let name = "test.nativeJourney.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        return (ProductJourneyTracker(defaults: defaults, configuration: nil), defaults, name)
+    private func fresh() throws -> (ProductJourneyTracker, URL, URL) {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let file = folder.appendingPathComponent("journey-v1.json")
+        return (ProductJourneyTracker(file: file, configuration: nil), file, folder)
+    }
+
+    @Test func unwritableConsentCannotQueueOrSend() async throws {
+        let (tracker, _, folder) = try fresh()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        // A real regular file blocks creation of the containing directory.
+        try Data("occupied".utf8).write(to: folder)
+        tracker.setConsent(true)
+        tracker.observeSession()
+        await tracker.flush()
+        #expect(tracker.storageFailed)
+        #expect(!tracker.optedIn && tracker.delivery == .disabled && tracker.pendingCount == 0)
+        #expect(try Data(contentsOf: folder) == Data("occupied".utf8))
+        try FileManager.default.removeItem(at: folder)
+        tracker.setConsent(true)
+        #expect(tracker.optedIn && !tracker.storageFailed)
+        tracker.setConsent(false)
+    }
+
+    @Test func damagedStateAndRemovalFailureKeepSharingOff() throws {
+        let (_, file, folder) = try fresh()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("{".utf8).write(to: file)
+        let tracker = ProductJourneyTracker(file: file, configuration: nil)
+        #expect(!tracker.optedIn && tracker.storageFailed)
+        tracker.setConsent(false)
+        #expect(!tracker.storageFailed && !FileManager.default.fileExists(atPath: file.path))
+        tracker.setConsent(true)
+        try FileManager.default.removeItem(at: file)
+        try FileManager.default.createDirectory(at: file, withIntermediateDirectories: false)
+        tracker.setConsent(false)
+        #expect(!tracker.optedIn && tracker.storageFailed)
+        #expect(FileManager.default.fileExists(atPath: file.path))
+        try FileManager.default.removeItem(at: file)
+        tracker.setConsent(false)
+        #expect(!tracker.storageFailed)
     }
 
     @Test func noConsentCreatesNoQueueAndNoNetworkRead() async throws {
-        let (tracker, _, name) = try fresh()
-        defer { UserDefaults.standard.removePersistentDomain(forName: name) }
+        let (tracker, _, folder) = try fresh()
+        defer { try? FileManager.default.removeItem(at: folder) }
         tracker.observeSession(); tracker.observeAudioFlow(true)
         await tracker.flush()
         #expect(!tracker.optedIn); #expect(tracker.pendingCount == 0); #expect(tracker.delivery == .disabled)
+        #expect(!FileManager.default.fileExists(atPath: folder.path))
     }
 
     @Test func consentRevocationClearsPersistenceAndRotatesSubject() throws {
-        let (tracker, defaults, name) = try fresh()
-        defer { UserDefaults.standard.removePersistentDomain(forName: name) }
+        let (tracker, file, folder) = try fresh()
+        defer { try? FileManager.default.removeItem(at: folder) }
         tracker.setConsent(true); tracker.observeSession()
-        #expect(ProductJourneyTracker(defaults: defaults, configuration: nil).pendingCount == 1)
+        #expect(ProductJourneyTracker(file: file, configuration: nil).pendingCount == 1)
         tracker.setConsent(false)
-        let reloaded = ProductJourneyTracker(defaults: defaults, configuration: nil)
+        let reloaded = ProductJourneyTracker(file: file, configuration: nil)
         #expect(!reloaded.optedIn); #expect(reloaded.pendingCount == 0)
         tracker.setConsent(true); #expect(tracker.pendingCount == 0)
     }
 
     @Test func routeObservationRequiresFlowAndQueueStaysBounded() throws {
-        let (tracker, _, name) = try fresh()
-        defer { UserDefaults.standard.removePersistentDomain(forName: name) }
+        let (tracker, _, folder) = try fresh()
+        defer { try? FileManager.default.removeItem(at: folder) }
         tracker.setConsent(true); tracker.observeAudioFlow(false)
         #expect(tracker.pendingCount == 0)
         tracker.observeAudioFlow(true); tracker.observeAudioFlow(true)
@@ -102,8 +140,8 @@ struct ProductJourneyTrackerTests {
     }
 
     @Test func handoffRejectsAmbiguityIdentityAndWrongProduct() throws {
-        let (tracker, _, name) = try fresh()
-        defer { UserDefaults.standard.removePersistentDomain(forName: name) }
+        let (tracker, _, folder) = try fresh()
+        defer { try? FileManager.default.removeItem(at: folder) }
         tracker.setConsent(true)
         let base = "sonanceeq://campaign?cie_product_id=sonance-eq&cie_click_id=probe-click&cie_campaign_id=probe-campaign"
         #expect(tracker.receive(try #require(URL(string: base))))
@@ -119,8 +157,8 @@ struct ProductJourneyTrackerTests {
 
     @Test func actualHTTPDeliveryHasPrivateFieldsAndNoInventedLineage() async throws {
         let server = try JourneyAcceptanceServer(); defer { server.close() }
-        let (tracker, _, name) = try fresh()
-        defer { UserDefaults.standard.removePersistentDomain(forName: name) }
+        let (tracker, _, folder) = try fresh()
+        defer { try? FileManager.default.removeItem(at: folder) }
         tracker.setConsent(true)
         #expect(tracker.receive(try #require(URL(string: "sonanceeq://campaign?cie_product_id=sonance-eq&cie_click_id=probe-click&cie_campaign_id=probe-campaign"))))
         tracker.observeAudioFlow(true)
@@ -156,8 +194,8 @@ struct ProductJourneyTrackerTests {
     }
 
     @Test func finderAndCheckoutAreConsentBoundAndCannotReportSales() async throws {
-        let (tracker, defaults, name) = try fresh()
-        defer { UserDefaults.standard.removePersistentDomain(forName: name) }
+        let (tracker, file, folder) = try fresh()
+        defer { try? FileManager.default.removeItem(at: folder) }
         for step in ProductJourneyTracker.Step.allCases { tracker.observeStep(step) }
         tracker.observeCheckout(.paywallShown)
         #expect(tracker.pendingCount == 0)
@@ -173,7 +211,7 @@ struct ProductJourneyTrackerTests {
         tracker.observeCheckout(.purchaseCancelled)
         tracker.observeCheckout(.restoreCompleted)
         tracker.observeCheckout(.purchaseCompleted)
-        let reloaded = ProductJourneyTracker(defaults: defaults, configuration: nil)
+        let reloaded = ProductJourneyTracker(file: file, configuration: nil)
         reloaded.observeSession()
         let server = try JourneyAcceptanceServer()
         defer { server.close() }
@@ -199,8 +237,8 @@ struct ProductJourneyTrackerTests {
 
     @Test func actualHTTPRejectionAndRedirectPreserveUnsentQueue() async throws {
         let server = try JourneyAcceptanceServer(); defer { server.close() }
-        let (tracker, _, name) = try fresh()
-        defer { UserDefaults.standard.removePersistentDomain(forName: name) }
+        let (tracker, _, folder) = try fresh()
+        defer { try? FileManager.default.removeItem(at: folder) }
         tracker.setConsent(true); tracker.observeSession()
         await tracker.deliverToLocalAcceptanceServer(try await server.endpoint("/reject"), token: server.token)
         #expect(tracker.delivery == .failed); #expect(tracker.pendingCount == 1)

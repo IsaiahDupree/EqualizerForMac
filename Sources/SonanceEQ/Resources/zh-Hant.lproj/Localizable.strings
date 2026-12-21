@@ -164,6 +164,7 @@
 "Search for free. Applying a correction requires Pro." = "免費搜尋。套用校正需要 Pro。";
 "Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "與 PostHog 分享設定、功能使用情形、行銷活動 ID 和購買狀態。系統會以隨機 ID 和購買 ID 的雜湊值連結事件。音訊和搜尋內容會保持私密。關閉即可清除尚未傳送的資料。";
 "Share usage metrics" = "分享使用統計";
+"Sharing is off in this session. Retry clearing saved metrics before quitting." = "本次使用期間已關閉分享。結束前請重試清除已儲存的使用資料。";
 "Side" = "側邊";
 "Sonance EQ" = "Sonance EQ";
 "Sonance EQ %@ is available in the Mac App Store" = "Sonance EQ %@ 已於 Mac App Store 推出";

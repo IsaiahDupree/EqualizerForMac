@@ -122,3 +122,4 @@
 "Apply with Pro" = "Appliquer avec Pro";
 "Search for free. Applying a correction requires Pro." = "La recherche est gratuite. Pro est requis pour appliquer une correction.";
 "If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying." = "Si macOS demande l’autorisation de capturer le son, répondez à la demande. Attendez de pouvoir redémarrer l’égaliseur avant de réessayer.";
+"Sharing is off in this session. Retry clearing saved metrics before quitting." = "Le partage est désactivé pour cette session. Réessayez d’effacer les données enregistrées avant de quitter.";

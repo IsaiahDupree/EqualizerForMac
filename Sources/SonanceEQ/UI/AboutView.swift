@@ -56,7 +56,12 @@ struct AboutView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             Divider()
-            if journey.configured || journey.optedIn {
+            if journey.storageFailed {
+                Text("Sharing is off in this session. Retry clearing saved metrics before quitting.")
+                    .font(.caption).fixedSize(horizontal: false, vertical: true)
+                Button("Try again") { journey.setConsent(false) }
+                Divider()
+            } else if journey.configured || journey.optedIn {
                 Toggle("Share usage metrics", isOn: Binding(
                     get: { journey.optedIn },
                     set: { enabled in

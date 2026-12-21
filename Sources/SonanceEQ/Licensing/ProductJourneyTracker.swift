@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import Observation
 
@@ -122,8 +123,15 @@ final class ProductJourneyTracker {
         var discardedEvents = 0
     }
     enum Delivery: String { case disabled, configurationRequired, idle, pending, accepted, failed }
-    private static let key = "sonance.nativeJourney.v1"
-    private let defaults: UserDefaults
+    // The preferences daemon can acknowledge in-process reads while rejecting
+    // the actual write. Consent and its queue must survive together or stay off.
+    nonisolated static var storageURL: URL {
+        URL.applicationSupportDirectory
+            .appendingPathComponent("SonanceEQ/OptionalMetrics", isDirectory: true)
+            .appendingPathComponent("journey-v1.json")
+    }
+    private let file: URL
+    private(set) var storageFailed = false
     private let configuration: Configuration?
     private var state: State?
     private var revision = 0
@@ -135,18 +143,49 @@ final class ProductJourneyTracker {
     var pendingCount: Int { state?.queue.count ?? 0 }
     var discardedCount: Int { state?.discardedEvents ?? 0 }
 
-    init(defaults: UserDefaults = .standard, configuration: Configuration? = .bundled) {
-        self.defaults = defaults; self.configuration = configuration
-        state = defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(State.self, from: $0) }
-        if state != nil { delivery = configuration == nil ? .configurationRequired : .idle }
+    init(file: URL = ProductJourneyTracker.storageURL, configuration: Configuration? = .bundled) {
+        self.file = file
+        self.configuration = configuration
+        do {
+            let data = try Data(contentsOf: file)
+            guard !data.isEmpty else { return }
+            state = try JSONDecoder().decode(State.self, from: data)
+            delivery = configuration == nil ? .configurationRequired : .idle
+        } catch CocoaError.fileReadNoSuchFile {
+            // No consent. Reading the setting must not create a file.
+        } catch {
+            storageFailed = true
+        }
     }
 
     func setConsent(_ enabled: Bool) {
-        guard enabled != optedIn else { return }
+        guard enabled != optedIn || storageFailed else { return }
         revision += 1
-        session?.invalidateAndCancel(); session = nil
-        if enabled { state = State(consentedAt: Date()); persist(); delivery = configured ? .idle : .configurationRequired }
-        else { state = nil; defaults.removeObject(forKey: Self.key); delivery = .disabled }
+        session?.invalidateAndCancel()
+        session = nil
+        state = nil
+        delivery = .disabled
+        storageFailed = false
+        if enabled {
+            state = State(consentedAt: Date())
+            if persist() { delivery = configured ? .idle : .configurationRequired }
+        } else {
+            storageFailed = !removeStoredConsent()
+        }
+    }
+
+    private func removeStoredConsent() -> Bool {
+        // Unlink only the metrics file, never a directory. This also works
+        // without allocating another file when the volume is nearly full.
+        if unlink(file.path) == 0 || errno == ENOENT { return true }
+        // If directory changes are restricted, invalidate the stored consent
+        // in place when the file itself is still writable.
+        let descriptor = open(file.path, O_WRONLY | O_NOFOLLOW | O_NONBLOCK)
+        guard descriptor >= 0 else { return false }
+        defer { close(descriptor) }
+        var info = stat()
+        guard fstat(descriptor, &info) == 0, info.st_mode & S_IFMT == S_IFREG, info.st_nlink == 1 else { return false }
+        return ftruncate(descriptor, 0) == 0
     }
 
     func observeSession() {
@@ -251,11 +290,28 @@ final class ProductJourneyTracker {
         if let count = state?.queue.count, count > 100 {
             state?.queue.removeFirst(count - 100); state?.discardedEvents += count - 100
         }
-        persist(); delivery = configured ? .pending : .configurationRequired
+        if persist() { delivery = configured ? .pending : .configurationRequired }
     }
 
-    private func persist() {
-        if let state, let bytes = try? JSONEncoder().encode(state) { defaults.set(bytes, forKey: Self.key) }
+    @discardableResult private func persist() -> Bool {
+        guard let current = state else { return false }
+        do {
+            let folder = file.deletingLastPathComponent()
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
+                                                    attributes: [.posixPermissions: 0o700])
+            try JSONEncoder().encode(current).write(to: file, options: .atomic)
+            return true
+        } catch {
+            // Never send from an uncommitted opt-in or reuse a stale queue.
+            revision += 1
+            session?.invalidateAndCancel()
+            session = nil
+            state = nil
+            _ = removeStoredConsent()
+            storageFailed = true
+            delivery = .disabled
+            return false
+        }
     }
 
     /// One bounded delivery attempt. Stable UUIDs survive retries, redirects are
@@ -295,7 +351,7 @@ final class ProductJourneyTracker {
             guard revision == expectedRevision, state != nil else { return }
             let sent = Set(events.map(\.id))
             state?.queue.removeAll { sent.contains($0.id) }
-            persist(); delivery = pendingCount == 0 ? .accepted : .pending
+            if persist() { delivery = pendingCount == 0 ? .accepted : .pending }
         } catch { if revision == expectedRevision, state != nil { delivery = .failed } }
     }
 

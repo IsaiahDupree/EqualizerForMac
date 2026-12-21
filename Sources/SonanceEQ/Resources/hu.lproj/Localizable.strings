@@ -164,6 +164,7 @@
 "Search for free. Applying a correction requires Pro." = "A keresés ingyenes. A korrekció alkalmazásához Pro szükséges.";
 "Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "Ossza meg a beállítás, a funkcióhasználat és a vásárlás állapotának adatait, valamint a kampányazonosítókat a PostHoggal. Az eseményeket véletlen azonosító és a vásárlási azonosító kivonata kapcsolja össze. A hang és a keresések privátak maradnak. Kikapcsoláskor a nem elküldött adatok törlődnek.";
 "Share usage metrics" = "Használati adatok megosztása";
+"Sharing is off in this session. Retry clearing saved metrics before quitting." = "A megosztás ebben a munkamenetben ki van kapcsolva. Kilépés előtt próbálja újra törölni a mentett adatokat.";
 "Side" = "Oldal";
 "Sonance EQ" = "Sonance EQ";
 "Sonance EQ %@ is available in the Mac App Store" = "A Sonance EQ %@ elérhető a Mac App Store-ban";
