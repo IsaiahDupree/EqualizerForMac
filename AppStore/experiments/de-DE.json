@@ -1,0 +1,15 @@
+{
+  "locale": "de-DE",
+  "name": "Sonance EQ",
+  "subtitle": "Systemweiter Equalizer",
+  "keywords": "kopfhörer,bass,höhen,klang,musik,lautstärke,filter,vorverstärker,stereo,autoeq",
+  "description": "Teste mit einem vertrauten Lied, wie sich die Höhen verändern. Wähle zuerst „Flat“, dann „Treble“. Mit „Bypass“ kannst du den Klang mit und ohne Equalizer vergleichen.\n\nSonance EQ verarbeitet unterstützte Audiosignale direkt auf deinem Gerät. Dazu benötigt die App die Berechtigung zur Aufnahme von Systemaudio. Kopiergeschützte Inhalte können den Equalizer umgehen.\n\nDie integrierten Voreinstellungen sind kostenlos. Mit dem einmaligen Kauf von Pro kannst du Korrekturen für dein Kopfhörermodell anwenden, den parametrischen Equalizer nutzen und die Lautstärke einzelner Apps anpassen. Es gibt kein Abo.",
+  "status": "draft_not_uploaded",
+  "native_speaker_review": "pending",
+  "screenshot_locale_review": "pending",
+  "dashboard_paywall_locale_review": "pending",
+  "prices": "provided_by_storekit_no_change",
+  "storefronts": [
+    "DE"
+  ]
+}
