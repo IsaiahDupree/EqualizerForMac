@@ -46,6 +46,7 @@
 "Core Audio property '%@' failed (%d)" = "Αποτυχία ιδιότητας Core Audio «%@» (%d)";
 "Couldn't route audio on this output device" = "Δεν ήταν δυνατή η δρομολόγηση ήχου σε αυτή τη συσκευή";
 "Couldn’t check for updates. Try again." = "Δεν ήταν δυνατός ο έλεγχος ενημερώσεων. Δοκιμάστε ξανά.";
+"Couldn’t load the Pro price. Check your connection or try again later." = "Δεν ήταν δυνατή η φόρτωση της τιμής του Pro. Ελέγξτε τη σύνδεσή σας ή δοκιμάστε αργότερα.";
 "Couldn’t play the preview. Check your output and try again." = "Δεν ήταν δυνατή η αναπαραγωγή. Ελέγξτε την έξοδο και δοκιμάστε ξανά.";
 "Couldn’t save the output preset." = "Δεν ήταν δυνατή η αποθήκευση της προρύθμισης εξόδου.";
 "Custom device" = "Προσαρμοσμένη συσκευή";
@@ -89,6 +90,7 @@
 "Linear-phase mode" = "Λειτουργία γραμμικής φάσης";
 "Loudness" = "Ενίσχυση ήχου";
 "MOCK STORE" = "ΔΟΚΙΜΑΣΤΙΚΟ ΚΑΤΑΣΤΗΜΑ";
+"Matches in other categories" = "Αποτελέσματα σε άλλες κατηγορίες";
 "Mid" = "Κέντρο";
 "Mid-Side" = "Κέντρο–πλευρές";
 "Mid-Side EQ (center vs. width)" = "EQ Mid-Side (κέντρο και πλάτος)";
@@ -165,6 +167,7 @@
 "Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "Κοινοποιήστε στο PostHog στοιχεία ρύθμισης, χρήσης λειτουργιών, αναγνωριστικά καμπάνιας και κατάσταση αγοράς. Ένα τυχαίο ID και το αποτύπωμα του ID αγοράς συνδέουν τα συμβάντα. Ο ήχος και οι αναζητήσεις παραμένουν ιδιωτικά. Η απενεργοποίηση διαγράφει τα μη απεσταλμένα δεδομένα.";
 "Share usage metrics" = "Κοινοποίηση δεδομένων χρήσης";
 "Sharing is off in this session. Retry clearing saved metrics before quitting." = "Η κοινοποίηση έχει απενεργοποιηθεί για αυτή τη συνεδρία. Δοκιμάστε ξανά να διαγράψετε τα αποθηκευμένα στοιχεία πριν την έξοδο.";
+"Show all matches" = "Εμφάνιση όλων των αποτελεσμάτων";
 "Side" = "Πλευρές";
 "Sonance EQ" = "Sonance EQ";
 "Sonance EQ %@ is available in the Mac App Store" = "Το Sonance EQ %@ είναι διαθέσιμο στο Mac App Store";

@@ -31,6 +31,23 @@ import Testing
         #expect(results.allSatisfy { $0.category == category })
     }
 
+    @Test func categoryCanHideARealMatchWithoutLosingItsSourceChoices() {
+        let hidden = store.browserResults("WH1000XM5", category: "in-ear")
+        #expect(hidden.rows.isEmpty && hidden.hiddenByCategory)
+        let visible = store.browserResults("WH1000XM5", category: nil)
+        #expect(!visible.hiddenByCategory)
+        #expect(visible.rows.map(\.source) == ["oratory1990", "Rtings", "Super Review"])
+        #expect(visible.rows.map(\.id) == store.search("WH1000XM5", category: "over-ear").map(\.id))
+    }
+
+    @Test func noMatchNeverPromisesResultsInOtherCategories() {
+        let miss = store.browserResults("WF1000XM6", category: "in-ear")
+        #expect(miss.rows.isEmpty && !miss.hiddenByCategory)
+        let visible = store.browserResults("AirPods Pro 3", category: "in-ear")
+        #expect(visible.rows.count == 1 && !visible.hiddenByCategory)
+        #expect(!store.browserResults("  ", category: "over-ear").hiddenByCategory)
+    }
+
     @Test func searchedPresetsAllParse() {
         let results = store.search("Sennheiser", limit: 60)
         #expect(!results.isEmpty)

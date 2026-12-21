@@ -46,6 +46,7 @@
 "Core Audio property '%@' failed (%d)" = "Lỗi thuộc tính Core Audio '%@' (%d)";
 "Couldn't route audio on this output device" = "Không thể chuyển âm thanh tới thiết bị đầu ra này";
 "Couldn’t check for updates. Try again." = "Không thể kiểm tra cập nhật. Hãy thử lại.";
+"Couldn’t load the Pro price. Check your connection or try again later." = "Không tải được giá Pro. Hãy kiểm tra kết nối hoặc thử lại sau.";
 "Couldn’t play the preview. Check your output and try again." = "Không phát được bản nghe thử. Hãy kiểm tra đầu ra rồi thử lại.";
 "Couldn’t save the output preset." = "Không lưu được cấu hình đầu ra.";
 "Custom device" = "Thiết bị tùy chỉnh";
@@ -89,6 +90,7 @@
 "Linear-phase mode" = "Chế độ pha tuyến tính";
 "Loudness" = "Độ đầy âm thanh";
 "MOCK STORE" = "CỬA HÀNG THỬ NGHIỆM";
+"Matches in other categories" = "Có kết quả ở danh mục khác";
 "Mid" = "Trung tâm";
 "Mid-Side" = "Trung tâm–hai bên";
 "Mid-Side EQ (center vs. width)" = "Chỉnh âm Mid-Side (trung tâm và độ rộng)";
@@ -165,6 +167,7 @@
 "Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "Chia sẻ thông tin thiết lập, cách dùng tính năng, mã chiến dịch và trạng thái mua với PostHog. Các sự kiện được liên kết bằng mã ngẫu nhiên và mã giao dịch đã băm. Âm thanh và nội dung tìm kiếm vẫn riêng tư. Tắt để xóa dữ liệu chưa gửi.";
 "Share usage metrics" = "Chia sẻ số liệu sử dụng";
 "Sharing is off in this session. Retry clearing saved metrics before quitting." = "Tính năng chia sẻ đang tắt trong phiên này. Hãy thử xóa lại dữ liệu đã lưu trước khi thoát.";
+"Show all matches" = "Hiện tất cả kết quả";
 "Side" = "Hai bên";
 "Sonance EQ" = "Sonance EQ";
 "Sonance EQ %@ is available in the Mac App Store" = "Sonance EQ %@ đã có trên Mac App Store";

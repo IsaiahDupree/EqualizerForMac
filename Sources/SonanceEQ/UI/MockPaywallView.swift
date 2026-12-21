@@ -102,7 +102,7 @@ struct MockPaywallView: View {
             app.license.lastError = nil
         } catch {
             package = nil
-            app.license.lastError = error.localizedDescription
+            app.license.lastError = EQText.string("Couldn’t load the Pro price. Check your connection or try again later.")
         }
     }
 }

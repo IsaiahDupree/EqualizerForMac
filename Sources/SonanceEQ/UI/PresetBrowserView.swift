@@ -12,7 +12,8 @@ struct PresetBrowserView: View {
     @State private var showingPaywall = false
 
     @State private var pending: AutoEqPreset?
-    @State private var lastObservedMatch: Bool?
+    @State private var hiddenByCategory = false
+    @State private var lastObservedMatch: ProductJourneyTracker.Step?
 
     private let store = PresetStore.shared
 
@@ -27,7 +28,9 @@ struct PresetBrowserView: View {
                     .font(.caption).foregroundStyle(.secondary).padding(.bottom, 8)
             }
             Divider()
+            // Keep the search field and filter chips still when results disappear.
             resultsList
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             if let pending, app.license.canUse(.autoEqLibrary) {
                 Divider()
                 HStack {
@@ -114,7 +117,18 @@ struct PresetBrowserView: View {
 
     private var resultsList: some View {
         Group {
-            if results.isEmpty {
+            if hiddenByCategory {
+                ContentUnavailableView {
+                    Label("Matches in other categories", systemImage: "headphones")
+                } actions: {
+                    Button("Show all matches") {
+                        app.journey.observeStep(.showAllMatches)
+                        category = nil
+                        refresh()
+                        recordResult()
+                    }
+                }
+            } else if results.isEmpty {
                 ContentUnavailableView("No matches", systemImage: "headphones",
                                        description: Text("Try a different model name."))
             } else {
@@ -184,15 +198,18 @@ struct PresetBrowserView: View {
 
     private func refresh() {
         pending = nil
-        results = store.search(searchText, category: category)
+        let response = store.browserResults(searchText, category: category)
+        results = response.rows
+        hiddenByCategory = response.hiddenByCategory
     }
 
     private func recordResult() {
         guard !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        let matched = !results.isEmpty
-        guard lastObservedMatch != matched else { return }
-        lastObservedMatch = matched
-        app.journey.observeStep(matched ? .resultsFound : .noResults)
+        let outcome: ProductJourneyTracker.Step = hiddenByCategory
+            ? .filteredOut : (results.isEmpty ? .noResults : .resultsFound)
+        guard lastObservedMatch != outcome else { return }
+        lastObservedMatch = outcome
+        app.journey.observeStep(outcome)
     }
 
     private func apply(_ preset: AutoEqPreset) {

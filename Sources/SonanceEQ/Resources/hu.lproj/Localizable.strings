@@ -46,6 +46,7 @@
 "Core Audio property '%@' failed (%d)" = "A Core Audio „%@” tulajdonsága hibás (%d)";
 "Couldn't route audio on this output device" = "Nem sikerült a hangot erre a kimeneti eszközre irányítani";
 "Couldn’t check for updates. Try again." = "Nem sikerült frissítéseket keresni. Próbálja újra.";
+"Couldn’t load the Pro price. Check your connection or try again later." = "A Pro ára nem tölthető be. Ellenőrizze a kapcsolatot, vagy próbálja újra később.";
 "Couldn’t play the preview. Check your output and try again." = "Az előnézet lejátszása sikertelen. Ellenőrizze a kimenetet, majd próbálja újra.";
 "Couldn’t save the output preset." = "A kimeneti előbeállítás mentése sikertelen.";
 "Custom device" = "Egyéni eszköz";
@@ -89,6 +90,7 @@
 "Linear-phase mode" = "Lineáris fázisú mód";
 "Loudness" = "Hangosságkorrekció";
 "MOCK STORE" = "TESZTÁRUHÁZ";
+"Matches in other categories" = "Találatok más kategóriákban";
 "Mid" = "Közép";
 "Mid-Side" = "Közép–oldal";
 "Mid-Side EQ (center vs. width)" = "Mid-Side EQ (közép és szélesség)";
@@ -165,6 +167,7 @@
 "Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "Ossza meg a beállítás, a funkcióhasználat és a vásárlás állapotának adatait, valamint a kampányazonosítókat a PostHoggal. Az eseményeket véletlen azonosító és a vásárlási azonosító kivonata kapcsolja össze. A hang és a keresések privátak maradnak. Kikapcsoláskor a nem elküldött adatok törlődnek.";
 "Share usage metrics" = "Használati adatok megosztása";
 "Sharing is off in this session. Retry clearing saved metrics before quitting." = "A megosztás ebben a munkamenetben ki van kapcsolva. Kilépés előtt próbálja újra törölni a mentett adatokat.";
+"Show all matches" = "Összes találat megjelenítése";
 "Side" = "Oldal";
 "Sonance EQ" = "Sonance EQ";
 "Sonance EQ %@ is available in the Mac App Store" = "A Sonance EQ %@ elérhető a Mac App Store-ban";

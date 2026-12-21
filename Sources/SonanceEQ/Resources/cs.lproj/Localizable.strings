@@ -46,6 +46,7 @@
 "Core Audio property '%@' failed (%d)" = "Chyba vlastnosti Core Audio „%@“ (%d)";
 "Couldn't route audio on this output device" = "Zvuk nelze směrovat na toto výstupní zařízení";
 "Couldn’t check for updates. Try again." = "Aktualizace se nepodařilo ověřit. Zkuste to znovu.";
+"Couldn’t load the Pro price. Check your connection or try again later." = "Cenu Pro se nepodařilo načíst. Zkontrolujte připojení nebo to zkuste později.";
 "Couldn’t play the preview. Check your output and try again." = "Ukázku nelze přehrát. Zkontrolujte výstup a zkuste to znovu.";
 "Couldn’t save the output preset." = "Předvolbu výstupu nelze uložit.";
 "Custom device" = "Vlastní zařízení";
@@ -89,6 +90,7 @@
 "Linear-phase mode" = "Režim lineární fáze";
 "Loudness" = "Zvýraznění zvuku";
 "MOCK STORE" = "TESTOVACÍ OBCHOD";
+"Matches in other categories" = "Výsledky v jiných kategoriích";
 "Mid" = "Střed";
 "Mid-Side" = "Střed–strany";
 "Mid-Side EQ (center vs. width)" = "Ekvalizér Mid-Side (střed a šířka)";
@@ -165,6 +167,7 @@
 "Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "Sdílejte s PostHog údaje o nastavení, používání funkcí, ID kampaní a stavu nákupu. Události propojuje náhodné ID a otisk ID nákupu. Zvuk a hledané výrazy zůstávají soukromé. Vypnutím smažete neodeslaná data.";
 "Share usage metrics" = "Sdílet údaje o používání";
 "Sharing is off in this session. Retry clearing saved metrics before quitting." = "Sdílení je v této relaci vypnuté. Před ukončením zkuste uložené metriky znovu smazat.";
+"Show all matches" = "Zobrazit všechny výsledky";
 "Side" = "Strany";
 "Sonance EQ" = "Sonance EQ";
 "Sonance EQ %@ is available in the Mac App Store" = "Sonance EQ %@ je dostupný v Mac App Store";

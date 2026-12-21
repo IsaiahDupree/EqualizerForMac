@@ -46,6 +46,7 @@
 "Core Audio property '%@' failed (%d)" = "Błąd właściwości Core Audio „%@” (%d)";
 "Couldn't route audio on this output device" = "Nie można skierować dźwięku do tego urządzenia";
 "Couldn’t check for updates. Try again." = "Nie udało się sprawdzić aktualizacji. Spróbuj ponownie.";
+"Couldn’t load the Pro price. Check your connection or try again later." = "Nie udało się wczytać ceny Pro. Sprawdź połączenie lub spróbuj ponownie później.";
 "Couldn’t play the preview. Check your output and try again." = "Nie można odtworzyć próbki. Sprawdź wyjście i spróbuj ponownie.";
 "Couldn’t save the output preset." = "Nie można zapisać ustawienia wyjścia.";
 "Custom device" = "Inne urządzenie";
@@ -89,6 +90,7 @@
 "Linear-phase mode" = "Tryb fazy liniowej";
 "Loudness" = "Pełnia dźwięku";
 "MOCK STORE" = "SKLEP TESTOWY";
+"Matches in other categories" = "Wyniki w innych kategoriach";
 "Mid" = "Środek";
 "Mid-Side" = "Środek–boki";
 "Mid-Side EQ (center vs. width)" = "Korektor Mid-Side (środek i szerokość)";
@@ -165,6 +167,7 @@
 "Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "Udostępnij PostHog dane konfiguracji, użycia funkcji, identyfikatory kampanii i stan zakupu. Zdarzenia łączy losowy identyfikator i skrót identyfikatora zakupu. Dźwięk i wyszukiwania pozostają prywatne. Wyłączenie usuwa niewysłane dane.";
 "Share usage metrics" = "Udostępniaj dane o użytkowaniu";
 "Sharing is off in this session. Retry clearing saved metrics before quitting." = "Udostępnianie jest wyłączone w tej sesji. Przed zamknięciem spróbuj ponownie usunąć zapisane dane użycia.";
+"Show all matches" = "Pokaż wszystkie wyniki";
 "Side" = "Boki";
 "Sonance EQ" = "Sonance EQ";
 "Sonance EQ %@ is available in the Mac App Store" = "Sonance EQ %@ jest dostępny w Mac App Store";

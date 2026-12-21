@@ -104,7 +104,9 @@ struct ProPaywallSheet: View {
             dashboardOffering = eligible ? offering : nil
             hasDashboardPaywall = eligible
         } catch {
-            app.license.lastError = error.localizedDescription
+            // The native view makes its own price request. Avoid flashing a
+            // transport error before the fallback has a chance to load.
+            app.license.lastError = nil
             hasDashboardPaywall = false
         }
     }

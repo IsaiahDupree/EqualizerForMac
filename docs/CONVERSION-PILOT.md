@@ -41,7 +41,7 @@ Keep collection off until the user opts in. No query, preset name, device name, 
 | First consent | first_consented_session, return_session | Distinct consenting subjects per version |
 | Audio | eq_startRequested, eq_startAttempted, eq_permissionDenied, eq_permissionTimeout, eq_routeFailed, eq_stopStillPending, onboarding_step with valid_audio_route_callbacks | Subjects requesting start |
 | Preset use | eq_presetDuringFlow | Subjects with callbacks, no audibility inference |
-| Lookup | eq_finderOpened, eq_resultsFound, eq_noResults | Consenting finder visitors who searched |
+| Lookup | eq_finderOpened, eq_resultsFound, eq_noResults, eq_filteredOut, eq_showAllMatches | Consenting finder visitors who searched |
 | Purchase intent | eq_applyRequested, eq_headphonePaywall, eq_paywallShown | Visitors with a matching result, separate browsing without queries |
 | Checkout | eq_checkoutStarted, eq_checkoutCancelled, eq_checkoutFailed, eq_checkoutCallback | Subjects who saw the feature paywall |
 | Fulfillment | eq_correctionApplied and restore outcomes | Entitled subjects attempting application |
@@ -49,6 +49,12 @@ Keep collection off until the user opts in. No query, preset name, device name, 
 | Refund | Apple Sales and Trends negative units, plus current revocation status where verifiable | Positive units in the stated window |
 
 A checkout callback, shared entitlement and restore are never sales. Count each subject once per stage. A search match is a nonempty result list, which can include related models. Report both hits and misses when a subject tries multiple queries. Use signed production data or owner-confirmed purchase evidence for D30 retention. Missing joins are unknown. Opt-out deletes unsent data. Keep raw user events and reports outside the repository.
+
+### Filter and checkout acceptance
+
+Search for WH1000XM5 and confirm three distinct sources. Choose In-Ear. The results are hidden by the category. Show all matches must keep the search text, clear the filter and restore all three choices without applying any correction. Select Rtings and verify the model and source on the Pro sheet. Cancel and confirm the same results and EQ settings. WF1000XM6 has no matches in the pilot catalog. It must offer neither the filter recovery button nor a purchase action in the results area. The search field should remain still throughout.
+
+Separate eq_filteredOut from eq_noResults. Measure how many consenting subjects select eq_showAllMatches after eq_filteredOut in the same session, then reach eq_resultsFound and eq_applyRequested. Record only event names. A later result can belong to another query. Never infer exact model coverage from these events. The offline checkout must keep Unlock Pro disabled until a package is available. Confirm the price and purchase separately on a connected, signed build.
 
 ### Interpreting a return visit
 

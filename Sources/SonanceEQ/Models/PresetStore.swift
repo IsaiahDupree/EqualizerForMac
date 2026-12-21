@@ -52,6 +52,17 @@ final class PresetStore {
             .compactMap { $0 }
     }
 
+    /// Keep the user's filter. A second bounded query is needed only when
+    /// a nonempty search with a category returns no visible rows.
+    func browserResults(_ text: String, category: String?) -> (rows: [AutoEqPreset], hiddenByCategory: Bool) {
+        let visible = search(text, category: category)
+        guard category != nil, visible.isEmpty,
+              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return (visible, false)
+        }
+        return (visible, !search(text, limit: 1).isEmpty)
+    }
+
     /// Search by model/brand (case-insensitive substring), optionally filtered to one category.
     /// Empty query returns the alphabetical head of the (filtered) library.
     func search(_ text: String, category: String? = nil, limit: Int = 200) -> [AutoEqPreset] {

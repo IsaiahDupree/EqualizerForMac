@@ -203,6 +203,8 @@ struct ProductJourneyTrackerTests {
         tracker.observeSession()
         tracker.observeStep(.finderOpened)
         tracker.observeStep(.noResults)
+        tracker.observeStep(.filteredOut)
+        tracker.observeStep(.showAllMatches)
         tracker.observeStep(.resultsFound)
         tracker.observeStep(.applyRequested)
         tracker.observeStep(.headphonePaywall)
@@ -220,6 +222,7 @@ struct ProductJourneyTrackerTests {
         let batch = try #require(body["batch"] as? [[String: Any]])
         let names = batch.compactMap { $0["event"] as? String }
         #expect(names == ["first_consented_session", "eq_finderOpened", "eq_noResults",
+                          "eq_filteredOut", "eq_showAllMatches",
                           "eq_resultsFound", "eq_applyRequested", "eq_headphonePaywall",
                           "eq_paywallShown", "eq_checkoutStarted", "eq_checkoutCancelled",
                           "eq_restoreSucceeded", "eq_checkoutCallback", "return_session"])

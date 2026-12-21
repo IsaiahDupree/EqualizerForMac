@@ -46,6 +46,7 @@
 "Core Audio property '%@' failed (%d)" = "Core Audio property '%@' failed (%d)";
 "Couldn't route audio on this output device" = "Couldn't route audio on this output device";
 "Couldn’t check for updates. Try again." = "Couldn’t check for updates. Try again.";
+"Couldn’t load the Pro price. Check your connection or try again later." = "Couldn’t load the Pro price. Check your connection or try again later.";
 "Couldn’t play the preview. Check your output and try again." = "Couldn’t play the preview. Check your output and try again.";
 "Couldn’t save the output preset." = "Couldn’t save the output preset.";
 "Custom device" = "Custom device";
@@ -89,6 +90,7 @@
 "Linear-phase mode" = "Linear-phase mode";
 "Loudness" = "Loudness";
 "MOCK STORE" = "MOCK STORE";
+"Matches in other categories" = "Matches in other categories";
 "Mid" = "Mid";
 "Mid-Side" = "Mid-Side";
 "Mid-Side EQ (center vs. width)" = "Mid-Side EQ (center vs. width)";
@@ -165,6 +167,7 @@
 "Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data.";
 "Share usage metrics" = "Share usage metrics";
 "Sharing is off in this session. Retry clearing saved metrics before quitting." = "Sharing is off in this session. Retry clearing saved metrics before quitting.";
+"Show all matches" = "Show all matches";
 "Side" = "Side";
 "Sonance EQ" = "Sonance EQ";
 "Sonance EQ %@ is available in the Mac App Store" = "Sonance EQ %@ is available in the Mac App Store";
