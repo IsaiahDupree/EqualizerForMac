@@ -98,7 +98,7 @@
 "Open Sonance EQ" = "Ouvrir Sonance EQ";
 "Quit Sonance EQ" = "Quitter Sonance EQ";
 "Share usage metrics" = "Partager les données d’utilisation";
-"Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics." = "Aidez à améliorer la configuration et les achats. Le son, les noms et les adresses e-mail ne sont jamais envoyés. Désactivez cette option pour effacer les données qui n’ont pas encore été envoyées.";
+"Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "Partagez avec PostHog la configuration, l’utilisation des fonctions, les identifiants de campagne et le statut des achats. Un identifiant aléatoire et une empreinte de l’identifiant d’achat relient les événements. Le son et les recherches restent privés. Désactivez le partage pour effacer les données en attente.";
 "AirPods Pro 3" = "AirPods Pro 3";
 "CC BY-SA 4.0" = "CC BY-SA 4.0";
 "OPRA" = "OPRA";

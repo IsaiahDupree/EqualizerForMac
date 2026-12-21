@@ -1,22 +1,24 @@
-# Sonance EQ — Privacy Policy
+# Sonance EQ for Mac · Privacy and data use
 
-_Last updated: 2026-06-20_
+Updated December 21, 2026 for the conversion pilot under review. The optional PostHog measurement described below is unconfigured in the inspected App Store build 1.0.8 (11) and is off by default in the candidate.
 
-Sonance EQ processes audio **entirely on your device**. The app applies your equalizer to your Mac's
-audio output in real time.
+## Audio and headphone search
 
-## What we collect
-**Nothing.** Sonance EQ has no analytics, no accounts, and no servers of its own. Your audio is never
-recorded, stored, or transmitted off your device unless **you** explicitly start a recording, which
-writes only to a file you choose.
-
-## Permissions
-- **Audio capture** — required to read your Mac's audio so the equalizer can process it. Audio stays on
-  your device.
+Sonance EQ processes audio on your Mac. Audio Capture permission lets the app process supported system playback. Starting EQ does not save an audio file. If you explicitly start the recorder, it writes to the file you choose. The headphone library is searched on your Mac. Audio samples, headphone models, device names and search terms are excluded from the optional usage events.
 
 ## Purchases
-The optional one-time **Pro** unlock is processed by Apple and RevenueCat. Apple/RevenueCat handle the
-transaction per their own privacy policies; Sonance EQ receives only an anonymous entitlement status.
 
-## Contact
-Questions: open an issue at https://github.com/IsaiahDupree/EqualizerForMac
+Apple processes payment for the one-time Pro unlock. RevenueCat helps determine which features you can use and restore. Purchase processing is separate from optional usage metrics. The app keeps local diagnostic records of actions and may read verified StoreKit history. Local purchase evidence uses a hashed transaction key, product ID, dates, ownership, store environment and revocation information. A restored entitlement is not a new sale.
+
+## Optional usage metrics in a configured build
+
+In About, the **Share usage metrics** setting is available when a destination is configured or a previous opt-in is still active. A configured build sends these metrics to PostHog only if you turn sharing on.
+
+* A random identifier for your consent period connects sessions. Each event has an identifier, time, app version and build where available.
+* Events describe setup, audio routing, preset use, whether a search produced matches, applying a correction, paywall interactions, checkout and restore outcomes.
+* For qualifying purchases after consent, events can include a hashed transaction key, product identifier, store environment, verification status, purchase time, revocation and a follow-up observation. The usage payload excludes raw receipts, payment details, Apple account identifiers and raw transaction numbers.
+* If you open a supported campaign link in the app after consent, events can include proposed campaign and click identifiers. These labels alone cannot establish which promotion led to a purchase.
+
+The app queues up to 100 unsent observations locally. Turning sharing off cancels pending delivery, removes the queue and resets the consent identifier and deduplication history. It cannot recall a request already received. This setting does not erase Apple or RevenueCat purchase records or revoke Pro access.
+
+[Sonance privacy information and retention policy](https://isaiahdupree.github.io/sonance-apps/privacy/#sonance-analytics) · [Contact the developer](mailto:isaiahdupree33@gmail.com?subject=Sonance%20EQ%20privacy)

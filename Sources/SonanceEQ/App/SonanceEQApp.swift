@@ -27,7 +27,13 @@ struct SonanceEQApp: App {
                     if app.journey.receive(url) { Task { await app.journey.flush() } }
                 }
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { Task { await app.license.refresh() } }
+                    if phase == .active {
+                        Task {
+                            await app.license.refresh()
+                            guard app.journey.optedIn, app.license.isConfigured else { return }
+                            await app.license.tracker.refreshStorePurchases()
+                        }
+                    }
                 }
         }
         .windowResizability(.contentSize)

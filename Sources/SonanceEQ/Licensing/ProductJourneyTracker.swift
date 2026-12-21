@@ -112,6 +112,10 @@ final class ProductJourneyTracker {
         var subject = UUID()
         var queue: [Event] = []
         var recordedTransactions: Set<String> = []
+        // Optional for persisted v1 states. Never infer a follow-up from a missing transaction.
+        var revokedTransactions: Set<String>?
+        var followedUpTransactions: Set<String>?
+        var firstSessionAt: Date?
         var observedRoute = false
         var sessionObserved: Bool?
         var handoff: Handoff?
@@ -147,8 +151,11 @@ final class ProductJourneyTracker {
 
     func observeSession() {
         guard let current = state else { return }
+        let now = Date()
+        if current.sessionObserved != true { state?.firstSessionAt = now }
         state?.sessionObserved = true
-        append(kind: current.sessionObserved == true ? "return_session" : "first_consented_session")
+        append(kind: current.sessionObserved == true ? "return_session" : "first_consented_session",
+               occurredAt: now)
     }
 
     func observeStep(_ step: Step) {
@@ -190,18 +197,49 @@ final class ProductJourneyTracker {
     /// historical restores, partial reads and family sharing do not create purchases.
     func observe(_ snapshot: StorePurchaseSnapshot) {
         guard let consent = state?.consentedAt, snapshot.state == .complete else { return }
-        let revoked = Set(snapshot.transactions.filter { $0.revokedAt != nil }.map(\.transactionKey))
-        state?.queue.removeAll { event in event.transaction.map { revoked.contains($0.transactionKey) } ?? false }
+        // A previously sent purchase cannot be recalled. Append a distinct, idempotent
+        // revocation so a later complete read can correct the observed ownership status.
+        // Unsent purchases stay paired with their reversal, even after a failed upload.
+        for transaction in snapshot.transactions where transaction.productID == LicenseConfig.proProductID
+            && transaction.ownership == "purchased" && transaction.originalPurchasedAt >= consent
+            && transaction.purchasedAt >= consent
+            && ["production", "sandbox", "xcode"].contains(transaction.environment) {
+            let key = transaction.transactionKey
+            guard let revoked = transaction.revokedAt, revoked >= transaction.purchasedAt,
+                  revoked <= snapshot.observedAt,
+                  state?.recordedTransactions.contains(key) == true,
+                  state?.revokedTransactions?.contains(key) != true else { continue }
+            if state?.revokedTransactions == nil { state?.revokedTransactions = [] }
+            state?.revokedTransactions?.insert(key)
+            append(kind: "purchase_revoked", occurredAt: revoked, transaction: transaction)
+        }
         for purchase in snapshot.transactions where purchase.productID == LicenseConfig.proProductID
             && purchase.ownership == "purchased" && purchase.revokedAt == nil
             && purchase.originalPurchasedAt >= consent && purchase.purchasedAt >= consent
             && purchase.purchasedAt <= snapshot.observedAt
             && ["production", "sandbox", "xcode"].contains(purchase.environment) {
-            guard state?.recordedTransactions.contains(purchase.transactionKey) == false else { continue }
-            state?.recordedTransactions.insert(purchase.transactionKey)
-            append(kind: "purchase", occurredAt: purchase.purchasedAt, transaction: purchase)
+            let key = purchase.transactionKey
+            guard state?.revokedTransactions?.contains(key) != true else { continue }
+            if state?.recordedTransactions.contains(key) == false {
+                state?.recordedTransactions.insert(key)
+                append(kind: "purchase", occurredAt: purchase.purchasedAt, transaction: purchase)
+            }
+            guard let first = state?.firstSessionAt,
+                  Self.isFollowUpDue(first: first, purchase: purchase.purchasedAt, read: snapshot.observedAt),
+                  state?.followedUpTransactions?.contains(key) != true else { continue }
+            if state?.followedUpTransactions == nil { state?.followedUpTransactions = [] }
+            state?.followedUpTransactions?.insert(key)
+            append(kind: "purchase_observed_active_d30", occurredAt: snapshot.observedAt, transaction: purchase)
         }
         persist()
+    }
+
+    // Elapsed days from first consented session. A delayed return is only a
+    // point-in-time observation on that date, never evidence of settled revenue.
+    static func isFollowUpDue(first: Date, purchase: Date, read: Date) -> Bool {
+        let day: TimeInterval = 86_400
+        return purchase >= first && purchase < first.addingTimeInterval(7 * day)
+            && read >= first.addingTimeInterval(30 * day)
     }
 
     private func append(kind: String, occurredAt: Date = Date(), transaction: StorePurchaseEvidence? = nil) {

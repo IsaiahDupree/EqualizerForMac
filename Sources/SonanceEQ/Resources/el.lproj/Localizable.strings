@@ -77,7 +77,6 @@
 "Headphone presets" = "Προεπιλογές ακουστικών";
 "Headphones" = "Ακουστικά";
 "Hear the same sample at matched levels. The preview plays locally without capturing system audio." = "Ακούστε το ίδιο δείγμα σε ίση στάθμη. Η προεπισκόπηση παίζει τοπικά χωρίς καταγραφή του ήχου του συστήματος.";
-"Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics." = "Βοηθήστε μας να βελτιώσουμε τη ρύθμιση και τις αγορές. Ο ήχος, τα ονόματα και οι διευθύνσεις email δεν αποστέλλονται ποτέ. Απενεργοποιήστε αυτή την επιλογή για να διαγράψετε τα δεδομένα που δεν έχουν αποσταλεί.";
 "If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying." = "Αν το macOS ζητήσει άδεια για καταγραφή ήχου, απαντήστε στο μήνυμα. Περιμένετε μέχρι να είναι ξανά διαθέσιμη η έναρξη του ισοσταθμιστή.";
 "Import & export presets" = "Εισαγωγή και εξαγωγή προεπιλογών";
 "Import failed: not a Sonance EQ preset." = "Η εισαγωγή απέτυχε: δεν είναι προεπιλογή Sonance EQ.";
@@ -163,6 +162,7 @@
 "Saved where you choose · stays on your Mac" = "Αποθήκευση όπου επιλέξετε · παραμένει στο Mac σας";
 "Search e.g. HD 600, AirPods, Moondrop…" = "Αναζήτηση: HD 600, AirPods, Moondrop…";
 "Search for free. Applying a correction requires Pro." = "Δωρεάν αναζήτηση. Η εφαρμογή διόρθωσης απαιτεί Pro.";
+"Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "Κοινοποιήστε στο PostHog στοιχεία ρύθμισης, χρήσης λειτουργιών, αναγνωριστικά καμπάνιας και κατάσταση αγοράς. Ένα τυχαίο ID και το αποτύπωμα του ID αγοράς συνδέουν τα συμβάντα. Ο ήχος και οι αναζητήσεις παραμένουν ιδιωτικά. Η απενεργοποίηση διαγράφει τα μη απεσταλμένα δεδομένα.";
 "Share usage metrics" = "Κοινοποίηση δεδομένων χρήσης";
 "Side" = "Πλευρές";
 "Sonance EQ" = "Sonance EQ";

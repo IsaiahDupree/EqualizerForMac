@@ -77,7 +77,6 @@
 "Headphone presets" = "耳機預設";
 "Headphones" = "耳機";
 "Hear the same sample at matched levels. The preview plays locally without capturing system audio." = "以相同音量聆聽同一段音訊。試聽會在本機播放，無須擷取系統音訊。";
-"Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics." = "協助改善設定與購買流程。音訊、名稱和電子郵件地址一律不會傳送。關閉此選項即可清除尚未傳送的統計資料。";
 "If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying." = "若 macOS 詢問是否允許擷取音訊，請回應提示。等到可以再次啟動等化器後再試一次。";
 "Import & export presets" = "匯入與匯出預設";
 "Import failed: not a Sonance EQ preset." = "匯入失敗：並非 Sonance EQ 預設。";
@@ -163,6 +162,7 @@
 "Saved where you choose · stays on your Mac" = "儲存於指定位置 · 保留在 Mac 上";
 "Search e.g. HD 600, AirPods, Moondrop…" = "搜尋：HD 600、AirPods、Moondrop⋯";
 "Search for free. Applying a correction requires Pro." = "免費搜尋。套用校正需要 Pro。";
+"Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "與 PostHog 分享設定、功能使用情形、行銷活動 ID 和購買狀態。系統會以隨機 ID 和購買 ID 的雜湊值連結事件。音訊和搜尋內容會保持私密。關閉即可清除尚未傳送的資料。";
 "Share usage metrics" = "分享使用統計";
 "Side" = "側邊";
 "Sonance EQ" = "Sonance EQ";

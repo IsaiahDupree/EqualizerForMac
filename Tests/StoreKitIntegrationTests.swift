@@ -381,6 +381,52 @@ struct StoreKitIntegrationTests {
         #expect(journey.pendingCount == 0)
     }
 
+    @Test func sentPurchaseReceivesOneVerifiedRevocationAcrossRelaunch() async throws {
+        let suite = "test.storekit.journeyRevocation.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let server = try JourneyAcceptanceServer()
+        defer { server.close() }
+        let endpoint = try await server.endpoint()
+        let session = try newSession()
+        let journey = ProductJourneyTracker(defaults: defaults, configuration: nil)
+        journey.setConsent(true)
+        journey.observeSession()
+        let purchase = try await buyInLocalStore(session)
+        let reader = PurchaseEventTracker(defaults: defaults)
+        let bought = try await awaitHistory(reader) { $0.testPurchaseCount == 1 }
+        #expect(bought.productionPurchaseCount == 0)
+        journey.observe(bought)
+        await journey.deliverToLocalAcceptanceServer(endpoint, token: server.token)
+        #expect(journey.pendingCount == 0)
+        let sent = try #require(server.body()["batch"] as? [[String: Any]])
+        #expect(sent.compactMap { $0["event"] as? String } == ["first_consented_session", "purchase"])
+        let original = try #require(sent.last?["properties"] as? [String: Any])
+        let key = try #require(original["store_transaction_key"] as? String)
+        #expect(original["is_test"] as? Bool == true)
+        try session.refundTransaction(identifier: UInt(purchase.id))
+        let revoked = try await awaitHistory(reader) { $0.revokedPurchaseCount == 1 }
+        let reopened = ProductJourneyTracker(defaults: defaults, configuration: nil)
+        reopened.observe(revoked)
+        reopened.observe(revoked)
+        #expect(reopened.pendingCount == 1)
+        await reopened.deliverToLocalAcceptanceServer(endpoint, token: server.token)
+        let corrections = try #require(server.body()["batch"] as? [[String: Any]])
+        #expect(corrections.compactMap { $0["event"] as? String } == ["purchase_revoked"])
+        let correction = try #require(corrections.first?["properties"] as? [String: Any])
+        #expect(correction["store_transaction_key"] as? String == key)
+        #expect(correction["is_test"] as? Bool == true)
+        #expect(correction["store_environment"] as? String == "xcode")
+        #expect(correction["revenue_verified"] as? Bool == false)
+        let again = ProductJourneyTracker(defaults: defaults, configuration: nil)
+        again.observe(revoked)
+        again.observe(bought)
+        #expect(again.pendingCount == 0)
+        again.setConsent(false)
+        again.observe(revoked)
+        #expect(again.pendingCount == 0)
+    }
+
     @Test func verifiedHistoryDeduplicatesCallbacksAndSurvivesRelaunch() async throws {
         let session = try newSession()
         let transaction = try await buyInLocalStore(session)

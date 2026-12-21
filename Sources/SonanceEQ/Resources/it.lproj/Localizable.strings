@@ -77,7 +77,6 @@
 "Headphone presets" = "Preset per cuffie";
 "Headphones" = "Cuffie";
 "Hear the same sample at matched levels. The preview plays locally without capturing system audio." = "Ascolta lo stesso campione a livelli uniformi. L’anteprima viene riprodotta in locale senza acquisire l’audio di sistema.";
-"Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics." = "Aiuta a migliorare la configurazione e gli acquisti. Audio, nomi e indirizzi email non vengono mai inviati. Disattiva questa opzione per eliminare i dati non ancora inviati.";
 "If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying." = "Se macOS chiede di acquisire l’audio, rispondi alla richiesta. Attendi che il pulsante per avviare l’equalizzatore sia di nuovo attivo.";
 "Import & export presets" = "Importa ed esporta preset";
 "Import failed: not a Sonance EQ preset." = "Importazione non riuscita: non è un preset Sonance EQ.";
@@ -163,6 +162,7 @@
 "Saved where you choose · stays on your Mac" = "Salvato dove scegli · resta sul tuo Mac";
 "Search e.g. HD 600, AirPods, Moondrop…" = "Cerca: HD 600, AirPods, Moondrop…";
 "Search for free. Applying a correction requires Pro." = "Ricerca gratuita. Per applicare una correzione serve Pro.";
+"Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "Condividi con PostHog dati sulla configurazione, uso delle funzioni, ID campagne e stato degli acquisti. Un ID casuale e un hash dell’ID di acquisto collegano gli eventi. Audio e ricerche restano privati. Disattiva per eliminare i dati non inviati.";
 "Share usage metrics" = "Condividi i dati di utilizzo";
 "Side" = "Laterale";
 "Sonance EQ" = "Sonance EQ";

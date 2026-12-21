@@ -35,7 +35,8 @@ final class AppState {
         license.tracker.onRecordedEvent = { [weak self] entry in
             guard let self, self.journey.optedIn, entry.store == "revenueCat" else { return }
             self.journey.observeCheckout(entry.event)
-            guard entry.event == .purchaseCompleted || entry.event == .restoreCompleted else { return }
+            guard entry.event == .purchaseCompleted || entry.event == .restoreCompleted
+                    || entry.event == .entitlementRevoked else { return }
             Task { [weak self] in await self?.license.tracker.refreshStorePurchases() }
         }
         license.onProChange = { [weak self] in

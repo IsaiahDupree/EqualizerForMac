@@ -64,7 +64,7 @@ struct AboutView: View {
                         if enabled { journey.observeSession(); Task { await journey.flush() } }
                     }))
                     .font(.caption)
-                Text("Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics.")
+                Text("Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data.")
                     .font(.caption2).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Divider()

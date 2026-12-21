@@ -77,7 +77,6 @@
 "Headphone presets" = "Fejhallgató-beállítások";
 "Headphones" = "Fejhallgatók";
 "Hear the same sample at matched levels. The preview plays locally without capturing system audio." = "Hallgassa meg ugyanazt a mintát azonos jelszinten. Az előnézet helyben szól, a rendszerhang rögzítése nélkül.";
-"Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics." = "Segítsen javítani a beállítást és a vásárlást. Hangot, neveket és e-mail-címeket soha nem küldünk. Kapcsolja ki ezt a beállítást a még el nem küldött adatok törléséhez.";
 "If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying." = "Ha a macOS engedélyt kér a hangrögzítéshez, válaszoljon a kérdésre. Várja meg, amíg újra elindíthatja a hangszínszabályzót.";
 "Import & export presets" = "Beállítások importálása és exportálása";
 "Import failed: not a Sonance EQ preset." = "Sikertelen importálás: nem Sonance EQ-beállítás.";
@@ -163,6 +162,7 @@
 "Saved where you choose · stays on your Mac" = "A választott helyre mentve · a Macen marad";
 "Search e.g. HD 600, AirPods, Moondrop…" = "Keresés: HD 600, AirPods, Moondrop…";
 "Search for free. Applying a correction requires Pro." = "A keresés ingyenes. A korrekció alkalmazásához Pro szükséges.";
+"Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "Ossza meg a beállítás, a funkcióhasználat és a vásárlás állapotának adatait, valamint a kampányazonosítókat a PostHoggal. Az eseményeket véletlen azonosító és a vásárlási azonosító kivonata kapcsolja össze. A hang és a keresések privátak maradnak. Kikapcsoláskor a nem elküldött adatok törlődnek.";
 "Share usage metrics" = "Használati adatok megosztása";
 "Side" = "Oldal";
 "Sonance EQ" = "Sonance EQ";

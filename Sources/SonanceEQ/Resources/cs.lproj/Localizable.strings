@@ -77,7 +77,6 @@
 "Headphone presets" = "Předvolby sluchátek";
 "Headphones" = "Sluchátka";
 "Hear the same sample at matched levels. The preview plays locally without capturing system audio." = "Poslechněte si stejnou ukázku se srovnanou hlasitostí. Ukázka se přehrává místně bez zachytávání systémového zvuku.";
-"Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics." = "Pomozte vylepšit nastavení a nákupy. Zvuk, jména ani e-mailové adresy se nikdy neodesílají. Vypnutím této volby smažete neodeslané údaje.";
 "If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying." = "Pokud se macOS zeptá na zachytávání zvuku, odpovězte. Počkejte, až bude možné ekvalizér znovu spustit.";
 "Import & export presets" = "Import a export předvoleb";
 "Import failed: not a Sonance EQ preset." = "Import selhal: nejde o předvolbu Sonance EQ.";
@@ -163,6 +162,7 @@
 "Saved where you choose · stays on your Mac" = "Uloženo na vybraném místě · zůstává na Macu";
 "Search e.g. HD 600, AirPods, Moondrop…" = "Hledat: HD 600, AirPods, Moondrop…";
 "Search for free. Applying a correction requires Pro." = "Vyhledávání je zdarma. Použití korekce vyžaduje Pro.";
+"Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "Sdílejte s PostHog údaje o nastavení, používání funkcí, ID kampaní a stavu nákupu. Události propojuje náhodné ID a otisk ID nákupu. Zvuk a hledané výrazy zůstávají soukromé. Vypnutím smažete neodeslaná data.";
 "Share usage metrics" = "Sdílet údaje o používání";
 "Side" = "Strany";
 "Sonance EQ" = "Sonance EQ";

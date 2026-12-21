@@ -4,7 +4,7 @@ import Testing
 
 /// Real UserDefaults and a separate actual loopback HTTP server. The receiver
 /// owns its acceptance protocol; these tests never impersonate PostHog.
-private final class JourneyAcceptanceServer {
+final class JourneyAcceptanceServer {
     let directory: URL
     let process = Process()
     let token = UUID().uuidString
@@ -139,6 +139,20 @@ struct ProductJourneyTrackerTests {
             #expect(properties["cie_click_id"] == nil); #expect(properties["click_id"] == nil)
             #expect(properties["email"] == nil); #expect(properties["revenue"] == nil)
         }
+    }
+
+    @Test func followUpRequiresSevenDayPurchaseAndThirtyElapsedDays() {
+        let first = Date()
+        let day: TimeInterval = 86_400
+        func due(_ elapsed: TimeInterval, _ observed: TimeInterval) -> Bool {
+            ProductJourneyTracker.isFollowUpDue(first: first, purchase: first.addingTimeInterval(elapsed),
+                                                read: first.addingTimeInterval(observed))
+        }
+        #expect(!due(-1, 30 * day))
+        #expect(!due(0, 30 * day - 1))
+        #expect(due(0, 30 * day))
+        #expect(due(7 * day - 1, 31 * day))
+        #expect(!due(7 * day, 31 * day))
     }
 
     @Test func finderAndCheckoutAreConsentBoundAndCannotReportSales() async throws {

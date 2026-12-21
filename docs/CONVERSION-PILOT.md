@@ -44,6 +44,17 @@ Keep collection off until the user opts in. No query, preset name, device name, 
 
 A checkout callback, shared entitlement and restore are never sales. Count each subject once per stage. A search match is a nonempty result list, which can include related models. Report both hits and misses when a subject tries multiple queries. Use signed production data or owner-confirmed purchase evidence for D30 retention. Missing joins are unknown. Opt-out deletes unsent data. Keep raw user events and reports outside the repository.
 
+### Interpreting a return visit
+
+Use the first consented session as time zero. Keep one row per consent period and one row per verified transaction key. Deduplicate retries by event UUID. Exclude tests, unknown environments, incomplete reads and non-production transactions from paid counts. Show the number of consenting users separately from total Apple F1 units. No individual Apple download can be joined to this opt-in sample from these reports.
+
+* At seven elapsed days, count distinct subjects with a verified purchase in the first 168 hours and divide by subjects with at least 168 hours of follow-up. Keep a separate count of later purchases. Correct for subsequent revocations using the purchase key. Never add a restored or family entitlement to the numerator.
+* A complete read can send one `purchase_revoked` for an observed transaction even after the original event has been delivered. Match it by store environment and hashed transaction key. A local revocation alone does not prove that Apple issued a monetary refund. Report negative Apple units separately.
+* A complete read at least 720 hours after first consent can send one `purchase_observed_active_d30` for an eligible first-week purchase still owned at that read. Retain the observation date. If the user returns on day 42, record day 42. Never impute ownership on day 30 from silence. If a later revocation arrives, retain both observations.
+* Report eligible purchases, follow-ups observed, revocations and unknown outcomes. If the local queue overflowed, consent ended, the client never returned, or a first session date is missing, coverage can be incomplete. Never infer a retained dollar amount. Reconcile net proceeds separately against Apple.
+
+Before enabling event delivery, verify the destination, retention settings, public disclosure, localized consent copy and Apple privacy answers. Keep the endpoint disabled for this review. [Privacy and data use](../PRIVACY.md) describes the optional payload.
+
 ## Three separate experiments
 
 | Test | Control | Treatment | Decision |

@@ -77,7 +77,6 @@
 "Headphone presets" = "Cấu hình tai nghe";
 "Headphones" = "Tai nghe";
 "Hear the same sample at matched levels. The preview plays locally without capturing system audio." = "Nghe cùng một đoạn âm thanh với mức âm lượng đã cân bằng. Bản nghe thử phát trên máy mà không thu âm thanh hệ thống.";
-"Help improve setup and purchases. Audio, names and email addresses are never included. Turn this off to clear unsent metrics." = "Giúp cải thiện quá trình thiết lập và mua hàng. Âm thanh, tên và địa chỉ email không bao giờ được gửi. Tắt tùy chọn này để xóa số liệu chưa gửi.";
 "If macOS asks about Audio Capture, respond to the prompt. Wait for Start EQ to become available before retrying." = "Nếu macOS hỏi về quyền thu âm thanh, hãy trả lời. Chờ đến khi có thể bật lại EQ rồi thử lại.";
 "Import & export presets" = "Nhập và xuất cấu hình";
 "Import failed: not a Sonance EQ preset." = "Nhập thất bại: không phải cấu hình Sonance EQ.";
@@ -163,6 +162,7 @@
 "Saved where you choose · stays on your Mac" = "Lưu ở nơi bạn chọn · giữ trên máy Mac";
 "Search e.g. HD 600, AirPods, Moondrop…" = "Tìm: HD 600, AirPods, Moondrop…";
 "Search for free. Applying a correction requires Pro." = "Tìm kiếm miễn phí. Cần Pro để áp dụng hiệu chỉnh.";
+"Share setup, feature use, campaign IDs and purchase status with PostHog. A random ID and a hashed purchase ID link events. Audio and searches stay private. Turn off to clear unsent data." = "Chia sẻ thông tin thiết lập, cách dùng tính năng, mã chiến dịch và trạng thái mua với PostHog. Các sự kiện được liên kết bằng mã ngẫu nhiên và mã giao dịch đã băm. Âm thanh và nội dung tìm kiếm vẫn riêng tư. Tắt để xóa dữ liệu chưa gửi.";
 "Share usage metrics" = "Chia sẻ số liệu sử dụng";
 "Side" = "Hai bên";
 "Sonance EQ" = "Sonance EQ";
