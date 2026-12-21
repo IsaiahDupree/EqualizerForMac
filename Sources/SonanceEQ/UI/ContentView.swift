@@ -231,14 +231,17 @@ struct ContentView: View {
     private var presetRow: some View {
         HStack(spacing: 8) {
             ForEach(Presets.all) { preset in
-                Button(LocalizedStringKey(preset.name)) { app.apply(preset.bands) }
+                Button(LocalizedStringKey(preset.name)) {
+                    app.apply(preset.bands)
+                    if app.isAudioFlowing && !app.bypassed { app.journey.observeStep(.presetDuringFlow) }
+                }
                     .controlSize(.small)
             }
             Spacer()
             Button {
-                requirePro(.autoEqLibrary) { showingBrowser = true }
+                showingBrowser = true
             } label: {
-                Label("Headphones", systemImage: app.license.canUse(.autoEqLibrary) ? "headphones" : "lock.fill")
+                Label("Headphones", systemImage: "headphones")
             }
             .controlSize(.small)
         }

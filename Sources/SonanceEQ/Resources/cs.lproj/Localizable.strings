@@ -19,6 +19,8 @@
 "App Mixer" = "Mixér aplikací";
 "App icon" = "Ikona aplikace";
 "Apple Lossless" = "Apple Lossless";
+"Apply" = "Použít";
+"Apply with Pro" = "Použít s Pro";
 "Audio Capture permission is required to equalize system audio." = "Pro ekvalizaci systémového zvuku je nutné povolit záznam zvuku.";
 "Audio Capture permission request timed out. Check the permission in System Settings, then try again." = "Žádost o povolení zachytávání zvuku vypršela. Zkontrolujte oprávnění v Nastavení systému a zkuste to znovu.";
 "Audio Capture permission was denied." = "Povolení záznamu zvuku bylo zamítnuto.";
@@ -159,6 +161,7 @@
 "Save EQ for this output" = "Uložit EQ pro tento výstup";
 "Saved where you choose · stays on your Mac" = "Uloženo na vybraném místě · zůstává na Macu";
 "Search e.g. HD 600, AirPods, Moondrop…" = "Hledat: HD 600, AirPods, Moondrop…";
+"Search for free. Applying a correction requires Pro." = "Vyhledávání je zdarma. Použití korekce vyžaduje Pro.";
 "Share usage metrics" = "Sdílet údaje o používání";
 "Side" = "Strany";
 "Sonance EQ" = "Sonance EQ";

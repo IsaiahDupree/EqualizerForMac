@@ -19,6 +19,8 @@
 "App Mixer" = "App 混音器";
 "App icon" = "App 圖示";
 "Apple Lossless" = "Apple Lossless";
+"Apply" = "套用";
+"Apply with Pro" = "使用 Pro 套用";
 "Audio Capture permission is required to equalize system audio." = "等化系統音訊需要音訊擷取權限。";
 "Audio Capture permission request timed out. Check the permission in System Settings, then try again." = "音訊擷取權限要求逾時。請在「系統設定」中檢查權限後再試一次。";
 "Audio Capture permission was denied." = "音訊擷取權限遭拒。";
@@ -159,6 +161,7 @@
 "Save EQ for this output" = "儲存此輸出的等化設定";
 "Saved where you choose · stays on your Mac" = "儲存於指定位置 · 保留在 Mac 上";
 "Search e.g. HD 600, AirPods, Moondrop…" = "搜尋：HD 600、AirPods、Moondrop⋯";
+"Search for free. Applying a correction requires Pro." = "免費搜尋。套用校正需要 Pro。";
 "Share usage metrics" = "分享使用統計";
 "Side" = "側邊";
 "Sonance EQ" = "Sonance EQ";

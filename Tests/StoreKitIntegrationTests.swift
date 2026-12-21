@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import RevenueCat
 import StoreKit
@@ -38,7 +39,7 @@ private func withTimeout<T: Sendable>(_ seconds: Double,
 }
 
 /// **Integration test** over the real StoreKit purchase machinery (local `SKTestSession`, no Apple
-/// servers): a genuine `buyProduct` transaction → `Transaction.currentEntitlements` → our gating policy.
+/// servers): a genuine local transaction → `Transaction.currentEntitlements` → our gating policy.
 /// Proves a real purchase unlocks Pro and that no-purchase / refund keeps it locked.
 ///
 /// Scope boundary: in production RevenueCat maps the StoreKit transaction to the `pro` entitlement
@@ -77,6 +78,34 @@ struct StoreKitIntegrationTests {
     private func freshManager() -> (PurchaseManager, String) {
         let suite = "test.storekit.callbacks.\(UUID().uuidString)"
         return (PurchaseManager(defaults: UserDefaults(suiteName: suite)!), suite)
+    }
+
+    /// The off-device buy request on macOS 26.6.1 with Xcode 27.2 failed to decode
+    /// in the StoreKit test service. Exercise the in-app purchase API on that host.
+    /// Keep the off-device path available for independent regression coverage.
+    private func buyInLocalStore(_ session: SKTestSession) async throws -> StoreKit.Transaction {
+        guard #available(macOS 15.2, *),
+              ProcessInfo.processInfo.environment["SONANCE_STOREKIT_IN_APP"] == "1" else {
+            return try await session.buyProduct(identifier: LicenseConfig.proProductID)
+        }
+        session.disableDialogs = true
+        let appTransaction = try await AppTransaction.shared
+        guard case .verified(let app) = appTransaction, app.environment == .xcode else {
+            throw StoreKitError.notAvailableInStorefront
+        }
+        let products = try await Product.products(for: [LicenseConfig.proProductID])
+        let product = try #require(products.first { $0.id == LicenseConfig.proProductID })
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 320, height: 190),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let result = try await product.purchase(confirmIn: window)
+        guard case .success(.verified(let transaction)) = result,
+              transaction.environment == .xcode, transaction.productID == product.id else {
+            throw StoreKitError.unknown
+        }
+        await transaction.finish()
+        return transaction
     }
 
     private func newSession() throws -> SKTestSession {
@@ -132,6 +161,28 @@ struct StoreKitIntegrationTests {
         return snapshot
     }
 
+    @Test func freeSearchCannotChangeEQUntilStoreKitUnlockAndRelocksOnRefund() async throws {
+        let session = try newSession()
+        let app = AppState()
+        app.license.applyActiveEntitlements(try await awaitEntitlements { $0.isEmpty })
+        let matches = PresetStore.shared.search("AirPods Pro 3")
+        let preset = try #require(matches.first { $0.model == "Apple AirPods Pro 3" })
+        let original = app.bands
+        let preamp = app.preampDb
+        #expect(!app.applyAutoEq(preset))
+        #expect(app.bands == original)
+        #expect(app.preampDb == preamp)
+        let bought = try await buyInLocalStore(session)
+        app.license.applyActiveEntitlements(try await awaitEntitlements { $0.contains(LicenseConfig.proEntitlementID) })
+        #expect(app.applyAutoEq(preset))
+        #expect(app.activePresetName == preset.displayName)
+        try session.refundTransaction(identifier: UInt(bought.id))
+        app.license.applyActiveEntitlements(try await awaitEntitlements { $0.isEmpty })
+        app.resetFlat()
+        #expect(!app.applyAutoEq(preset))
+        #expect(app.activePresetName == nil)
+    }
+
     @Test func noPurchaseLeavesEveryFeatureLocked() async throws {
         let session = try newSession()
         _ = session
@@ -158,8 +209,8 @@ struct StoreKitIntegrationTests {
         pm.applyActiveEntitlements(try await awaitEntitlements { $0.isEmpty })
         #expect(!pm.isPro)
 
-        // A real StoreKit transaction (no Product.products lookup needed).
-        let txn = try await session.buyProduct(identifier: LicenseConfig.proProductID)
+        // A verified transaction from the selected local StoreKit path.
+        let txn = try await buyInLocalStore(session)
         #expect(txn.productID == LicenseConfig.proProductID)
 
         // The transaction maps to the `pro` entitlement → policy unlocks every feature.
@@ -179,7 +230,7 @@ struct StoreKitIntegrationTests {
         let (pm, _, suite) = LicensingTestKit.makeManager()
         defer { LicensingTestKit.dispose(suite) }
 
-        let txn = try await session.buyProduct(identifier: LicenseConfig.proProductID)
+        let txn = try await buyInLocalStore(session)
         let bought = try await awaitEntitlements { $0.contains(LicenseConfig.proEntitlementID) }
         pm.applyActiveEntitlements(bought)
         #expect(pm.isPro)
@@ -196,7 +247,7 @@ struct StoreKitIntegrationTests {
 
     @Test func clearingTransactionsReturnsToLocked() async throws {
         let session = try newSession()
-        _ = try await session.buyProduct(identifier: LicenseConfig.proProductID)
+        _ = try await buyInLocalStore(session)
         #expect(try await awaitEntitlements { $0.contains(LicenseConfig.proEntitlementID) }
                 == [LicenseConfig.proEntitlementID])
 
@@ -253,7 +304,7 @@ struct StoreKitIntegrationTests {
         let firstSeen = Date()
         let emptyBeforePurchase = try await localCustomerInfo(userID: suite, firstSeen: firstSeen)
 
-        let transaction = try await session.buyProduct(identifier: LicenseConfig.proProductID)
+        let transaction = try await buyInLocalStore(session)
         #expect(try await awaitEntitlements { $0.contains(LicenseConfig.proEntitlementID) }
             == [LicenseConfig.proEntitlementID])
         let purchased = try await localCustomerInfo(userID: suite, firstSeen: firstSeen)
@@ -309,7 +360,7 @@ struct StoreKitIntegrationTests {
         let journey = ProductJourneyTracker(defaults: defaults, configuration: nil)
         journey.setConsent(true)
         let session = try newSession()
-        let transaction = try await session.buyProduct(identifier: LicenseConfig.proProductID)
+        let transaction = try await buyInLocalStore(session)
         _ = try await awaitEntitlements { $0.contains(LicenseConfig.proEntitlementID) }
         let tracker = PurchaseEventTracker(defaults: defaults)
         tracker.onStorePurchaseSnapshot = { journey.observe($0) }
@@ -332,7 +383,7 @@ struct StoreKitIntegrationTests {
 
     @Test func verifiedHistoryDeduplicatesCallbacksAndSurvivesRelaunch() async throws {
         let session = try newSession()
-        let transaction = try await session.buyProduct(identifier: LicenseConfig.proProductID)
+        let transaction = try await buyInLocalStore(session)
         #expect(try await awaitEntitlements { $0.contains(LicenseConfig.proEntitlementID) }
                 == [LicenseConfig.proEntitlementID])
         let (pm, suite) = freshManager()
@@ -385,7 +436,7 @@ struct StoreKitIntegrationTests {
 
     @Test func refundedVerifiedHistoryDoesNotCountAsAnOwnedPurchase() async throws {
         let session = try newSession()
-        let transaction = try await session.buyProduct(identifier: LicenseConfig.proProductID)
+        let transaction = try await buyInLocalStore(session)
         #expect(try await awaitEntitlements { $0.contains(LicenseConfig.proEntitlementID) }
                 == [LicenseConfig.proEntitlementID])
         let suite = "test.storekit.evidence.refund.\(UUID().uuidString)"
@@ -411,12 +462,12 @@ struct StoreKitIntegrationTests {
 
     @Test func truncatedActualHistoryStaysUnknownAndPreservesCompleteCache() async throws {
         let session = try newSession()
-        let first = try await session.buyProduct(identifier: LicenseConfig.proProductID)
+        let first = try await buyInLocalStore(session)
         #expect(try await awaitEntitlements { $0.contains(LicenseConfig.proEntitlementID) }
                 == [LicenseConfig.proEntitlementID])
         try session.refundTransaction(identifier: UInt(first.id))
         #expect(try await awaitEntitlements { $0.isEmpty }.isEmpty)
-        _ = try await session.buyProduct(identifier: LicenseConfig.proProductID)
+        _ = try await buyInLocalStore(session)
         #expect(try await awaitEntitlements { $0.contains(LicenseConfig.proEntitlementID) }
                 == [LicenseConfig.proEntitlementID])
         let suite = "test.storekit.evidence.partial.\(UUID().uuidString)"
@@ -453,7 +504,7 @@ struct StoreKitIntegrationTests {
 
     @Test func concurrentActualReadsShareOneSnapshot() async throws {
         let session = try newSession()
-        _ = try await session.buyProduct(identifier: LicenseConfig.proProductID)
+        _ = try await buyInLocalStore(session)
         #expect(try await awaitEntitlements { $0.contains(LicenseConfig.proEntitlementID) }
                 == [LicenseConfig.proEntitlementID])
         let suite = "test.storekit.evidence.concurrent.\(UUID().uuidString)"
@@ -473,7 +524,7 @@ struct StoreKitIntegrationTests {
 
     @Test func clearCannotBeUndoneByAnInFlightHistoryRead() async throws {
         let session = try newSession()
-        _ = try await session.buyProduct(identifier: LicenseConfig.proProductID)
+        _ = try await buyInLocalStore(session)
         #expect(try await awaitEntitlements { $0.contains(LicenseConfig.proEntitlementID) }
                 == [LicenseConfig.proEntitlementID])
         let suite = "test.storekit.evidence.clear.\(UUID().uuidString)"

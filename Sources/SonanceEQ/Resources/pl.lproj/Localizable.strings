@@ -19,6 +19,8 @@
 "App Mixer" = "Mikser aplikacji";
 "App icon" = "Ikona aplikacji";
 "Apple Lossless" = "Apple Lossless";
+"Apply" = "Zastosuj";
+"Apply with Pro" = "Zastosuj z Pro";
 "Audio Capture permission is required to equalize system audio." = "Korekcja dźwięku systemowego wymaga dostępu do przechwytywania dźwięku.";
 "Audio Capture permission request timed out. Check the permission in System Settings, then try again." = "Upłynął czas na odpowiedź na prośbę o zgodę. Sprawdź zgodę w Ustawieniach systemowych i spróbuj ponownie.";
 "Audio Capture permission was denied." = "Odmówiono dostępu do przechwytywania dźwięku.";
@@ -159,6 +161,7 @@
 "Save EQ for this output" = "Zapisz korektor dla tego wyjścia";
 "Saved where you choose · stays on your Mac" = "Zapis w wybranym miejscu · tylko na Twoim Macu";
 "Search e.g. HD 600, AirPods, Moondrop…" = "Szukaj: HD 600, AirPods, Moondrop…";
+"Search for free. Applying a correction requires Pro." = "Wyszukiwanie jest bezpłatne. Zastosowanie korekcji wymaga Pro.";
 "Share usage metrics" = "Udostępniaj dane o użytkowaniu";
 "Side" = "Boki";
 "Sonance EQ" = "Sonance EQ";

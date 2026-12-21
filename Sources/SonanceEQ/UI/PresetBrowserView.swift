@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Searchable browser over the bundled headphone library.
-/// Selecting a headphone loads its parametric bands + safety preamp into the live EQ.
+/// Browse freely. Only an explicit, entitled Apply can change the live EQ.
 struct PresetBrowserView: View {
     @Bindable var app: AppState
     @Environment(\.dismiss) private var dismiss
@@ -11,25 +11,49 @@ struct PresetBrowserView: View {
     @State private var results: [AutoEqPreset] = []
     @State private var showingPaywall = false
 
+    @State private var pending: AutoEqPreset?
+    @State private var lastObservedMatch: Bool?
+
     private let store = PresetStore.shared
 
     var body: some View {
         VStack(spacing: 0) {
             header
             Divider()
-            if app.license.canUse(.autoEqLibrary) {
-                searchBar
-                categoryChips
+            searchBar
+            categoryChips
+            if !app.license.canUse(.autoEqLibrary) {
+                Text("Search for free. Applying a correction requires Pro.")
+                    .font(.caption).foregroundStyle(.secondary).padding(.bottom, 8)
+            }
+            Divider()
+            resultsList
+            if let pending, app.license.canUse(.autoEqLibrary) {
                 Divider()
-                resultsList
-            } else {
-                proLock
+                HStack {
+                    Text(pending.displayName).lineLimit(2)
+                    Spacer()
+                    Button("Apply") { apply(pending) }
+                }.padding(12)
             }
             Divider()
             opraCredit
         }
         .frame(width: 460, height: 540)
-        .onAppear(perform: refresh)
+        .onAppear {
+            refresh()
+            app.journey.observeStep(.finderOpened)
+        }
+        .task(id: searchText) {
+            // Count stable result states only. The query and the preset never leave this view.
+            guard !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                lastObservedMatch = nil
+                return
+            }
+            do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+            recordResult()
+        }
+        .onDisappear { Task { await app.journey.flush() } }
         .sheet(isPresented: $showingPaywall) { ProPaywallSheet(app: app) }
     }
 
@@ -77,7 +101,7 @@ struct PresetBrowserView: View {
 
     private func chip(_ label: String, value: String?) -> some View {
         let selected = category == value
-        return Button(LocalizedStringKey(label)) { category = value; refresh() }
+        return Button(LocalizedStringKey(label)) { category = value; refresh(); recordResult() }
             .buttonStyle(.plain)
             .font(.caption.weight(selected ? .semibold : .regular))
             .padding(.horizontal, 10).padding(.vertical, 4)
@@ -95,7 +119,17 @@ struct PresetBrowserView: View {
                                        description: Text("Try a different model name."))
             } else {
                 List(results) { preset in
-                    Button { apply(preset) } label: { row(preset) }
+                    Button { apply(preset) } label: {
+                        HStack {
+                            row(preset)
+                            if app.license.canUse(.autoEqLibrary) {
+                                Text("Apply").foregroundStyle(Color.accentColor)
+                            } else {
+                                Label("Apply with Pro", systemImage: "lock.fill")
+                                    .foregroundStyle(Color.accentColor)
+                            }
+                        }
+                    }
                         .buttonStyle(.plain)
                         .contextMenu {
                             if let url = preset.sourceURL {
@@ -146,31 +180,32 @@ struct PresetBrowserView: View {
         .padding(.vertical, 2)
     }
 
-    // MARK: Pro lock
-
-    private var proLock: some View {
-        VStack(spacing: 12) {
-            Spacer()
-            Image(systemName: "lock.fill").font(.largeTitle).foregroundStyle(.secondary)
-            Text("The headphone library is a Pro feature.").font(.callout)
-            Button("Unlock Pro") {
-                app.license.paywallShown()
-                showingPaywall = true
-            }
-                .controlSize(.large)
-            Spacer()
-        }
-        .frame(maxWidth: .infinity)
-    }
-
     // MARK: Actions
 
     private func refresh() {
+        pending = nil
         results = store.search(searchText, category: category)
     }
 
+    private func recordResult() {
+        guard !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        let matched = !results.isEmpty
+        guard lastObservedMatch != matched else { return }
+        lastObservedMatch = matched
+        app.journey.observeStep(matched ? .resultsFound : .noResults)
+    }
+
     private func apply(_ preset: AutoEqPreset) {
-        app.applyAutoEq(preset)
-        dismiss()
+        recordResult()
+        app.journey.observeStep(.applyRequested)
+        guard app.license.canUse(.autoEqLibrary) else {
+            pending = preset
+            app.journey.observeStep(.headphonePaywall)
+            app.license.paywallShown()
+            showingPaywall = true
+            return
+        }
+        // Do not auto-change sound when a delayed purchase or restore arrives.
+        if app.applyAutoEq(preset) { dismiss() }
     }
 }

@@ -1,0 +1,57 @@
+# Sonance EQ for Mac conversion pilot
+
+Prepared December 21, 2026. Review January 20, 2027. The candidate is based on the first-listen branch at 55509cf. The App Store release is still 1.0.8 build 11. These changes are unpublished.
+
+## App Review
+
+The November 18 review of version 1.0.9 build 13 cited Guideline 5.2.5 for the use of Mac in the subtitle. The eight additional locale drafts shared this issue, including inflected forms in Polish and Hungarian. The English and French subtitles did not contain the term. Compare the eight corrected source files with the actual pending localizations before resubmitting. Native language review is outstanding. The German experiment is intentionally separate.
+
+## First session and checkout
+
+1. Use a clean free account. Confirm permission denial, retry and a valid route. Compare the built-in Flat and Treble presets with unprotected audio. Verify that Bypass, changing outputs and stopping EQ work. Record listener confirmation separately from software callbacks.
+2. Open Headphones. Search for an exact model, inspect the source and generation and check that a missing model offers no purchase action. Compare AirPods Pro 3 with a deliberate miss. Opening the browser, entering a query and changing filters must never alter EQ.
+3. Try applying a correction. Cancel and verify the old settings remain. Repeat with a local StoreKit purchase. Check that the selection is preserved. Require an explicit Apply after purchase or restore to avoid a sudden change in audio. A refund must block subsequent applications. Check restore after reinstall with the same test account.
+4. Run the serial SonanceEQ-StoreKit scheme and ProductJourneyTrackerTests before distribution. Keep all StoreKitTest activity separate from revenue. No live charge is required to run the tests.
+
+### Reproducing the local purchase check
+
+The default suite retains the off-device SKTestSession path. On macOS 26.6.1 with Xcode 27.2 the local service reported a purchase configuration decoding error. To use the alternative in-app path set SONANCE_STOREKIT_IN_APP=1 alongside SONANCE_STOREKIT_TESTS=1 in the test action. On macOS 15.2 or later this requires a verified Xcode AppTransaction before opening a local Product purchase, and verifies the returned product and environment. Older systems use the default path.
+
+A diagnostic host can use the distinct bundle ID com.isaiahdupree.SonanceEQ.StoreKitGate20261221 and compile with SONANCE_ISOLATED_STOREKIT. That build accepts only local Xcode transactions matching both this ID and the running bundle. Keep this flag out of every shipping and standard scheme. The regular reader continues to require the shipping ID. A local receipt validates app policy but cannot prove the production RevenueCat exchange, real price, permission grant or customer experience. The price in the local fixture is deliberately excluded from revenue reporting.
+
+## Measurement
+
+Keep collection off until the user opts in. No query, preset name, device name, audio sample or raw receipt belongs in tracking. Do not activate an external collector without the required service and privacy approvals. Retain the store environment, app version, build and a pseudonymous consent subject. First consent can occur after download. Do not call that event first install.
+
+| Stage | Evidence | Denominator |
+| --- | --- | --- |
+| Exposure | Search impressions, first downloads by direct and product-page source | Same source and time window |
+| First consent | first_consented_session, return_session | Distinct consenting subjects per version |
+| Audio | eq_startRequested, eq_startAttempted, eq_permissionDenied, eq_permissionTimeout, eq_routeFailed, onboarding_step with valid_audio_route_callbacks | Subjects requesting start |
+| Preset use | eq_presetDuringFlow | Subjects with callbacks, no audibility inference |
+| Lookup | eq_finderOpened, eq_resultsFound, eq_noResults | Consenting finder visitors who searched |
+| Purchase intent | eq_applyRequested, eq_headphonePaywall, eq_paywallShown | Visitors with a matching result, separate browsing without queries |
+| Checkout | eq_checkoutStarted, eq_checkoutCancelled, eq_checkoutFailed, eq_checkoutCallback | Subjects who saw the feature paywall |
+| Fulfillment | eq_correctionApplied and restore outcomes | Entitled subjects attempting application |
+| Purchase | Verified production transaction history, deduplicated by original transaction key | First observed consenting subjects with seven days elapsed |
+| Refund | Apple Sales and Trends negative units, plus current revocation status where verifiable | Positive units in the stated window |
+
+A checkout callback, shared entitlement and restore are never sales. Count each subject once per stage. A search match is a nonempty result list, which can include related models. Report both hits and misses when a subject tries multiple queries. Use signed production data or owner-confirmed purchase evidence for D30 retention. Missing joins are unknown. Opt-out deletes unsent data. Keep raw user events and reports outside the repository.
+
+## Three separate experiments
+
+| Test | Control | Treatment | Decision |
+| --- | --- | --- | --- |
+| US store visual | Existing first curve screenshot | Actual Flat and Treble windows side by side, caption “Compare Flat and Treble” | Hold price, subtitle and later screenshots fixed. Compare Search first downloads per 1,000 Search impressions over matched windows. Track direct downloads separately. |
+| Germany listing | Current fallback product page | Reviewed German metadata in AppStore/experiments/de-DE.json | Hold the binary, price and visual concept fixed. Confirm in-app language and local purchase sheet. Review German first downloads and net Pro units, using the US as a directional comparison only. |
+| Organic | Actual visible Flat/Treble comparison first | Exact-model lookup first | Same channel, duration, proof, call to action and matched posting time. Compare qualified store visits per 1,000 reached after 72 hours. No audio-improvement claim from a graph. |
+
+Use genuine audio at matched levels for any listening claim. Capture the signed app and visible model result, with no unrelated windows or account details. Require the existing research, rights and copy receipts before producing or publishing any new promotional media.
+
+Use a verified Apple provider token. Proposed campaign names are sonance_web_lookup, sonance_ig_curve, sonance_ig_lookup, sonance_fb_curve and sonance_fb_lookup. Use a distinct link for each directly linkable placement. If only a shared profile link is available, report one channel total and leave creative attribution unknown. Configure and verify the real links in App Store Connect before a campaign. Never infer a specific Reel from a shared profile link. Retain post ID, version, publication timestamp, outbound URL and evidence for each approved placement. Apple's [campaign requirements](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links/) can suppress small cells. Record those as unknown. A custom URL alone is never proof of attribution.
+
+## Decision rules
+
+Log the actual activation time for each change, storefront, version, source, campaign, eligibility, observed counts, unavailable cells and follow-up end date. First run an unchanged baseline after any reliability fixes. Compare equal weekday windows, one change at a time. A metadata localization can reach people outside Germany. Analyze the German storefront separately and flag crossover. Changes in search composition or seasonality can explain differences. Do not declare a winner from a single sale.
+
+Review weekly. Compare Apple F1 app units with positive and negative IA1-M units, using disjoint report periods. Treat 12 net Pro units per 100 app units as a directional goal only. Report units and uncertainty. Check refunds, support incidents and confirmed successful applications. Hold distribution on broken audio or an unusable paid entitlement. Keep price fixed and paid media at zero. After a release, allow at least 30 days of follow-up for each cohort. January 20 is an interim review for any immature cohort.

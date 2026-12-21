@@ -118,3 +118,6 @@
 "Forget saved EQ" = "Oublier l’égaliseur enregistré";
 "Output preset" = "Préréglage de sortie";
 "Couldn’t save the output preset." = "Impossible d’enregistrer le préréglage de sortie.";
+"Apply" = "Appliquer";
+"Apply with Pro" = "Appliquer avec Pro";
+"Search for free. Applying a correction requires Pro." = "La recherche est gratuite. Pro est requis pour appliquer une correction.";

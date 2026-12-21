@@ -19,6 +19,8 @@
 "App Mixer" = "Bộ trộn ứng dụng";
 "App icon" = "Biểu tượng ứng dụng";
 "Apple Lossless" = "Apple Lossless";
+"Apply" = "Áp dụng";
+"Apply with Pro" = "Áp dụng với Pro";
 "Audio Capture permission is required to equalize system audio." = "Cần quyền thu âm hệ thống để chỉnh âm thanh hệ thống.";
 "Audio Capture permission request timed out. Check the permission in System Settings, then try again." = "Yêu cầu quyền thu âm thanh đã hết thời gian chờ. Hãy kiểm tra quyền trong Cài đặt hệ thống rồi thử lại.";
 "Audio Capture permission was denied." = "Quyền thu âm hệ thống đã bị từ chối.";
@@ -159,6 +161,7 @@
 "Save EQ for this output" = "Lưu EQ cho đầu ra này";
 "Saved where you choose · stays on your Mac" = "Lưu ở nơi bạn chọn · giữ trên máy Mac";
 "Search e.g. HD 600, AirPods, Moondrop…" = "Tìm: HD 600, AirPods, Moondrop…";
+"Search for free. Applying a correction requires Pro." = "Tìm kiếm miễn phí. Cần Pro để áp dụng hiệu chỉnh.";
 "Share usage metrics" = "Chia sẻ số liệu sử dụng";
 "Side" = "Hai bên";
 "Sonance EQ" = "Sonance EQ";

@@ -141,6 +141,48 @@ struct ProductJourneyTrackerTests {
         }
     }
 
+    @Test func finderAndCheckoutAreConsentBoundAndCannotReportSales() async throws {
+        let (tracker, defaults, name) = try fresh()
+        defer { UserDefaults.standard.removePersistentDomain(forName: name) }
+        for step in ProductJourneyTracker.Step.allCases { tracker.observeStep(step) }
+        tracker.observeCheckout(.paywallShown)
+        #expect(tracker.pendingCount == 0)
+        tracker.setConsent(true)
+        tracker.observeSession()
+        tracker.observeStep(.finderOpened)
+        tracker.observeStep(.noResults)
+        tracker.observeStep(.resultsFound)
+        tracker.observeStep(.applyRequested)
+        tracker.observeStep(.headphonePaywall)
+        tracker.observeCheckout(.paywallShown)
+        tracker.observeCheckout(.purchaseStarted)
+        tracker.observeCheckout(.purchaseCancelled)
+        tracker.observeCheckout(.restoreCompleted)
+        tracker.observeCheckout(.purchaseCompleted)
+        let reloaded = ProductJourneyTracker(defaults: defaults, configuration: nil)
+        reloaded.observeSession()
+        let server = try JourneyAcceptanceServer()
+        defer { server.close() }
+        await reloaded.deliverToLocalAcceptanceServer(try await server.endpoint(), token: server.token)
+        let body = try server.body()
+        let batch = try #require(body["batch"] as? [[String: Any]])
+        let names = batch.compactMap { $0["event"] as? String }
+        #expect(names == ["first_consented_session", "eq_finderOpened", "eq_noResults",
+                          "eq_resultsFound", "eq_applyRequested", "eq_headphonePaywall",
+                          "eq_paywallShown", "eq_checkoutStarted", "eq_checkoutCancelled",
+                          "eq_restoreSucceeded", "eq_checkoutCallback", "return_session"])
+        #expect(reloaded.pendingCount == 0)
+        for item in batch {
+            let props = try #require(item["properties"] as? [String: Any])
+            #expect(props["revenue_verified"] as? Bool == false)
+            #expect(props["store_transaction_key"] == nil)
+            #expect(props["query"] == nil && props["model"] == nil && props["device_name"] == nil)
+        }
+        reloaded.setConsent(false)
+        reloaded.observeStep(.finderOpened)
+        #expect(reloaded.pendingCount == 0)
+    }
+
     @Test func actualHTTPRejectionAndRedirectPreserveUnsentQueue() async throws {
         let server = try JourneyAcceptanceServer(); defer { server.close() }
         let (tracker, _, name) = try fresh()

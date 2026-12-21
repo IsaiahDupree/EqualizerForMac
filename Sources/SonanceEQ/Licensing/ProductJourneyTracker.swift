@@ -50,6 +50,15 @@ final class ProductJourneyTracker {
         }
     }
 
+    // Closed vocabulary. No model, free text, audio, device or error strings.
+    enum Step: String, CaseIterable {
+        case startRequested, startAttempted, permissionDenied, permissionTimeout, routeFailed
+        case presetDuringFlow, finderOpened, resultsFound, noResults
+        case applyRequested, headphonePaywall, correctionApplied
+        case paywallShown, checkoutStarted, checkoutCancelled, checkoutFailed, checkoutCallback
+        case restoreStarted, restoreSucceeded, restoreEmpty, restoreFailed
+    }
+
     struct Event: Codable, Equatable {
         let id: UUID
         let subject: UUID
@@ -57,6 +66,8 @@ final class ProductJourneyTracker {
         let kind: String
         let handoff: Handoff?
         let transaction: StorePurchaseEvidence?
+        var build: String? = nil
+        var version: String? = nil
 
         var wire: [String: Any] {
             var properties: [String: Any] = [
@@ -71,6 +82,8 @@ final class ProductJourneyTracker {
             #else
             properties["is_test"] = false
             #endif
+            if let build { properties["app_build"] = build }
+            if let version { properties["app_version"] = version }
             if kind == "onboarding_step" { properties["step"] = "valid_audio_route_callbacks" }
             if let handoff {
                 // Keep proposed URL identities out of the canonical cie_* namespace.
@@ -100,6 +113,7 @@ final class ProductJourneyTracker {
         var queue: [Event] = []
         var recordedTransactions: Set<String> = []
         var observedRoute = false
+        var sessionObserved: Bool?
         var handoff: Handoff?
         var discardedEvents = 0
     }
@@ -131,7 +145,32 @@ final class ProductJourneyTracker {
         else { state = nil; defaults.removeObject(forKey: Self.key); delivery = .disabled }
     }
 
-    func observeSession() { append(kind: "return_session") }
+    func observeSession() {
+        guard let current = state else { return }
+        state?.sessionObserved = true
+        append(kind: current.sessionObserved == true ? "return_session" : "first_consented_session")
+    }
+
+    func observeStep(_ step: Step) {
+        guard optedIn else { return }
+        append(kind: "eq_" + step.rawValue)
+    }
+
+    func observeCheckout(_ event: PurchaseEvent) {
+        switch event {
+        case .paywallShown: observeStep(.paywallShown)
+        case .purchaseStarted: observeStep(.checkoutStarted)
+        case .purchaseCancelled: observeStep(.checkoutCancelled)
+        case .purchaseFailed: observeStep(.checkoutFailed)
+        case .purchaseCompleted: observeStep(.checkoutCallback)
+        case .restoreStarted: observeStep(.restoreStarted)
+        case .restoreCompleted: observeStep(.restoreSucceeded)
+        case .restoreNoEntitlement: observeStep(.restoreEmpty)
+        case .restoreFailed: observeStep(.restoreFailed)
+        default: return
+        }
+        Task { [weak self] in await self?.flush() }
+    }
 
     func observeAudioFlow(_ flowing: Bool) {
         guard flowing, state != nil, state?.observedRoute == false else { return }
@@ -168,7 +207,9 @@ final class ProductJourneyTracker {
     private func append(kind: String, occurredAt: Date = Date(), transaction: StorePurchaseEvidence? = nil) {
         guard let current = state else { return }
         state?.queue.append(Event(id: UUID(), subject: current.subject, occurredAt: occurredAt,
-                                  kind: kind, handoff: current.handoff, transaction: transaction))
+                                  kind: kind, handoff: current.handoff, transaction: transaction,
+                                  build: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
+                                  version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String))
         if let count = state?.queue.count, count > 100 {
             state?.queue.removeFirst(count - 100); state?.discardedEvents += count - 100
         }

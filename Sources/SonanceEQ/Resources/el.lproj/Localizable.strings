@@ -19,6 +19,8 @@
 "App Mixer" = "Μίκτης εφαρμογών";
 "App icon" = "Εικονίδιο εφαρμογής";
 "Apple Lossless" = "Apple Lossless";
+"Apply" = "Εφαρμογή";
+"Apply with Pro" = "Εφαρμογή με Pro";
 "Audio Capture permission is required to equalize system audio." = "Απαιτείται άδεια καταγραφής ήχου για ισοστάθμιση του ήχου συστήματος.";
 "Audio Capture permission request timed out. Check the permission in System Settings, then try again." = "Το αίτημα άδειας καταγραφής ήχου έληξε. Ελέγξτε την άδεια στις Ρυθμίσεις συστήματος και δοκιμάστε ξανά.";
 "Audio Capture permission was denied." = "Η άδεια καταγραφής ήχου απορρίφθηκε.";
@@ -159,6 +161,7 @@
 "Save EQ for this output" = "Αποθήκευση EQ για αυτή την έξοδο";
 "Saved where you choose · stays on your Mac" = "Αποθήκευση όπου επιλέξετε · παραμένει στο Mac σας";
 "Search e.g. HD 600, AirPods, Moondrop…" = "Αναζήτηση: HD 600, AirPods, Moondrop…";
+"Search for free. Applying a correction requires Pro." = "Δωρεάν αναζήτηση. Η εφαρμογή διόρθωσης απαιτεί Pro.";
 "Share usage metrics" = "Κοινοποίηση δεδομένων χρήσης";
 "Side" = "Πλευρές";
 "Sonance EQ" = "Sonance EQ";

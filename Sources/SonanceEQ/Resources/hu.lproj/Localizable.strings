@@ -19,6 +19,8 @@
 "App Mixer" = "Alkalmazáskeverő";
 "App icon" = "Alkalmazásikon";
 "Apple Lossless" = "Apple Lossless";
+"Apply" = "Alkalmazás";
+"Apply with Pro" = "Alkalmazás Pro verzióval";
 "Audio Capture permission is required to equalize system audio." = "A rendszerhang szabályozásához hangrögzítési engedély szükséges.";
 "Audio Capture permission request timed out. Check the permission in System Settings, then try again." = "Lejárt a hangrögzítési engedélykérés. Ellenőrizze az engedélyt a Rendszerbeállításokban, majd próbálja újra.";
 "Audio Capture permission was denied." = "A hangrögzítési engedélyt megtagadták.";
@@ -159,6 +161,7 @@
 "Save EQ for this output" = "EQ mentése ehhez a kimenethez";
 "Saved where you choose · stays on your Mac" = "A választott helyre mentve · a Macen marad";
 "Search e.g. HD 600, AirPods, Moondrop…" = "Keresés: HD 600, AirPods, Moondrop…";
+"Search for free. Applying a correction requires Pro." = "A keresés ingyenes. A korrekció alkalmazásához Pro szükséges.";
 "Share usage metrics" = "Használati adatok megosztása";
 "Side" = "Oldal";
 "Sonance EQ" = "Sonance EQ";

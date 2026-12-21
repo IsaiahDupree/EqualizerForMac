@@ -33,8 +33,9 @@ final class AppState {
             Task { [weak journey] in await journey?.flush() }
         }
         license.tracker.onRecordedEvent = { [weak self] entry in
-            guard let self, self.journey.optedIn, entry.store == "revenueCat",
-                  entry.event == .purchaseCompleted || entry.event == .restoreCompleted else { return }
+            guard let self, self.journey.optedIn, entry.store == "revenueCat" else { return }
+            self.journey.observeCheckout(entry.event)
+            guard entry.event == .purchaseCompleted || entry.event == .restoreCompleted else { return }
             Task { [weak self] in await self?.license.tracker.refreshStorePurchases() }
         }
         license.onProChange = { [weak self] in
@@ -155,6 +156,7 @@ final class AppState {
         errorMessage = nil
         permissionRecoverySuggested = false
         startGeneration &+= 1
+        journey.observeStep(.startRequested)
         switch permission.status {
         case .authorized:
             reallyStart()
@@ -166,6 +168,7 @@ final class AppState {
             let deadline = DispatchWorkItem { [weak self] in
                 guard let self, self.startGeneration == expectedGeneration,
                       self.permissionRequestInFlight, self.isRunning else { return }
+                self.journey.observeStep(.permissionTimeout)
                 self.stop()
                 self.permissionRecoverySuggested = true
                 self.errorMessage = EQText.string("Audio Capture permission request timed out. Check the permission in System Settings, then try again.")
@@ -182,11 +185,13 @@ final class AppState {
                 self.isRunning = false
                 if granted { self.reallyStart() }
                 else {
+                    self.journey.observeStep(.permissionDenied)
                     self.permissionRecoverySuggested = true
                     self.errorMessage = EQText.string("Audio Capture permission was denied.")
                 }
             }
         case .denied:
+            journey.observeStep(.permissionDenied)
             permissionRecoverySuggested = true
             errorMessage = EQText.string("Enable Audio Capture for Sonance EQ in System Settings → Privacy & Security.")
         }
@@ -195,6 +200,7 @@ final class AppState {
     private func reallyStart() {
         guard !isRunning else { return }   // two pending permission grants may both return
         pushSettings()
+        journey.observeStep(.startAttempted)
         let tap = self.tap ?? SystemAudioTap(eq: eq)
         self.tap = tap
         audioFlowing = false
@@ -219,6 +225,7 @@ final class AppState {
                 self.pushSettings()
             case let .failure(error):
                 guard !tap.isRunning else { return }
+                self.journey.observeStep(.routeFailed)
                 self.isRunning = false
                 self.permissionRecoverySuggested = (error as? CoreAudioError)?.suggestsAudioCapturePermissionRecovery ?? false
                 self.errorMessage = error.localizedDescription
@@ -235,6 +242,7 @@ final class AppState {
         } catch {
             permissionRecoverySuggested = (error as? CoreAudioError)?.suggestsAudioCapturePermissionRecovery ?? false
             self.errorMessage = error.localizedDescription
+            journey.observeStep(.routeFailed)
             log.error("Start failed: \(error.localizedDescription, privacy: .public)")
         }
     }
@@ -387,14 +395,18 @@ final class AppState {
     }
 
     /// Load an AutoEq headphone correction: its parametric bands + its safety preamp.
-    func applyAutoEq(_ preset: AutoEqPreset) {
+    @discardableResult
+    func applyAutoEq(_ preset: AutoEqPreset) -> Bool {
+        guard license.canUse(.autoEqLibrary) else { return false }
         let newBands = preset.bands()
-        guard !newBands.isEmpty else { return }
+        guard !newBands.isEmpty else { return false }
         bands = newBands
         preampDb = preset.preampDb
         activePresetName = preset.displayName
         pushSettings()
+        journey.observeStep(.correctionApplied)
         review.positiveAction()
+        return true
     }
 
     /// Reset the chain currently being edited to flat.

@@ -69,8 +69,15 @@ enum StorePurchaseEvidenceReader {
                 continue
             }
             guard transaction.productID == LicenseConfig.proProductID,
-                  transaction.productType == .nonConsumable,
-                  transaction.appBundleID == "com.isaiahdupree.SonanceEQ" else { continue }
+                  transaction.productType == .nonConsumable else { continue }
+            #if SONANCE_ISOLATED_STOREKIT
+            // An isolated Xcode test host must never accept production or sandbox records.
+            guard transaction.environment == .xcode,
+                  transaction.appBundleID == Bundle.main.bundleIdentifier,
+                  transaction.appBundleID == "com.isaiahdupree.SonanceEQ.StoreKitGate20261221" else { continue }
+            #else
+            guard transaction.appBundleID == "com.isaiahdupree.SonanceEQ" else { continue }
+            #endif
             let environment: String
             switch transaction.environment {
             case .production: environment = "production"
