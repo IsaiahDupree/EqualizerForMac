@@ -18,6 +18,32 @@ struct PresetBrowserView: View {
     private let store = PresetStore.shared
 
     var body: some View {
+        // Keep just one AppKit sheet. A second sheet can hold Apple's purchase
+        // confirmation in the presentation queue until the customer taps Not now.
+        NavigationStack {
+            browser
+                .navigationDestination(isPresented: $showingPaywall) {
+                    ProPaywallSheet(app: app, headphone: pending)
+                }
+        }
+        .frame(width: 460, height: 540)
+        .onAppear {
+            refresh()
+            app.journey.observeStep(.finderOpened)
+        }
+        .task(id: searchText) {
+            // Count stable result states only. The query and the preset never leave this view.
+            guard !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                lastObservedMatch = nil
+                return
+            }
+            do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+            recordResult()
+        }
+        .onDisappear { Task { await app.journey.flush() } }
+    }
+
+    private var browser: some View {
         VStack(spacing: 0) {
             header
             Divider()
@@ -42,22 +68,6 @@ struct PresetBrowserView: View {
             Divider()
             opraCredit
         }
-        .frame(width: 460, height: 540)
-        .onAppear {
-            refresh()
-            app.journey.observeStep(.finderOpened)
-        }
-        .task(id: searchText) {
-            // Count stable result states only. The query and the preset never leave this view.
-            guard !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                lastObservedMatch = nil
-                return
-            }
-            do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
-            recordResult()
-        }
-        .onDisappear { Task { await app.journey.flush() } }
-        .sheet(isPresented: $showingPaywall) { ProPaywallSheet(app: app, headphone: pending) }
     }
 
     // MARK: Header

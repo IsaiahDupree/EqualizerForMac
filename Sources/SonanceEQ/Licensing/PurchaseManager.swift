@@ -88,7 +88,14 @@ final class PurchaseManager {
         }
         store = .revenueCat
         Purchases.logLevel = .warn
-        Purchases.configure(withAPIKey: LicenseConfig.revenueCatPublicAPIKey)
+        // An anonymous identity is only a lookup key. Never persist Pro access.
+        let identity = PurchaseIdentityStore()
+        let sdk = Purchases.configure(withAPIKey: LicenseConfig.revenueCatPublicAPIKey,
+                                      appUserID: identity.load())
+        if sdk.isAnonymous {
+            do { try identity.remember(sdk.appUserID) }
+            catch { log.error("Could not retain the anonymous purchase identity. Restore may be needed.") }
+        }
         isConfigured = true
         tracker.record(.configured, store: storeName)
         // Listen for every entitlement change RevenueCat surfaces — app-initiated or not (renewals,

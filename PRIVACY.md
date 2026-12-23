@@ -8,7 +8,7 @@ Sonance EQ processes audio on your Mac. Audio Capture permission lets the app pr
 
 ## Purchases
 
-Apple processes payment for the one-time Pro unlock. RevenueCat helps determine which features you can use and restore. Purchase processing is separate from optional usage metrics. The app keeps local diagnostic records of actions and may read verified StoreKit history. Local purchase evidence uses a hashed transaction key, product ID, dates, ownership, store environment and revocation information. A restored entitlement is not a new sale.
+Apple processes payment for the one-time Pro unlock. RevenueCat helps determine which features you can use and restore. Purchase processing is separate from optional usage metrics. The app keeps local diagnostic records of actions and may read verified StoreKit history. Local purchase evidence uses a hashed transaction key, product ID, dates, ownership, store environment and revocation information. A restored entitlement is not a new sale. Sonance EQ keeps RevenueCat’s anonymous customer identifier in private Application Support storage so it can check access again after a restart. This file contains no receipt or unlock flag and is separate from optional usage metrics.
 
 ## Optional usage metrics in a configured build
 
