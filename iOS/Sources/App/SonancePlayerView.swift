@@ -16,6 +16,8 @@ private struct EqualizerView: View {
     @State private var showingGuide = false
     @State private var workspace = AudioWorkspace.equalizer
     @State private var floatingCurve = FloatingCurve()
+    @AppStorage("player.visualizer.enabled") private var showsVisualizer = false
+    @AppStorage("player.visualizer.style") private var visualizerStyle = PlayerVisualizerStyle.spectrum
 #if DEBUG
     @State private var didCheckPlaybackFixture = false
 #endif
@@ -32,7 +34,7 @@ private struct EqualizerView: View {
                         .padding(.vertical, 4)
                     ScrollView {
                         VStack(alignment: .leading, spacing: 12) {
-                            PlayerEQStatus(session: session)
+                            PlayerEQStatus(session: session).id("playerTop")
                             if workspace == .live {
                                 Button("Back to equalizer", systemImage: "chevron.left") { workspace = .equalizer }
                                     .frame(minHeight: 44)
@@ -125,6 +127,9 @@ private struct EqualizerView: View {
 
     @ViewBuilder private var editor: some View {
         QuickPicks(session: session) { showingPresets = true }
+        if showsVisualizer {
+            PlayerVisualizer(style: visualizerStyle, player: player)
+        }
         if session.playingReference {
             Button("Listening to A · Return to edits", systemImage: "arrow.uturn.backward") {
                 session.auditionReference(false)
@@ -177,6 +182,30 @@ private struct EqualizerView: View {
     private func moreMenu(_ scroll: ScrollViewProxy) -> some View {
         Menu {
             if workspace == .equalizer {
+                Menu {
+                    Toggle("Show visualizer", isOn: Binding(get: { showsVisualizer }, set: { enabled in
+                        showsVisualizer = enabled
+                        if enabled { scroll.scrollTo("playerTop", anchor: .top) }
+                    }))
+                    Divider()
+                    ForEach(PlayerVisualizerStyle.allCases, id: \.self) { choice in
+                        Button {
+                            visualizerStyle = choice
+                            showsVisualizer = true
+                            scroll.scrollTo("playerTop", anchor: .top)
+                        } label: {
+                            if showsVisualizer && visualizerStyle == choice {
+                                Label(choice.title, systemImage: "checkmark")
+                            } else {
+                                Text(choice.title)
+                            }
+                        }
+                        .accessibilityAddTraits(showsVisualizer && visualizerStyle == choice ? .isSelected : [])
+                    }
+                } label: {
+                    Label("Visualizers", systemImage: "chart.bar.xaxis")
+                    Text(showsVisualizer ? visualizerStyle.title : "Off")
+                }
                 Button("Live levels", systemImage: "waveform") { workspace = .live }
                     .accessibilityIdentifier("liveLevels")
                 Button("A/B Compare", systemImage: "circle.lefthalf.filled") { showingComparison = true }
@@ -245,6 +274,9 @@ private struct ListeningGuideView: View {
                     Label("Tap Open Audio and choose a mono or stereo file from Files.", systemImage: "1.circle")
                     Label("Tap Play, choose Flat, Bass Boost or Vocal, then drag a point to tune.", systemImage: "2.circle")
                     Label("EQ on means this file is being processed. Switch EQ off to compare. Choosing a preset turns it back on.", systemImage: "3.circle")
+                }
+                Section("See the sound") {
+                    Text("In More → Visualizers, pick Spectrum, Waveform or Output levels. Show visualizer hides or restores the last choice. More → Live levels opens all three with render timing.")
                 }
                 Section("Listen to speech") {
                     Text("Open Presets to search everyday and speech curves. For headphone profiles, choose More → Headphones.")

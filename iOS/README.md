@@ -112,6 +112,19 @@ Open **More → A/B Compare** and use **Set A** to capture a reference before tu
 auditions the captured sound, and **B · Edited** returns to the working curve.
 The app keeps the working curve when auditioning A.
 
+### Player visualizers
+
+On the equalizer, open **More → Visualizers** and choose **Spectrum**,
+**Waveform** or **Output levels**. A choice immediately shows one compact
+visualizer between Quick Picks and the editable curve. The player reads the
+file's output after processing. Switching views leaves the EQ switch, filter
+settings and playback position alone.
+
+Use **Show visualizer** in that menu to hide the panel or restore the last
+style. The panel starts hidden on first use. The player remembers both settings
+across launches. Readings clear while paused or waiting for audio. The choice
+applies to the in-player panel. Picture in Picture keeps its existing views.
+
 Open **More → Live levels** to see the spectrum, waveform, and output levels after
 the EQ. Stereo audio shows meters for both channels. The Live view also reports
 the EQ effect's worst measured render time and buffer deadline overruns. These

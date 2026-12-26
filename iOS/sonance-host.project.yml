@@ -644,6 +644,7 @@ targets:
     sources:
       - path: Tests/UI
       - path: ../../HostUITests
+      - path: ../../UITests/PlayerVisualizerTests.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.SonanceEQ.iOSPrototype.HostUITests

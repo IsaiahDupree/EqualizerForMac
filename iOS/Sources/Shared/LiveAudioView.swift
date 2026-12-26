@@ -118,11 +118,21 @@ struct LiveAudioView: View {
                 Spacer()
                 Text("Peak dBFS").font(.caption).foregroundStyle(.secondary)
             }
-            level(frame?.right == nil ? "M" : "L", channel: frame?.left)
-            if let right = frame?.right { level("R", channel: right) }
+            OutputLevelMeters(frame: frame)
         }
         .padding(14)
         .background(.background, in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+struct OutputLevelMeters: View {
+    let frame: AudioAnalysisFrame?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            level(frame?.right == nil ? "M" : "L", channel: frame?.left)
+            if let right = frame?.right { level("R", channel: right) }
+        }
     }
 
     private func level(_ channelLabel: String, channel: AudioAnalysisFrame.Channel?) -> some View {
@@ -162,22 +172,27 @@ struct LiveAudioView: View {
 
 struct AudioSpectrumView: View {
     let frame: AudioAnalysisFrame?
+    var compact = false
 
     var body: some View {
         Canvas { context, size in
-            let plot = CGRect(x: 36, y: 12, width: max(1, size.width - 53), height: max(1, size.height - 37))
+            let plot = compact
+                ? CGRect(x: 12, y: 4, width: max(1, size.width - 24), height: max(1, size.height - 14))
+                : CGRect(x: 36, y: 12, width: max(1, size.width - 53), height: max(1, size.height - 37))
             let upper = frame?.highestFrequency ?? 20_000
             func y(_ db: Double) -> Double { plot.maxY - plot.height * min(max((db + 84) / 84, 0), 1) }
-            for db in [0.0, -24, -48, -72] {
-                let vertical = y(db)
-                rule(in: context, from: CGPoint(x: plot.minX, y: vertical), to: CGPoint(x: plot.maxX, y: vertical))
-                context.draw(axis("\(Int(db))"), at: CGPoint(x: plot.minX - 7, y: vertical), anchor: .trailing)
-            }
-            for (frequency, label) in [(50.0, "50"), (200, "200"), (1_000, "1k"), (5_000, "5k"), (16_000, "16k")]
-                where frequency <= upper {
-                let horizontal = plot.minX + plot.width * log(frequency / 20) / log(upper / 20)
-                rule(in: context, from: CGPoint(x: horizontal, y: plot.minY), to: CGPoint(x: horizontal, y: plot.maxY))
-                context.draw(axis(label), at: CGPoint(x: horizontal, y: plot.maxY + 12))
+            if !compact {
+                for db in [0.0, -24, -48, -72] {
+                    let vertical = y(db)
+                    rule(in: context, from: CGPoint(x: plot.minX, y: vertical), to: CGPoint(x: plot.maxX, y: vertical))
+                    context.draw(axis("\(Int(db))"), at: CGPoint(x: plot.minX - 7, y: vertical), anchor: .trailing)
+                }
+                for (frequency, label) in [(50.0, "50"), (200, "200"), (1_000, "1k"), (5_000, "5k"), (16_000, "16k")]
+                    where frequency <= upper {
+                    let horizontal = plot.minX + plot.width * log(frequency / 20) / log(upper / 20)
+                    rule(in: context, from: CGPoint(x: horizontal, y: plot.minY), to: CGPoint(x: horizontal, y: plot.maxY))
+                    context.draw(axis(label), at: CGPoint(x: horizontal, y: plot.maxY + 12))
+                }
             }
             if let bars = frame?.spectrum, !bars.isEmpty {
                 let width = plot.width / Double(bars.count)
@@ -235,7 +250,7 @@ struct AudioWaveformView: View {
     }
 }
 
-private let analyzerBackground = Color(red: 0.06, green: 0.10, blue: 0.18)
+let analyzerBackground = Color(red: 0.06, green: 0.10, blue: 0.18)
 
 private func rule(in context: GraphicsContext, from: CGPoint, to: CGPoint) {
     let path = Path {
