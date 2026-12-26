@@ -781,9 +781,7 @@ if "@Published var routeChangeBurst = false" not in source or 'routeChangeHistor
     raise SystemExit(f"Expected route flap detector missing: {audio_io}")
 audio_io.write_text(source)
 
-# The host app is the combined product: expose the original Sonance player and
-# the EffectDeck chain as sibling tabs. Keep the source project's screenshot
-# probe path intact for its UI investigations.
+# Keep the player mounted when Effects takes over audio. Preserve the probe path.
 host_app = root / "Sources/EffeTuneLive/EffeTuneLiveApp.swift"
 source = host_app.read_text()
 if "import SonanceEQPlayer" not in source:
@@ -798,64 +796,48 @@ old_root = (
     '                    PipelineView()\n'
     '                }\n'
     '            }')
-new_root = (
-    '            if ETScreenshotSeed.probe {\n'
-    '                // -ETProbe 1 のときは並べ替えの切り分け用の画面\n'
-    '                // （ReorderProbeView.swift の頭）。\n'
-    '                ETReorderProbeView()\n'
-    '            } else {\n'
-    '                SonanceAccessGate { access, onUpgrade in\n'
-    '                    TabView(selection: $selectedTab) {\n'
-    '                    SonancePlayerView(showProUpgrade: !access.hasPro, onUpgrade: onUpgrade)\n'
-    '                        .tabItem { Label("Sonance EQ", systemImage: "slider.horizontal.3") }\n'
-    '                        .tag("player")\n'
-    '                    PipelineView(openLocalPlayer: { selectedTab = "player" })\n'
-    '                        .tabItem { Label("Effects", systemImage: "point.3.connected.trianglepath.dotted") }\n'
-    '                        .tag("effects")\n'
-    '                    }\n'
-    '                }\n'
-    '            }')
+new_root = """            if ETScreenshotSeed.probe {
+                ETReorderProbeView()
+            } else {
+                SonanceAccessGate { access, onUpgrade in
+                    SonancePlayerView(showProUpgrade: !access.hasPro, onUpgrade: onUpgrade, openEffects: {
+                        SonancePlayerView.pauseForEffects()
+                        AudioIO.shared.setSonancePlayerActive(false)
+                        showingEffects = true
+                    })
+                    .fullScreenCover(isPresented: $showingEffects, onDismiss: {
+                        AudioIO.shared.setSonancePlayerActive(true)
+                    }) {
+                        VStack(spacing: 0) {
+                            Button {
+                                showingEffects = false
+                            } label: {
+                                Label("Back to player", systemImage: "chevron.left")
+                                    .frame(minHeight: 44)
+                            }
+                            .accessibilityIdentifier("backToPlayer")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal)
+                            PipelineView(openLocalPlayer: { showingEffects = false })
+                        }
+                    }
+                }
+            }"""
 if old_root in source:
     source = source.replace(old_root, new_root, 1)
-if '@State private var selectedTab = "player"' not in source:
-    source = source.replace(
-        '    @UIApplicationDelegateAdaptor(ETAppDelegate.self) private var appDelegate\n',
-        '    @UIApplicationDelegateAdaptor(ETAppDelegate.self) private var appDelegate\n'
-        '    @State private var selectedTab = "player"\n', 1)
-if 'TabView(selection: $selectedTab)' not in source:
-    source = source.replace('                TabView {\n', '                TabView(selection: $selectedTab) {\n', 1)
-    source = source.replace(
-        '                        .tabItem { Label("Sonance EQ", systemImage: "slider.horizontal.3") }\n'
-        '                    PipelineView()\n',
-        '                        .tabItem { Label("Sonance EQ", systemImage: "slider.horizontal.3") }\n'
-        '                        .tag("player")\n'
-        '                    PipelineView(openLocalPlayer: { selectedTab = "player" })\n', 1)
-    source = source.replace(
-        '                        .tabItem { Label("Effects", systemImage: "point.3.connected.trianglepath.dotted") }\n',
-        '                        .tabItem { Label("Effects", systemImage: "point.3.connected.trianglepath.dotted") }\n'
-        '                        .tag("effects")\n', 1)
-if 'SonanceAccessGate { access, onUpgrade in' not in source:
-    source = source.replace(
-        '                TabView(selection: $selectedTab) {\n',
-        '                SonanceAccessGate { access, onUpgrade in\n'
-        '                    TabView(selection: $selectedTab) {\n', 1)
-    source = source.replace(
-        '                    SonancePlayerView()\n',
-        '                    SonancePlayerView(showProUpgrade: !access.hasPro, onUpgrade: onUpgrade)\n', 1)
-    source = source.replace(
-        '                        .tag("effects")\n                }\n',
-        '                        .tag("effects")\n                    }\n                }\n', 1)
-if '.onChange(of: selectedTab)' not in source:
-    source = source.replace(
-        '                        .tag("effects")\n                    }\n',
-        '                        .tag("effects")\n                    }\n'
-        '                    .onChange(of: selectedTab) { _, tab in\n'
-        '                        if tab == "effects" { SonancePlayerView.pauseForEffects() }\n'
-        '                        AudioIO.shared.setSonancePlayerActive(tab == "player")\n'
-        '                    }\n', 1)
-if "import SonanceEQPlayer" not in source or "SonancePlayerView()" not in source or "PipelineView(openLocalPlayer:" not in source:
-    if "import SonanceEQPlayer" not in source or "SonancePlayerView(showProUpgrade:" not in source or "PipelineView(openLocalPlayer:" not in source:
-        raise SystemExit(f"Could not generate the combined Sonance and EffectDeck root: {host_app}")
+elif 'TabView(selection: $selectedTab)' in source:
+    # Also upgrade previously generated, tab-based working trees.
+    start = source.index('            if ETScreenshotSeed.probe {')
+    end = source.index('\n        }\n    }\n}', start)
+    source = source[:start] + new_root + source[end:]
+state = '    @State private var showingEffects = false'
+delegate = '    @UIApplicationDelegateAdaptor(ETAppDelegate.self) private var appDelegate'
+source = source.replace('    @State private var selectedTab = "player"', state, 1)
+if state not in source:
+    source = source.replace(delegate, delegate + '\n' + state, 1)
+if ("import SonanceEQPlayer" not in source or new_root not in source
+        or source.count(state) != 1 or "selectedTab" in source):
+    raise SystemExit(f"Could not generate the combined Sonance and EffectDeck root: {host_app}")
 host_app.write_text(source)
 
 # The legacy picker route is still labeled EffectDeck on devices that already

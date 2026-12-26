@@ -6,6 +6,11 @@ struct PresetLibraryView: View {
     let session: EqualizerSession
     @Environment(\.dismiss) private var dismiss
 
+    @State private var search = ""
+    private func matches(_ name: String) -> Bool {
+        search.isEmpty || name.localizedCaseInsensitiveContains(search)
+    }
+
     @State private var naming = false
     @State private var renaming: UUID?
     @State private var name = ""
@@ -20,39 +25,71 @@ struct PresetLibraryView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
+                if search.isEmpty {
                     Button("Save Current EQ", systemImage: "bookmark") { promptForName() }
                         .accessibilityIdentifier("saveCurrentPreset")
-                    Button("Import Presets", systemImage: "square.and.arrow.down") { importingFiles = true }
-                        .disabled(readingFiles)
-                    Button("Export Library", systemImage: "square.and.arrow.up") {
-                        export(PresetCollection(presets: library.entries.map(\.file)), name: "Sonance Presets")
-                    }
-                    .disabled(library.entries.isEmpty)
+                        .disabled(library.unavailable)
                 }
-                .disabled(library.unavailable)
-
                 if let message {
                     Text(message).font(.footnote).foregroundStyle(.secondary)
                 }
                 if readingFiles { ProgressView("Importing presets…") }
 
-                Section("Saved Presets") {
-                    if library.unavailable {
-                        Text(PresetError.libraryUnavailable.localizedDescription)
-                    } else if library.entries.isEmpty {
-                        Text("Save the current EQ or import a preset from Files.")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(library.entries) { entry in
-                            presetRow(entry)
+                let saved = library.entries.filter { matches($0.file.name) }
+                if library.unavailable {
+                    Text(PresetError.libraryUnavailable.localizedDescription)
+                } else if !saved.isEmpty {
+                    Section("Saved") {
+                        ForEach(saved) { entry in presetRow(entry) }
+                    }
+                }
+                Section("Built-in") {
+                    ForEach(PlayerPreset.all.filter { matches($0.id) }) { preset in
+                        Button {
+                            session.applyPreset(preset)
+                            dismiss()
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(preset.id).font(.body.weight(.medium))
+                                    if let summary = preset.summary {
+                                        Text(summary).font(.caption).foregroundStyle(.secondary)
+                                    }
+                                }
+                                Spacer()
+                                if session.displayedPreset.builtIn && session.displayedPreset.name == preset.id {
+                                    Image(systemName: "checkmark").foregroundStyle(EqualizerEditor.accent)
+                                }
+                            }
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("preset-\(preset.id)")
+                    }
+                    if !search.isEmpty && !PlayerPreset.all.contains(where: { matches($0.id) })
+                        && !library.entries.contains(where: { matches($0.file.name) }) {
+                        Text("No matching presets").foregroundStyle(.secondary)
                     }
                 }
             }
-            .navigationTitle("Preset Library")
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search presets")
+            .navigationTitle("Presets")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu("Manage presets", systemImage: "ellipsis") {
+                        Button("Import Presets", systemImage: "square.and.arrow.down") { importingFiles = true }
+                            .disabled(readingFiles)
+                        Button("Export Library", systemImage: "square.and.arrow.up") {
+                            export(PresetCollection(presets: library.entries.map(\.file)), name: "Sonance Presets")
+                        }
+                        .disabled(library.entries.isEmpty)
+                    }
+                    .disabled(library.unavailable)
+                }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
         }
         .alert(renaming == nil ? "Save Preset" : "Rename Preset", isPresented: $naming) {
             TextField("Preset name", text: $name)
@@ -90,11 +127,7 @@ struct PresetLibraryView: View {
             Button {
                 perform {
                     let settings = try MobileEQSettings(preset: entry.file)
-                    session.auditionReference(false)
-                    session.editingChanged(true)
-                    session.updateEQ { $0 = settings }
-                    session.selectBand(settings.bands.firstIndex(where: \.enabled))
-                    session.editingChanged(false)
+                    session.applyStartingSettings(settings, name: entry.file.name, savedID: entry.id)
                     dismiss()
                 }
             } label: {
@@ -108,6 +141,9 @@ struct PresetLibraryView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("savedPreset-\(entry.file.name)")
+            if session.displayedPreset.savedID == entry.id {
+                Image(systemName: "checkmark").foregroundStyle(EqualizerEditor.accent)
+            }
             Menu {
                 Button("Rename") { promptForName(entry) }
                 Button("Replace with Current EQ") { confirmation = .replace(entry) }

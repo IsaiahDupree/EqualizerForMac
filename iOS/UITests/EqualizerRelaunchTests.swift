@@ -2,18 +2,60 @@ import XCTest
 
 final class EqualizerRelaunchTests: XCTestCase {
     @MainActor
+    func testQuickPickReallyProcessesAndSearchReturnsToTheCurve() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments.append("--sonance-ui-test-playback-fixture")
+        app.launch()
+        let play = app.buttons["playAudio"]
+        XCTAssertTrue(play.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.tabBars.firstMatch.exists)
+        let status = app.switches["enableEQ"].firstMatch
+        app.buttons["quick-Flat"].tap()
+        XCTAssertTrue(status.label.hasPrefix("EQ ready"))
+        retainScreenshot("Quick Picks ready", app)
+        play.tap()
+        func waitForStatus(_ prefix: String) {
+            let expected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label BEGINSWITH %@", prefix),
+                                                     object: status)
+            XCTAssertEqual(XCTWaiter.wait(for: [expected], timeout: 10), .completed)
+        }
+        waitForStatus("EQ on")
+        status.tap()
+        waitForStatus("EQ off")
+        retainScreenshot("Quick Picks off", app)
+        app.buttons["quick-Vocal"].tap()
+        waitForStatus("EQ on")
+        XCTAssertEqual(play.label, "Pause")
+        XCTAssertTrue(app.buttons["quick-Vocal"].isSelected)
+        retainScreenshot("Quick Picks playing", app)
+        app.buttons["Presets"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        retainScreenshot("Quick Picks presets", app)
+        search.tap()
+        search.typeText("Workout")
+        app.buttons["preset-Workout"].tap()
+        XCTAssertTrue(app.staticTexts["curveTitle"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["curveTitle"].label, "Workout")
+        XCTAssertEqual(play.label, "Pause")
+        play.tap()
+        waitForStatus("EQ paused")
+        retainScreenshot("Quick Picks paused", app)
+    }
+
+    @MainActor
     func testEditorUndoAndRedoRestorePresetChanges() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launch()
-        app.buttons["Presets"].tap()
-        app.buttons["Flat"].tap()
+        app.buttons["quick-Flat"].tap()
         let preamp = app.sliders["eqPreamp"]
         reveal(preamp, in: app)
         let initial = try XCTUnwrap(preamp.value as? String)
 
-        app.buttons["Presets"].tap()
-        app.buttons["Vocal"].tap()
+        reveal(app.buttons["quick-Vocal"], in: app, down: false)
+        app.buttons["quick-Vocal"].tap()
         let undo = app.buttons["undoEQ"]
         let redo = app.buttons["redoEQ"]
         XCTAssertTrue(undo.isEnabled)
@@ -34,7 +76,7 @@ final class EqualizerRelaunchTests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        app.buttons["Presets"].tap()
+        headphones(app)
         app.buttons["Headphone Correction Library"].tap()
         let search = app.textFields["headphoneCatalogSearch"]
         XCTAssertTrue(search.waitForExistence(timeout: 5))
@@ -53,7 +95,8 @@ final class EqualizerRelaunchTests: XCTestCase {
         XCTAssertTrue(assign.isEnabled, "The simulator must expose one current output for assignment.")
         assign.tap()
 
-        app.buttons["outputCorrection"].tap()
+        headphones(app)
+        app.buttons["Output Correction"].tap()
         let correctionPreset = app.buttons["correctionPreset"]
         XCTAssertTrue(correctionPreset.waitForExistence(timeout: 5))
         XCTAssertTrue((correctionPreset.value as? String)?.localizedCaseInsensitiveContains("AirPods Pro 3") == true)
@@ -69,8 +112,7 @@ final class EqualizerRelaunchTests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launch()
-        app.buttons["Presets"].tap()
-        app.buttons["Vocal"].tap()
+        app.buttons["quick-Vocal"].tap()
         let preamp = app.sliders["eqPreamp"]
         reveal(preamp, in: app)
         preamp.adjust(toNormalizedSliderPosition: 0.3)
@@ -80,7 +122,6 @@ final class EqualizerRelaunchTests: XCTestCase {
         let presets = app.buttons["Presets"]
         reveal(presets, in: app, down: false)
         presets.tap()
-        app.buttons["Preset Library"].tap()
         app.buttons["saveCurrentPreset"].tap()
         let name = "Studio \(UUID().uuidString.prefix(5))"
         let alert = app.alerts["Save Preset"]
@@ -94,20 +135,19 @@ final class EqualizerRelaunchTests: XCTestCase {
         reveal(savedPreset, in: app, presetRow: true)
         retainScreenshot("Preset Library", app)
         app.buttons["Done"].tap()
-        presets.tap()
-        app.buttons["Flat"].tap()
+        app.buttons["quick-Flat"].tap()
 
         app.terminate()
         app.launch()
         presets.tap()
-        app.buttons["Preset Library"].tap()
         let restoredPreset = app.buttons["savedPreset-\(name)"]
         reveal(restoredPreset, in: app, presetRow: true)
         restoredPreset.tap()
         reveal(preamp, in: app)
         XCTAssertEqual(preamp.value as? String, level)
 
-        let outputCorrection = app.buttons["outputCorrection"]
+        let outputCorrection = app.buttons["Output Correction"]
+        headphones(app)
         outputCorrection.tap()
         let picker = app.buttons["correctionPreset"]
         XCTAssertTrue(picker.waitForExistence(timeout: 5))
@@ -126,6 +166,7 @@ final class EqualizerRelaunchTests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [disabledExpectation], timeout: 3), .completed)
         app.terminate()
         app.launch()
+        headphones(app)
         outputCorrection.tap()
         XCTAssertEqual(picker.value as? String, name)
         XCTAssertEqual(enabled.value as? String, "Off")
@@ -133,7 +174,6 @@ final class EqualizerRelaunchTests: XCTestCase {
         XCTAssertEqual(picker.value as? String, "Choose")
         app.buttons["Done"].tap()
         presets.tap()
-        app.buttons["Preset Library"].tap()
         let presetActions = app.buttons["Actions for \(name)"]
         revealPresetActions(presetActions, in: app)
         presetActions.tap()
@@ -147,8 +187,7 @@ final class EqualizerRelaunchTests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launch()
-        app.buttons["Presets"].tap()
-        app.buttons["Flat"].tap()
+        app.buttons["quick-Flat"].tap()
         let selector = app.buttons["eqBandSelector"]
         let add = app.buttons["addBand"]
         let remove = app.buttons["removeBand"]
@@ -177,8 +216,7 @@ final class EqualizerRelaunchTests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launch()
-        app.buttons["Presets"].tap()
-        app.buttons["Flat"].tap()
+        app.buttons["quick-Flat"].tap()
 
         let plot = app.descendants(matching: .any)["eqResponse"].firstMatch
         XCTAssertTrue(plot.isHittable)
@@ -212,8 +250,7 @@ final class EqualizerRelaunchTests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        app.buttons["Presets"].tap()
-        app.buttons["Vocal"].tap()
+        app.buttons["quick-Vocal"].tap()
         let selector = app.buttons["eqBandSelector"]
         reveal(selector, in: app)
         selector.tap()
@@ -232,7 +269,7 @@ final class EqualizerRelaunchTests: XCTestCase {
             changed[identifier] = after
         }
 
-        let bypass = app.switches["bypassEQ"]
+        let bypass = app.switches["enableEQ"].firstMatch
         reveal(bypass, in: app, down: false)
         let originalBypass = try XCTUnwrap(bypass.value as? String)
         bypass.tap()
@@ -248,8 +285,8 @@ final class EqualizerRelaunchTests: XCTestCase {
             object: bypass
         )
         XCTAssertEqual(XCTWaiter.wait(for: [restoredBypass], timeout: 5), .completed)
-        XCTAssertEqual(app.buttons["playAudio"].label, "Play")
-        XCTAssertFalse(app.buttons["playAudio"].isEnabled)
+        XCTAssertEqual(app.buttons.matching(identifier: "openAudio").count, 1)
+        XCTAssertFalse(app.buttons["playAudio"].exists)
         reveal(selector, in: app)
         XCTAssertTrue(try selectedBand(selector).hasPrefix("Band 4 · "))
         for (identifier, _) in positions {
@@ -298,27 +335,33 @@ final class EqualizerRelaunchTests: XCTestCase {
         XCTAssertTrue(playbackPosition.waitForExistence(timeout: 4))
         playbackPosition.adjust(toNormalizedSliderPosition: 0.4)
         XCTAssertTrue(playbackPosition.exists, "The playback scrubber should remain available after a seek.")
-        let workspace = app.segmentedControls["audioWorkspace"]
-        workspace.buttons["Live"].tap()
+        app.buttons["playerMore"].tap()
+        app.buttons["liveLevels"].tap()
         XCTAssertTrue(app.staticTexts["spectrumPeak"].waitForExistence(timeout: 4))
         retainScreenshot("Live Audio", app)
-        workspace.buttons["Equalizer"].tap()
+        app.buttons["backToEQ"].tap()
         app.scrollViews.firstMatch.swipeUp()
         XCTAssertTrue(transport.isHittable)
         transport.tap()
         XCTAssertEqual(transport.label, "Play")
-        XCTAssertTrue(app.buttons["stopAudio"].isHittable)
+        playbackOptions(app)
+        XCTAssertTrue(app.buttons["Stop"].isHittable)
+        dismissMenu(app)
         transport.tap()
         await fulfillment(of: [XCTNSPredicateExpectation(predicate: playing, object: transport)], timeout: 8)
 
-        let floatingCurve = app.buttons["floatingCurve"]
+        playbackOptions(app)
+        let floatingCurve = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", "Picture in Picture")).firstMatch
         if floatingCurve.exists {
             let ready = NSPredicate { _, _ in floatingCurve.isHittable && floatingCurve.isEnabled }
             await fulfillment(of: [XCTNSPredicateExpectation(predicate: ready, object: nil)], timeout: 5)
             floatingCurve.tap()
+            playbackOptions(app)
             let opened = NSPredicate(format: "label == %@", "Close Picture in Picture")
             await fulfillment(of: [XCTNSPredicateExpectation(predicate: opened, object: floatingCurve)], timeout: 8)
             floatingCurve.tap()
+        } else {
+            dismissMenu(app)
         }
 
         XCUIDevice.shared.press(.home)
@@ -330,8 +373,25 @@ final class EqualizerRelaunchTests: XCTestCase {
         app.terminate()
         app.launchArguments = []
         app.launch()
-        XCTAssertEqual(transport.label, "Play")
-        XCTAssertFalse(transport.isEnabled)
+        XCTAssertTrue(openAudio.waitForExistence(timeout: 8))
+        XCTAssertFalse(transport.exists)
+    }
+
+    @MainActor
+    private func headphones(_ app: XCUIApplication) {
+        app.buttons["playerMore"].tap()
+        app.buttons["Headphones"].tap()
+    }
+
+    @MainActor
+    private func playbackOptions(_ app: XCUIApplication) {
+        app.buttons["playerMore"].tap()
+        app.buttons["Playback options"].tap()
+    }
+
+    @MainActor
+    private func dismissMenu(_ app: XCUIApplication) {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.85)).tap()
     }
 
     @MainActor
@@ -350,8 +410,8 @@ final class EqualizerRelaunchTests: XCTestCase {
             if presetRow {
                 return item.frame.minY > app.navigationBars.firstMatch.frame.maxY
             }
-            let abovePlayer = item.frame.maxY < app.buttons["playAudio"].frame.minY - 10
-            return abovePlayer && item.frame.minY > app.navigationBars.firstMatch.frame.maxY
+            let abovePlayer = item.frame.maxY < app.buttons["openAudio"].frame.minY - 8
+            return abovePlayer && item.frame.minY > app.buttons["playerMore"].frame.maxY
         }
         let list = app.collectionViews.firstMatch
         var attempts = 0

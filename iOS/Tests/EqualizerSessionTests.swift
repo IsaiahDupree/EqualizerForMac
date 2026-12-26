@@ -2,6 +2,75 @@ import XCTest
 @testable import SonanceEQiOS
 
 final class EqualizerSessionTests: XCTestCase {
+    func testQuickPicksReuseAllOriginalPresets() {
+        XCTAssertEqual(PlayerPreset.shortcuts.map(\.id), ["Flat", "Bass Boost", "Vocal"])
+        XCTAssertEqual(PlayerPreset.all.count, 12)
+        XCTAssertEqual(Set(PlayerPreset.all.map(\.id)).count, 12)
+        for preset in PlayerPreset.all {
+            let settings = preset.settings(sampleRate: 48_000)
+            XCTAssertTrue(settings.isValid, preset.id)
+            XCTAssertFalse(settings.bypassed, preset.id)
+        }
+        XCTAssertEqual(PlayerPreset.shortcuts.last?.settings(sampleRate: 48_000).bands.map(\.gain),
+                       Presets.vocal.map(\.gain))
+    }
+
+    @MainActor
+    func testQuickPickEnablesMainEQLeavesCorrectionAndUndoesInOneStep() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = EqualizerStore(file: directory.appending(path: "session.json"), legacyDefaults: .standard)
+        var old = EqualizerSnapshot()
+        old.settings.bands[0].id = UUID()
+        try store.save(old)
+        let session = EqualizerSession(store: store)
+        XCTAssertEqual(session.displayedPreset.name, "Flat")
+        let output = PlaybackOutput(id: "headphones", name: "Headphones")
+        let correction = try OutputCorrection(name: "Headphones", settings: MobileEQSettings(preamp: -3))
+        XCTAssertTrue(session.setCorrection(correction, for: output))
+        session.setEQBypass(true)
+        let before = session.snapshot
+        session.captureReference()
+        session.auditionReference(true)
+        let vocal = try XCTUnwrap(PlayerPreset.shortcuts.first { $0.id == "Vocal" })
+        session.applyPreset(vocal)
+        let applied = session.snapshot
+        XCTAssertEqual(applied.selectedBand, 5)
+        XCTAssertFalse(session.playingReference)
+        XCTAssertFalse(session.player.settings.bypassed)
+        XCTAssertEqual(session.player.settings, applied.settings)
+        XCTAssertEqual(session.correction(for: output), correction)
+        XCTAssertEqual(session.displayedPreset, PlayerPresetLabel(name: "Vocal", builtIn: true))
+        session.undo()
+        XCTAssertEqual(session.snapshot, before)
+        XCTAssertTrue(session.player.settings.bypassed)
+        session.redo()
+        XCTAssertEqual(session.snapshot, applied)
+        session.editingChanged(true)
+        session.updateEQ { $0.bands[0].gain = 1 }
+        session.updateEQ { $0.bands[0].gain = 2 }
+        session.editingChanged(false)
+        XCTAssertTrue(session.displayedPreset.edited)
+        XCTAssertEqual(EqualizerSession(store: store).displayedPreset, session.displayedPreset)
+        session.undo()
+        XCTAssertEqual(session.snapshot, applied)
+        session.setEQBypass(true)
+        XCTAssertFalse(session.displayedPreset.edited)
+    }
+
+    func testEQActivityRequiresFreshRenderProgressAndRecoversFromStalls() {
+        var activity = EQActivity()
+        XCTAssertEqual(activity.observe(90), .checking)
+        XCTAssertEqual(activity.observe(91), .processing)
+        XCTAssertEqual(activity.observe(nil), .checking)
+        XCTAssertEqual(activity.observe(91), .checking)
+        XCTAssertEqual(activity.observe(91), .checking)
+        XCTAssertEqual(activity.observe(91), .checking)
+        XCTAssertEqual(activity.observe(91), .stalled)
+        XCTAssertEqual(activity.observe(2), .stalled)
+        XCTAssertEqual(activity.observe(3), .processing)
+    }
+
     func testLegacySettingsDecodeWithFlatSideCurveAndStereoModeOff() throws {
         let legacy = #"{"bands":[],"preamp":-3,"bypassed":false}"#
         let settings = try JSONDecoder().decode(MobileEQSettings.self, from: Data(legacy.utf8))

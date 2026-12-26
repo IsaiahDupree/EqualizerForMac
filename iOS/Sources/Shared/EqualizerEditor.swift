@@ -12,16 +12,14 @@ struct EqualizerEditor: View {
     @State private var editingSide = false
     let sampleRate: Double
     var onEditingChanged: (Bool) -> Void = { _ in }
-    var onPresetLibrary: (() -> Void)?
     var onHeadphoneCatalog: (() -> Void)?
-    var showsEditHistory = false
+    var playerTitle: String?
+    var listeningToReference = false
     var canUndo = false
     var canRedo = false
     var onUndo: () -> Void = {}
     var onRedo: () -> Void = {}
-    var comparison: EqualizerComparison?
-
-    private var listeningToReference: Bool { comparison?.listeningToReference == true }
+    @Environment(\.dynamicTypeSize) private var typeSize
     private var editingBands: [EQBand] {
         get { editingSide && settings.midSideEnabled ? settings.sideBands : settings.bands }
         nonmutating set {
@@ -33,40 +31,35 @@ struct EqualizerEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Text("Equalizer")
-                    .font(.title2.weight(.semibold))
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                if showsEditHistory {
-                    Button(action: onUndo) {
-                        Image(systemName: "arrow.uturn.backward")
-                            .frame(width: 40, height: 40)
+            if let playerTitle {
+                VStack(spacing: 0) {
+                    HStack(spacing: 0) {
+                        Text(playerTitle)
+                            .font(.subheadline.weight(.medium))
+                            .lineLimit(2)
+                            .accessibilityIdentifier("curveTitle")
+                        Spacer(minLength: 4)
+                        history
                     }
-                    .buttonStyle(.plain)
-                    .disabled(!canUndo)
-                    .accessibilityLabel("Undo EQ change")
-                    .accessibilityIdentifier("undoEQ")
-                    Button(action: onRedo) {
-                        Image(systemName: "arrow.uturn.forward")
-                            .frame(width: 40, height: 40)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(!canRedo)
-                    .accessibilityLabel("Redo EQ change")
-                    .accessibilityIdentifier("redoEQ")
+                    .foregroundStyle(.white)
+                    .padding(.leading, 16)
+                    .padding(.trailing, 6)
+                    plot
                 }
-                presets
+                .background(Color(red: 0.07, green: 0.10, blue: 0.19), in: RoundedRectangle(cornerRadius: 16))
+            } else {
+                HStack {
+                    Text("Equalizer")
+                        .font(.title2.weight(.semibold))
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 8)
+                    presets
+                }
+                plot
+                Toggle("Bypass EQ", isOn: $settings.bypassed)
+                    .font(.subheadline.weight(.medium))
+                    .accessibilityIdentifier("bypassEQ")
             }
-            ResponsePlot(bands: editingBands, sampleRate: sampleRate, selection: currentBand?.id,
-                         bypassed: settings.bypassed,
-                         interaction: listeningToReference ? nil :
-                            .init(select: selectBand, move: moveBand, editingChanged: onEditingChanged))
-            if let comparison { comparison }
-            Toggle("Bypass EQ", isOn: $settings.bypassed)
-                .font(.subheadline.weight(.medium))
-                .accessibilityIdentifier("bypassEQ")
-                .disabled(listeningToReference)
             bandControls
                 .disabled(listeningToReference)
             DisclosureGroup("Advanced Settings") {
@@ -103,32 +96,54 @@ struct EqualizerEditor: View {
             .font(.subheadline.weight(.medium))
             .padding(14)
             .background(.background, in: RoundedRectangle(cornerRadius: 16))
+            .disabled(listeningToReference)
+            .id("advanced")
         }
         .onChange(of: settings.midSideEnabled) { _, enabled in
             if !enabled { editingSide = false }
         }
     }
 
+    private var plot: some View {
+        ResponsePlot(bands: editingBands, sampleRate: sampleRate, selection: currentBand?.id,
+                     bypassed: settings.bypassed,
+                     interaction: listeningToReference ? nil :
+                            .init(select: selectBand, move: moveBand, editingChanged: onEditingChanged))
+    }
+
+    @ViewBuilder private var history: some View {
+        Button(action: onUndo) {
+            Image(systemName: "arrow.uturn.backward")
+                .frame(width: 44, height: 44)
+        }
+        .buttonStyle(.plain)
+        .disabled(!canUndo || listeningToReference)
+        .accessibilityLabel("Undo EQ change")
+        .accessibilityIdentifier("undoEQ")
+        Button(action: onRedo) {
+            Image(systemName: "arrow.uturn.forward")
+                .frame(width: 44, height: 44)
+        }
+        .buttonStyle(.plain)
+        .disabled(!canRedo || listeningToReference)
+        .accessibilityLabel("Redo EQ change")
+        .accessibilityIdentifier("redoEQ")
+    }
+
     private var presets: some View {
         Menu {
-            if let onPresetLibrary {
-                Button("Preset Library", systemImage: "folder", action: onPresetLibrary)
-                Divider()
-            }
             if let onHeadphoneCatalog {
                 Button("Headphone Correction Library", systemImage: "headphones", action: onHeadphoneCatalog)
                 Divider()
             }
             ForEach(Presets.all, id: \.name) { preset in
                 Button(preset.name) {
-                    comparison?.audition(false)
                     applyPreset(MobileEQSettings.startingPoint(bands: preset.bands, sampleRate: sampleRate))
                 }
             }
             Menu("Listening Presets") {
                 ForEach(SoundStarterPreset.allCases) { profile in
                     Button(profile.title) {
-                        comparison?.audition(false)
                         applyPreset(profile.makeSettings(sampleRate: sampleRate))
                     }
                 }
@@ -136,7 +151,6 @@ struct EqualizerEditor: View {
             Menu("Speech Listening") {
                 ForEach(SpeechListening.allCases) { profile in
                     Button(profile.title) {
-                        comparison?.audition(false)
                         applyPreset(profile.settings)
                     }
                 }
@@ -150,15 +164,17 @@ struct EqualizerEditor: View {
 
     private var bandControls: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Filter Bands")
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Text("Drag a point to tune")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.trailing)
+            if playerTitle == nil {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Filter Bands")
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    Text("Drag a point to tune")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.trailing)
+                }
             }
             HStack(spacing: 8) {
                 bandPicker
@@ -299,7 +315,7 @@ struct EqualizerEditor: View {
     }
 
     private func bandSliders(_ band: EQBand) -> some View {
-        VStack(spacing: 10) {
+        VStack(spacing: playerTitle == nil ? 10 : 0) {
             sliderRow("Frequency", id: "eqFrequency", value: frequencyLabel(band)) {
                 Slider(value: logFrequency(for: band), in: log10(20)...log10(20_000), onEditingChanged: onEditingChanged)
             }
@@ -375,15 +391,25 @@ struct EqualizerEditor: View {
         "\(band.frequency.formatted(.number.precision(.fractionLength(0)))) Hz"
     }
 
-    private func sliderRow(_ label: String, id: String, value: String, @ViewBuilder slider: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack {
-                Text(label).font(.subheadline)
-                Spacer()
-                Text(value).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+    @ViewBuilder private func sliderRow(_ label: String, id: String, value: String, @ViewBuilder slider: () -> some View) -> some View {
+        if playerTitle != nil && typeSize <= .large {
+            HStack(spacing: 6) {
+                Text(label).frame(width: 80, alignment: .leading).accessibilityHidden(true)
+                slider().frame(minHeight: 44)
+                    .accessibilityLabel(label).accessibilityValue(value).accessibilityIdentifier(id)
+                Text(value).monospacedDigit().frame(width: 82, alignment: .trailing).accessibilityHidden(true)
             }
-            .accessibilityHidden(true)
-            slider().accessibilityLabel(label).accessibilityValue(value).accessibilityIdentifier(id)
+            .font(.subheadline)
+        } else {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack {
+                    Text(label).font(.subheadline)
+                    Spacer()
+                    Text(value).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                }
+                .accessibilityHidden(true)
+                slider().accessibilityLabel(label).accessibilityValue(value).accessibilityIdentifier(id)
+            }
         }
     }
 }

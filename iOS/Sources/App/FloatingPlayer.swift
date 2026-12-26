@@ -11,33 +11,7 @@ struct FloatingPlayer: View {
             HStack(spacing: 8) {
                 fileButton
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if curve.isSupported, player.state == .playing || player.state == .paused || curve.isActive {
-                    Button(action: curve.toggle) {
-                        Image(systemName: curve.isActive ? "pip.exit" : "pip.enter")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(EqualizerEditor.accent)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(!curve.isPossible && !curve.isActive)
-                    .accessibilityLabel(curve.isActive ? "Close Picture in Picture" : "Open Picture in Picture")
-                    .accessibilityIdentifier("floatingCurve")
-                }
-                if player.state == .playing || player.state == .paused {
-                    sleepTimer
-                    Button(action: player.stop) {
-                        Image(systemName: "stop.fill")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.primary)
-                            .frame(width: 44, height: 44)
-                            .background(.primary.opacity(0.07), in: Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Stop")
-                    .accessibilityIdentifier("stopAudio")
-                }
-                transport
+                if player.fileName != nil { transport }
             }
             if player.state == .playing || player.state == .paused {
                 TimelineView(.periodic(from: .now, by: 0.25)) { _ in
@@ -99,6 +73,10 @@ struct FloatingPlayer: View {
                         .foregroundStyle(.secondary)
                 }
                 .lineLimit(1)
+                if player.fileName != nil {
+                    Spacer(minLength: 2)
+                    Image(systemName: "folder").foregroundStyle(.secondary).frame(width: 44, height: 44)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
@@ -117,7 +95,7 @@ struct FloatingPlayer: View {
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .accessibilityHidden(true)
         } else {
-            Image(systemName: "folder")
+            Image(systemName: player.fileName == nil ? "folder" : "waveform")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(EqualizerEditor.accent)
                 .frame(width: 44, height: 44)
@@ -127,7 +105,7 @@ struct FloatingPlayer: View {
 
     private var status: String {
         switch player.state {
-        case .idle: return player.fileName == nil ? "Files" : "Ready to play"
+        case .idle: return player.fileName == nil ? "Choose a file to play" : "Ready to play"
         case .starting: return "Starting…"
         case .playing: return player.outputName.map { "Playing on \($0)" } ?? "Playing"
         case .paused: return "Paused"
@@ -156,18 +134,27 @@ struct FloatingPlayer: View {
         } label: {
             Image(systemName: symbol)
                 .font(.body.weight(.semibold))
-                .foregroundStyle(player.fileName == nil ? Color.secondary : .white)
+                .foregroundStyle(.white)
                 .frame(width: 44, height: 44)
-                .background(player.fileName == nil ? .primary.opacity(0.07) : Color(red: 0.14, green: 0.34, blue: 0.78),
-                            in: Circle())
+                .background(Color(red: 0.14, green: 0.34, blue: 0.78), in: Circle())
         }
         .buttonStyle(.plain)
-        .disabled(player.fileName == nil)
         .accessibilityLabel(title)
         .accessibilityIdentifier("playAudio")
     }
+}
 
-    private var sleepTimer: some View {
+struct PlaybackOptions: View {
+    let player: PreviewPlayer
+    let curve: FloatingCurve
+
+    var body: some View {
+        if curve.isSupported {
+            Button(curve.isActive ? "Close Picture in Picture" : "Open Picture in Picture",
+                   systemImage: curve.isActive ? "pip.exit" : "pip.enter", action: curve.toggle)
+                .disabled(!curve.isPossible && !curve.isActive)
+                .accessibilityIdentifier("floatingCurve")
+        }
         Menu {
             ForEach([15, 30, 45, 60, 90], id: \.self) { minutes in
                 Button("Stop in \(minutes) minutes") {
@@ -180,13 +167,11 @@ struct FloatingPlayer: View {
                 }
             }
         } label: {
-            Image(systemName: player.sleepTimerMinutes == nil ? "moon.zzz" : "moon.zzz.fill")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(EqualizerEditor.accent)
-                .frame(width: 40, height: 44)
-                .contentShape(Rectangle())
+            Label(player.sleepTimerMinutes.map { "Sleep timer · \($0) min" } ?? "Set sleep timer",
+                  systemImage: "moon.zzz")
         }
-        .accessibilityLabel(player.sleepTimerMinutes.map { "Sleep timer, stops in \($0) minutes" } ?? "Set sleep timer")
         .accessibilityIdentifier("sleepTimer")
+        Button("Stop", systemImage: "stop.fill", action: player.stop)
+            .accessibilityIdentifier("stopAudio")
     }
 }

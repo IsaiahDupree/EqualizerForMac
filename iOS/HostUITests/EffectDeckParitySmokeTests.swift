@@ -4,6 +4,28 @@ import XCTest
 /// The routing case launches with a disposable seeded chain on the simulator.
 final class EffectDeckParitySmokeTests: XCTestCase {
     @MainActor
+    private func openLive(_ app: XCUIApplication) {
+        app.buttons["playerMore"].tap()
+        app.buttons["liveLevels"].tap()
+    }
+
+    @MainActor
+    private func openEffects(_ app: XCUIApplication) {
+        let menu = app.buttons["playerMore"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 20))
+        XCTAssertFalse(app.tabBars.firstMatch.exists)
+        menu.tap()
+        let effects = app.buttons["openEffects"]
+        XCTAssertTrue(effects.waitForExistence(timeout: 5))
+        XCTAssertTrue(effects.label.contains("Pauses file playback"))
+        let menuCapture = XCTAttachment(screenshot: app.screenshot())
+        menuCapture.name = "More with Effects"
+        menuCapture.lifetime = .keepAlways
+        add(menuCapture)
+        effects.tap()
+    }
+
+    @MainActor
     func testMainEQEditChangesPlayerOutput() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -15,15 +37,13 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         }
         expectation(for: selected, evaluatedWith: audio)
         waitForExpectations(timeout: 15)
-        app.buttons["Presets"].tap()
-        app.buttons["Flat"].tap()
+        app.buttons["quick-Flat"].tap()
         let play = app.buttons["playAudio"]
         XCTAssertTrue(play.waitForExistence(timeout: 10))
         play.tap()
         let playing = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Pause"), object: play)
         XCTAssertEqual(XCTWaiter.wait(for: [playing], timeout: 15), .completed, app.debugDescription)
-        let workspace = app.segmentedControls["audioWorkspace"]
-        workspace.buttons["Live"].tap()
+        openLive(app)
         let meter = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Mono output")).firstMatch
         XCTAssertTrue(meter.waitForExistence(timeout: 10))
         let ready = NSPredicate { _, _ in
@@ -37,7 +57,7 @@ final class EffectDeckParitySmokeTests: XCTestCase {
             return try XCTUnwrap(Double(value.split(separator: " ").first ?? ""), "Invalid meter value: \(value)")
         }
         let before = try peak()
-        workspace.buttons["Equalizer"].tap()
+        app.buttons["backToEQ"].tap()
         let plot = app.descendants(matching: .any)["eqResponse"].firstMatch
         XCTAssertTrue(plot.waitForExistence(timeout: 10))
         let point = plot.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(
@@ -45,7 +65,7 @@ final class EffectDeckParitySmokeTests: XCTestCase {
             dy: 16 + (plot.frame.height - 42) / 2
         ))
         point.press(forDuration: 0.08, thenDragTo: point.withOffset(CGVector(dx: 0, dy: -45)))
-        workspace.buttons["Live"].tap()
+        openLive(app)
         XCTAssertTrue(meter.waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 2)
         let after = try peak()
@@ -85,12 +105,12 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         play.tap()
         let playing = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Pause"), object: play)
         XCTAssertEqual(XCTWaiter.wait(for: [playing], timeout: 15), .completed, app.debugDescription)
-        app.segmentedControls["audioWorkspace"].buttons["Live"].tap()
+        openLive(app)
         XCTAssertTrue(app.staticTexts["spectrumPeak"].waitForExistence(timeout: 15),
                       "The in-app player did not feed live spectrum analysis: \(app.debugDescription)")
-        app.tabBars.buttons["Effects"].tap()
+        openEffects(app)
         XCTAssertTrue(app.buttons["moreMenu"].waitForExistence(timeout: 10))
-        app.tabBars.buttons["Sonance EQ"].tap()
+        app.buttons["backToPlayer"].tap()
         XCTAssertTrue(play.waitForExistence(timeout: 10))
         XCTAssertEqual(play.label, "Play", "Switching to Effects must pause the file player")
         play.tap()
@@ -108,16 +128,20 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         XCTAssertTrue(plot.waitForExistence(timeout: 20), "Sonance EQ response is missing")
         XCTAssertTrue(app.descendants(matching: .any)["sonanceRoutePicker"].firstMatch.isHittable,
                       "Audio route picker is missing")
-        XCTAssertTrue(app.buttons["outputCorrection"].isHittable,
+        app.buttons["playerMore"].tap()
+        app.buttons["Headphones"].tap()
+        XCTAssertTrue(app.buttons["Output Correction"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Output Correction"].isHittable,
                       "Output correction control is missing")
-        let live = app.buttons["Live"]
-        XCTAssertTrue(live.waitForExistence(timeout: 10), "Live workspace is missing")
-        live.tap()
+        app.buttons["Output Correction"].tap()
+        app.buttons["Done"].tap()
+        openLive(app)
         XCTAssertTrue(app.staticTexts["Live Audio"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["chooseLiveAudio"].exists)
-        app.buttons["Equalizer"].tap()
+        app.buttons["backToEQ"].tap()
         XCTAssertTrue(plot.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.tabBars.buttons["Effects"].exists)
+        openEffects(app)
+        XCTAssertTrue(app.buttons["backToPlayer"].waitForExistence(timeout: 10))
     }
 
     @MainActor
@@ -125,9 +149,7 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        let effectsTab = app.tabBars.buttons["Effects"]
-        XCTAssertTrue(effectsTab.waitForExistence(timeout: 20), "Effects tab is missing")
-        effectsTab.tap()
+        openEffects(app)
 
         let moreMenu = app.buttons["moreMenu"]
         XCTAssertTrue(moreMenu.waitForExistence(timeout: 10), "Effects toolbar is missing")
@@ -168,9 +190,7 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         app.launchArguments = ["-ETSeed", "VolumePlugin,CompressorPlugin"]
         app.launch()
 
-        let effectsTab = app.tabBars.buttons["Effects"]
-        XCTAssertTrue(effectsTab.waitForExistence(timeout: 20), "Effects tab is missing")
-        effectsTab.tap()
+        openEffects(app)
 
         let moreMenu = app.buttons["moreMenu"]
         XCTAssertTrue(moreMenu.waitForExistence(timeout: 10), "Effects toolbar is missing")

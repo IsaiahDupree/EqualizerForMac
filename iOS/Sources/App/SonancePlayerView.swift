@@ -6,11 +6,13 @@ private struct EqualizerView: View {
     let session: EqualizerSession
     let showProUpgrade: Bool
     let onUpgrade: () -> Void
+    let openEffects: (() -> Void)?
+    @State private var showingComparison = false
     @State private var pickingFile = false
     @State private var showingPresets = false
     @State private var showingHeadphoneCatalog = false
     @State private var showingCorrection = false
-    @State private var showingListeningModes = false
+    @State private var showingProfile = false
     @State private var showingGuide = false
     @State private var workspace = AudioWorkspace.equalizer
     @State private var floatingCurve = FloatingCurve()
@@ -22,97 +24,40 @@ private struct EqualizerView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    AudioWorkspacePicker(workspace: $workspace)
-                    if workspace == .live {
-                        LiveAudioView(active: player.state == .playing,
-                                      waitingMessage: player.fileName.map { "\($0) is selected. Tap Play below to view its output." } ?? "Choose an audio file, then tap Play to view its output.",
-                                      read: player.readAnalysis, readMetrics: player.readRenderMetrics,
-                                      onChooseAudio: { pickingFile = true })
-                    } else {
-                        if player.fileName == nil {
-                            Button { pickingFile = true } label: {
-                                Label("Choose audio to hear your EQ", systemImage: "folder")
-                                    .font(.subheadline.weight(.medium))
-                                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                                    .padding(.horizontal, 14)
+            ScrollViewReader { scroll in
+                VStack(spacing: 0) {
+                    playerHeader(scroll)
+                        .frame(maxWidth: 600)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 4)
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 12) {
+                            PlayerEQStatus(session: session)
+                            if workspace == .live {
+                                Button("Back to equalizer", systemImage: "chevron.left") { workspace = .equalizer }
+                                    .frame(minHeight: 44)
+                                    .accessibilityIdentifier("backToEQ")
+                                LiveAudioView(active: player.state == .playing,
+                                              waitingMessage: player.fileName.map { "\($0) is selected. Tap Play below to view its output." } ?? "Open audio, then tap Play to view its output.",
+                                              read: player.readAnalysis, readMetrics: player.readRenderMetrics,
+                                              onChooseAudio: { pickingFile = true })
+                            } else {
+                                editor
                             }
-                            .buttonStyle(.plain)
-                            .background(.background, in: RoundedRectangle(cornerRadius: 14))
-                            .accessibilityIdentifier("chooseEQAudio")
                         }
-                        EqualizerEditor(
-                            settings: Binding(
-                                get: {
-                                    if session.playingReference, let reference = session.reference { return reference }
-                                    return session.snapshot.settings
-                                },
-                                set: { updated in session.updateEQ { $0 = updated } }
-                            ),
-                            selectedBand: Binding(get: { session.snapshot.selectedBand }, set: session.selectBand),
-                            sampleRate: player.sampleRate,
-                            onEditingChanged: session.editingChanged,
-                            onPresetLibrary: { showingPresets = true },
-                            onHeadphoneCatalog: { showingHeadphoneCatalog = true },
-                            showsEditHistory: true,
-                            canUndo: session.canUndo,
-                            canRedo: session.canRedo,
-                            onUndo: session.undo,
-                            onRedo: session.redo,
-                            comparison: EqualizerComparison(hasReference: session.reference != nil,
-                                                            listeningToReference: session.playingReference,
-                                                            capture: session.captureReference, audition: session.auditionReference)
-                        )
-                        if let message = session.storageMessage {
-                            Text(message).font(.footnote).foregroundStyle(.secondary)
-                        }
-                        Button {
-                            showingListeningModes = true
-                        } label: {
-                            Label("Listening & Sound Profiles", systemImage: "waveform.and.mic")
-                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.horizontal, 14)
-                        .background(.background, in: RoundedRectangle(cornerRadius: 16))
-                        pluginHelp
+                        .frame(maxWidth: 600)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .frame(maxWidth: .infinity)
                     }
+                    .id(workspace)
+                    FloatingPlayer(player: player, curve: floatingCurve) { pickingFile = true }
+                        .frame(maxWidth: 600)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 6)
                 }
-                .frame(maxWidth: 600)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
-                .frame(maxWidth: .infinity)
-            }
-            .safeAreaInset(edge: .bottom, spacing: 4) {
-                FloatingPlayer(player: player, curve: floatingCurve) { pickingFile = true }
-                    .frame(maxWidth: 600)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 6)
-            }
-            .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle("Sonance EQ")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 10) {
-                        Button("Getting Started", systemImage: "questionmark.circle") { showingGuide = true }
-                            .labelStyle(.iconOnly)
-                            .accessibilityIdentifier("gettingStarted")
-                        if showProUpgrade {
-                            Button("Sonance EQ Pro", systemImage: "sparkles", action: onUpgrade)
-                                .labelStyle(.iconOnly)
-                                .accessibilityIdentifier("sonanceProUpgrade")
-                        }
-                    }
-                }
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    RoutePickerButton()
-                        .frame(width: 44, height: 44)
-                    Button("Output Correction", systemImage: "headphones") { showingCorrection = true }
-                        .labelStyle(.iconOnly)
-                        .accessibilityIdentifier("outputCorrection")
-                }
+                .background(Color(uiColor: .systemGroupedBackground))
+                .toolbar(.hidden, for: .navigationBar)
             }
         }
 #if DEBUG
@@ -131,9 +76,17 @@ private struct EqualizerView: View {
             OutputCorrectionView(session: session)
                 .tint(EqualizerEditor.accent)
         }
-        .sheet(isPresented: $showingListeningModes) {
-            SpeechListeningView(session: session)
+        .sheet(isPresented: $showingProfile) {
+            HeadphoneProfileView(session: session)
                 .tint(EqualizerEditor.accent)
+        }
+        .sheet(isPresented: $showingComparison) {
+            EqualizerComparison(hasReference: session.reference != nil,
+                                listeningToReference: session.playingReference,
+                                capture: session.captureReference, audition: session.auditionReference)
+                .padding()
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showingGuide) {
             ListeningGuideView()
@@ -170,16 +123,96 @@ private struct EqualizerView: View {
     }
 #endif
 
-    private var pluginHelp: some View {
-        DisclosureGroup("Use Sonance EQ in another app") {
-            Text("Add Sonance EQ as an effect in a compatible AUv3 host. The host controls playback and saves the plug-in’s settings.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 8)
+    @ViewBuilder private var editor: some View {
+        QuickPicks(session: session) { showingPresets = true }
+        if session.playingReference {
+            Button("Listening to A · Return to edits", systemImage: "arrow.uturn.backward") {
+                session.auditionReference(false)
+            }
+            .frame(minHeight: 44)
+            .accessibilityIdentifier("returnToEdits")
         }
-        .padding(14)
-        .background(.background, in: RoundedRectangle(cornerRadius: 16))
+        let preset = session.displayedPreset
+        let isQuickPick = preset.builtIn && PlayerPreset.shortcuts.contains { $0.id == preset.name }
+        EqualizerEditor(
+            settings: Binding(get: { session.displayedSettings }, set: { updated in session.updateEQ { $0 = updated } }),
+            selectedBand: Binding(get: { session.snapshot.selectedBand }, set: session.selectBand),
+            sampleRate: player.sampleRate,
+            onEditingChanged: session.editingChanged,
+            playerTitle: preset.edited ? "\(preset.name) · Edited" : (isQuickPick ? "Drag a point to tune" : preset.name),
+            listeningToReference: session.playingReference,
+            canUndo: session.canUndo, canRedo: session.canRedo,
+            onUndo: session.undo, onRedo: session.redo
+        )
+        if let message = session.storageMessage {
+            Text(message).font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+
+    private func playerHeader(_ scroll: ScrollViewProxy) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "waveform")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(Color(red: 0.65, green: 0.78, blue: 1))
+                .frame(width: 34, height: 34)
+                .background(Color(red: 0.07, green: 0.10, blue: 0.19), in: RoundedRectangle(cornerRadius: 10))
+                .accessibilityHidden(true)
+            Text("Sonance EQ")
+                .font(.title2.bold())
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            HStack(spacing: 0) {
+                RoutePickerButton().frame(width: 44, height: 44)
+                Divider().frame(height: 18)
+                moreMenu(scroll)
+            }
+            .padding(.horizontal, 4)
+            .background(.background, in: Capsule())
+        }
+    }
+
+    private func moreMenu(_ scroll: ScrollViewProxy) -> some View {
+        Menu {
+            if workspace == .equalizer {
+                Button("Live levels", systemImage: "waveform") { workspace = .live }
+                    .accessibilityIdentifier("liveLevels")
+                Button("A/B Compare", systemImage: "circle.lefthalf.filled") { showingComparison = true }
+                Menu("Headphones", systemImage: "headphones") {
+                    Button("Output Correction") { showingCorrection = true }
+                        .accessibilityIdentifier("outputCorrection")
+                    Button("Headphone Correction Library") { showingHeadphoneCatalog = true }
+                    Button("Headphone Profile Assistant") { showingProfile = true }
+                }
+                Button("Advanced controls", systemImage: "slider.horizontal.3") {
+                    withAnimation { scroll.scrollTo("advanced", anchor: .bottom) }
+                }
+            } else {
+                Button("Equalizer", systemImage: "slider.horizontal.3") { workspace = .equalizer }
+            }
+            if player.state == .playing || player.state == .paused || floatingCurve.isActive {
+                Menu("Playback options", systemImage: "play.circle") {
+                    PlaybackOptions(player: player, curve: floatingCurve)
+                }
+            }
+            Button("Getting Started", systemImage: "questionmark.circle") { showingGuide = true }
+                .accessibilityIdentifier("gettingStarted")
+            if showProUpgrade {
+                Button("Sonance EQ Pro", systemImage: "sparkles", action: onUpgrade)
+                    .accessibilityIdentifier("sonanceProUpgrade")
+            }
+            if let openEffects {
+                Divider()
+                Button("Effects · Pauses file playback", systemImage: "point.3.connected.trianglepath.dotted", action: openEffects)
+                    .accessibilityIdentifier("openEffects")
+            }
+        } label: {
+            Label("More", systemImage: "ellipsis").labelStyle(.iconOnly)
+                .frame(width: 44, height: 44)
+        }
+        .accessibilityIdentifier("playerMore")
     }
 }
 
@@ -210,11 +243,11 @@ private struct ListeningGuideView: View {
             List {
                 Section("Play a file") {
                     Label("Tap Open Audio and choose a mono or stereo file from Files.", systemImage: "1.circle")
-                    Label("Tap Play, then choose a preset or adjust the EQ curve.", systemImage: "2.circle")
-                    Label("Use Bypass EQ to compare the original and adjusted sound.", systemImage: "3.circle")
+                    Label("Tap Play, choose Flat, Bass Boost or Vocal, then drag a point to tune.", systemImage: "2.circle")
+                    Label("EQ on means this file is being processed. Switch EQ off to compare. Choosing a preset turns it back on.", systemImage: "3.circle")
                 }
                 Section("Listen to speech") {
-                    Text("Choose Listening & Sound Profiles for everyday tone presets, speech starting curves, or a preference-guided headphone sound. You can edit and save any suggestion.")
+                    Text("Open Presets to search everyday and speech curves. For headphone profiles, choose More → Headphones.")
                 }
                 Section("Use another audio app") {
                     Text("Add Sonance EQ as an effect in a compatible AUv3 host. Choose a speech curve from the host's Sonance Presets menu. The host controls its own effect settings.")
@@ -227,7 +260,7 @@ private struct ListeningGuideView: View {
                         .foregroundStyle(.secondary)
                 }
                 Section("Keep your sound") {
-                    Text("Use Presets → Preset Library to save or export a curve. Output Correction can apply a saved preset to a recognized output during Sonance file playback.")
+                    Text("Open Presets to save a sound. Use the ••• menu there to import or export. More → Headphones → Output Correction can apply a saved preset to a recognized output during Sonance file playback.")
                 }
                 Section("Use Siri or Shortcuts") {
                     Text("Say “Enable EQ bypass in Sonance EQ” to hear the selected file without EQ, or “Disable EQ bypass in Sonance EQ” to restore your saved curve.")
@@ -248,6 +281,7 @@ public struct SonancePlayerView: View {
     @State private var session = EqualizerSession.shared
     private let showProUpgrade: Bool
     private let onUpgrade: () -> Void
+    private let openEffects: (() -> Void)?
 
     @MainActor public static func pauseForEffects() {
         let player = EqualizerSession.shared.player
@@ -255,14 +289,16 @@ public struct SonancePlayerView: View {
         else if player.state == .starting { player.stop() }
     }
 
-    public init(showProUpgrade: Bool = false, onUpgrade: @escaping () -> Void = {}) {
+    public init(showProUpgrade: Bool = false, onUpgrade: @escaping () -> Void = {},
+                openEffects: (() -> Void)? = nil) {
         self.showProUpgrade = showProUpgrade
         self.onUpgrade = onUpgrade
+        self.openEffects = openEffects
         SonanceAppShortcuts.updateAppShortcutParameters()
     }
 
     public var body: some View {
-        EqualizerView(session: session, showProUpgrade: showProUpgrade, onUpgrade: onUpgrade)
+        EqualizerView(session: session, showProUpgrade: showProUpgrade, onUpgrade: onUpgrade, openEffects: openEffects)
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { session.checkpointForBackground() }
             }

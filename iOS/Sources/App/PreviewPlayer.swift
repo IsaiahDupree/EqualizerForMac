@@ -39,6 +39,13 @@ final class PreviewPlayer {
         return analysis?.read(capture.pointer)
     }
 
+    /// Sample the main unit directly. Output correction and the player node
+    /// can still be running when the main EQ is bypassed.
+    var activeEQBlocks: UInt64? {
+        guard state == .playing else { return nil }
+        return graph?.activeEQBlocks
+    }
+
     func readRenderMetrics() -> AudioRenderMetrics? {
         graph?.renderMetrics
     }
@@ -462,6 +469,14 @@ private final class PlaybackGraph {
 
     func apply(_ settings: MobileEQSettings, changedFrom previous: MobileEQSettings? = nil) {
         settings.apply(to: tree, changedFrom: previous)
+    }
+
+    var activeEQBlocks: UInt64? {
+        guard engine.isRunning, player.isPlaying,
+              let bypass = tree.parameter(withAddress: MobileEQ.bypassAddress)?.value, bypass == 0,
+              let count = tree.parameter(withAddress: MobileEQ.renderBlocksAddress)?.value,
+              count.isFinite, count >= 0, count < Float(UInt64.max) else { return nil }
+        return UInt64(count)
     }
 
     var renderMetrics: AudioRenderMetrics? { AudioRenderMetrics(parameterTree: tree) }

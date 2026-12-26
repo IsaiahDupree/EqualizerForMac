@@ -4,6 +4,7 @@ import Observation
 struct EqualizerSnapshot: Codable, Equatable {
     var settings = MobileEQSettings()
     var selectedBand: Int? = 5
+    var preset: PlayerPresetLabel?
     var outputCorrections: [String: OutputCorrection]?
 
     var isValid: Bool {
@@ -84,6 +85,25 @@ final class EqualizerSession {
         player.applyOutputCorrections(loaded.outputCorrections ?? [:])
     }
 
+    var displayedSettings: MobileEQSettings {
+        if playingReference, let reference { return reference }
+        return snapshot.settings
+    }
+
+    var displayedPreset: PlayerPresetLabel {
+        if playingReference { return PlayerPresetLabel(name: "Reference A") }
+        if let label = snapshot.preset { return label }
+        // Older sessions have no label. Band UUIDs change between processes.
+        let settings = snapshot.settings
+        let isDefault = settings.preamp == 0 && !settings.midSideEnabled && !settings.linearPhaseEnabled &&
+            settings.bands.elementsEqual(Presets.flat) { band, flat in
+                var comparable = band
+                comparable.id = flat.id
+                return comparable == flat
+            }
+        return isDefault ? PlayerPresetLabel(name: "Flat", builtIn: true) : PlayerPresetLabel(name: "Custom")
+    }
+
     func selectBand(_ index: Int?) {
         snapshot.selectedBand = snapshot.settings.selection(index)
         if !isEditing { saveIfChanged() }
@@ -92,9 +112,21 @@ final class EqualizerSession {
     func updateEQ(_ update: (inout MobileEQSettings) -> Void) {
         var updated = snapshot.settings
         update(&updated)
-        guard updated != snapshot.settings else { return }
+        var previous = snapshot.settings
+        previous.bypassed = updated.bypassed
+        var label = snapshot.preset
+        if previous != updated {
+            if label == nil && displayedPreset.builtIn { label = displayedPreset }
+            label?.edited = true
+        }
+        commit(updated, preset: label)
+    }
+
+    private func commit(_ updated: MobileEQSettings, preset: PlayerPresetLabel?) {
+        guard updated != snapshot.settings || preset != snapshot.preset else { return }
         if isEditing && editBaseline == nil { editBaseline = snapshot }
         if !isEditing && !applyingHistory { recordUndoPoint(snapshot) }
+        snapshot.preset = preset
         snapshot.settings = updated
         snapshot.selectedBand = updated.selection(snapshot.selectedBand)
         if !playingReference { player.apply(snapshot.settings) }
@@ -106,23 +138,33 @@ final class EqualizerSession {
         auditionReference(false)
     }
 
+    func applyPreset(_ preset: PlayerPreset) {
+        applyStartingSettings(preset.settings(sampleRate: player.sampleRate), name: preset.id, builtIn: true)
+    }
+
     func applySpeechListening(_ profile: SpeechListening) {
-        applyStartingSettings(profile.settings)
+        applyPreset(.speech(profile))
     }
 
     func applySoundStarterPreset(_ profile: SoundStarterPreset) {
-        applyStartingSettings(profile.makeSettings(sampleRate: player.sampleRate))
+        applyPreset(.everyday(profile))
     }
 
     func applyHeadphoneCorrection(_ preset: MobileAutoEqPreset) throws {
-        applyStartingSettings(try preset.settings())
+        applyStartingSettings(try preset.settings(), name: preset.displayName)
     }
 
-    private func applyStartingSettings(_ settings: MobileEQSettings) {
-        auditionReference(false)
+    func applyStartingSettings(_ settings: MobileEQSettings, name: String, savedID: UUID? = nil, builtIn: Bool = false) {
+        if playingReference { auditionReference(false) }
+        var settings = settings
+        settings.bypassed = false
         editingChanged(true)
-        updateEQ { $0 = settings }
-        selectBand(settings.bands.firstIndex(where: \.enabled))
+        commit(settings, preset: PlayerPresetLabel(name: name, savedID: savedID, builtIn: builtIn))
+        let enabled = settings.bands.indices.filter { settings.bands[$0].enabled }
+        // Start on the largest gain adjustment, or 1 kHz for a flat curve.
+        let focus = enabled.max { abs(settings.bands[$0].gain) < abs(settings.bands[$1].gain) }
+        let flat = enabled.allSatisfy { settings.bands[$0].gain == 0 }
+        selectBand(flat ? (enabled.first { settings.bands[$0].frequency == 1000 } ?? focus) : focus)
         editingChanged(false)
     }
 

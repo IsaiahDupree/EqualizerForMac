@@ -30,11 +30,36 @@ stopped after the current file.
 The standalone player target supports iOS 17 and later. The expanded Sonance EQ
 host, which embeds the EffectDeck-derived effects chain, currently requires
 iOS 27 because its ordered-effects UI uses SwiftUI reordering APIs introduced
-in that release. Open a mono or stereo file from
-Files, tap Play, and compare your changes with Bypass EQ. The app includes
-the Mac app’s ten starting bands, five built-in presets, and the bundled 8,862
-entry headphone correction catalog. Choose a band
-from the **Filter Bands** dropdown or tap its point on the curve. Drag the
+in that release.
+
+## Quick Picks on iPhone
+
+1. Tap **Open Audio**, choose a mono or stereo file in Files and tap **Play**.
+   If a file is already playing, go straight to the next step.
+2. Tap **Vocal**, **Bass Boost** or **Flat**. Each pick enables the main EQ
+   immediately and leaves playback running. **Presets** searches all twelve
+   built-in sounds and saved presets. Choosing one closes the list.
+3. Drag a point on the existing curve. **Edited** appears beside the preset
+   name. Undo reverses a drag or returns to the previous preset and switch
+   state. Saving a named copy is optional.
+
+The switch controls Sonance’s file EQ. **EQ ready** means the switch is on
+and playback has yet to start. **EQ paused** retains the curve. **EQ on**
+requires a running player and engine, the main effect reporting bypass off,
+and a fresh increase in its completed audio blocks. **Flat** can process
+audio without changing the tone. **Checking audio** and **Check audio**
+mean processing is unconfirmed. These checks cannot verify speaker output
+or audio from other apps. **EQ off** keeps edits and bypasses the main EQ.
+A separate output correction can stay active.
+
+The combined host opens directly to the player. **More → Effects** pauses
+file playback and opens the effects chain. **Back to player** restores the
+player view. Press Play to resume. Presets work without opening Effects.
+
+### Fine adjustments
+
+The app includes the Mac app’s ten starting bands and the bundled 8,862-entry
+headphone correction catalog. Choose a band from the dropdown or tap its point on the curve. Drag the
 point left or right to change frequency and up or down to change gain.
 Press **+** to create and select a flat 1 kHz bell, or **−** to remove the
 selected band. The iPhone editor supports up to 32 bands. The sliders remain
@@ -62,7 +87,7 @@ processing delay at 48 kHz; the matching bypass path keeps the same delay. The
 filter and latency behavior still need Apple-runtime response and deadline
 verification before release.
 
-Open **Presets → Preset Library** to save the entire curve and preamp under a
+Open **Presets → Save Current EQ** to save the entire curve and preamp under a
 name. The library can import multiple Sonance EQ files at once, export a
 single Mac-compatible `.sonanceeq.json` preset, or back up the library in
 one iOS preset collection. Imported presets keep their original band count,
@@ -74,30 +99,29 @@ Use **Import Presets** in the library to open AutoEq `ParametricEQ.txt` files
 with bell and shelf filters or Wavelet / Equalizer APO `GraphicEQ:` curves. A
 GraphicEQ curve is fitted to up to 32 parametric bell filters, gets estimated
 headroom when the file has no preamp, and is labeled as an approximation during
-import. Tap the headphone icon to open **Output
-Correction** and assign a saved preset to the current output. Sonance keeps a
+import. Go to **More → Headphones → Output Correction** and assign a saved preset to the current output. Sonance keeps a
 copy of the preset for that output and restores the assignment and its on/off
 setting after relaunch. Corrections apply after your EQ to files played in
 Sonance. Use **Apply Correction** to compare that stage independently of
-**Bypass EQ**. The Current Output section also displays the active audio
+the main EQ switch. The Current Output section also displays the active audio
 session's sample rate, output channel count and I/O buffer duration when iOS
 reports valid values; these are refreshed after playback activation and route
 changes, and are not the source file's format.
 
-Use **Set A** to capture a reference before tuning. **A · Reference**
+Open **More → A/B Compare** and use **Set A** to capture a reference before tuning. **A · Reference**
 auditions the captured sound, and **B · Edited** returns to the working curve.
 The app keeps the working curve when auditioning A.
 
-Switch to **Live** to see the spectrum, waveform, and output levels after
+Open **More → Live levels** to see the spectrum, waveform, and output levels after
 the EQ. Stereo audio shows meters for both channels. The Live view also reports
 the EQ effect's worst measured render time and buffer deadline overruns. These
 counters cover Sonance's render work after its input is pulled; they do not
 measure other effects or the complete host chain. The custom AUv3 editor has a
 Live view for the signal provided by its host.
 
-The floating player stays on screen as you scroll the equalizer. While a file
+The player sits below the scrolling equalizer. While a file
 is playing or paused, scrub the position slider to seek within the file. While
-playing, use the Picture in Picture button on supported devices to see the EQ
+playing, use **More → Playback options → Open Picture in Picture** on supported devices to see the EQ
 curve and playback progress in a resizable window. Switch to Live to
 float the spectrum and waveform. Its play and pause controls operate the
 file in Sonance. Tap the return-to-app button to edit the curve.
@@ -110,7 +134,7 @@ effect supports planar Float32 mono and stereo from 8 to 192 kHz. Host control
 changes ramp during processing. Sample-accurate automation is outside this
 prototype’s scope.
 
-**Listening & Sound Profiles** offers everyday starting curves for workout,
+**Presets** offers everyday starting curves for workout,
 focus and late-night listening alongside speech profiles for podcasts,
 audiobooks, interviews and dialogue. Selecting a profile replaces the current
 EQ and preamp and turns off bypass; save your existing curve first if you want
@@ -118,14 +142,14 @@ to keep it. Built-in presets estimate peak response and lower preamp for
 headroom. Late Night changes tone only; it does not compress audio, cap playback
 level, or replace the device volume control. Speech curves are tonal EQ
 adjustments, not voice isolation or noise removal.
-The headphone profile assistant previews its generated response curve and
+**More → Headphones → Headphone Profile Assistant** previews its generated response curve and
 preamp headroom before saving or applying the profile. These preferences are
 editable starting points, not measured corrections for a headphone model. The
 standalone player's settings apply to its Files playback. In a compatible
 AUv3 host, choose **Presets → Speech Listening** in the Sonance effect to use
 the same curves. Host settings are separate from the standalone player.
 
-Open **Presets → Headphone Correction Library** to search the offline AutoEq
+Open **More → Headphones → Headphone Correction Library** to search the offline AutoEq
 and attributed supplemental database shared with the Mac app. Tapping a model
 loads its measured parametric curve and safety preamp into the main EQ. Use a
 result's actions menu to assign it directly to the current playback output. The

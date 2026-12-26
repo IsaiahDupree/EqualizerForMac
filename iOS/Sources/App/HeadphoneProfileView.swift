@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct SpeechListeningView: View {
+struct HeadphoneProfileView: View {
     let session: EqualizerSession
     @Environment(\.dismiss) private var dismiss
     @State private var bassImpact = 0
@@ -12,50 +12,6 @@ struct SpeechListeningView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    Text("Choose a tone starting point, then adjust it for the recording and your headphones. These profiles replace your current EQ; save it first if you want to keep it.")
-                        .foregroundStyle(.secondary)
-                    ForEach(SoundStarterPreset.allCases) { profile in
-                        Button {
-                            session.applySoundStarterPreset(profile)
-                            dismiss()
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(profile.title).font(.headline)
-                                Text(profile.description).font(.subheadline).foregroundStyle(.secondary)
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                } header: {
-                    Text("Everyday Listening")
-                } footer: {
-                    Text("Late Night changes tone only. It does not reduce dynamic range, cap playback level, or replace the device volume control.")
-                }
-                Section {
-                    Text("Choose a starting sound, then adjust the equalizer to suit the recording and your headphones. This replaces your current EQ; save it first if you want to keep it.")
-                        .foregroundStyle(.secondary)
-                    ForEach(SpeechListening.allCases) { profile in
-                        Button {
-                            session.applySpeechListening(profile)
-                            dismiss()
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(profile.title).font(.headline)
-                                Text(profile.description).font(.subheadline).foregroundStyle(.secondary)
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                } header: {
-                    Text("Speech Listening")
-                } footer: {
-                    Text("These EQ curves change tone; they do not isolate voices or remove background noise. They apply to audio played in Sonance. Other apps require a compatible AUv3 host.")
-                }
                 Section {
                     Text("Describe the sound you prefer. Sonance builds an editable starting curve from these choices; it does not measure your headphones or identify their model.")
                         .foregroundStyle(.secondary)
@@ -103,7 +59,7 @@ struct SpeechListeningView: View {
                     Text("The suggestion is a listening preference starting point, not a measured correction for a headphone model. Apply it to Sonance's file player, then use A/B Compare to hear it against your current curve.")
                 }
             }
-            .navigationTitle("Listening & Sound")
+            .navigationTitle("Headphone Profile")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
@@ -155,10 +111,7 @@ struct SpeechListeningView: View {
 
     private func applyAndCompare() {
         session.captureReference()
-        session.editingChanged(true)
-        session.updateEQ { $0 = suggestedSettings }
-        session.selectBand(suggestedSettings.bands.firstIndex(where: \.enabled))
-        session.editingChanged(false)
+        session.applyStartingSettings(suggestedSettings, name: "Headphone Profile")
         dismiss()
     }
 }
