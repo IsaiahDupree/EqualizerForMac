@@ -7,6 +7,7 @@ final class EqualizerRelaunchTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments.append("--sonance-ui-test-playback-fixture")
         app.launch()
+        showAudioPlayer(app)
         let play = app.buttons["playAudio"]
         XCTAssertTrue(play.waitForExistence(timeout: 10))
         XCTAssertFalse(app.tabBars.firstMatch.exists)
@@ -285,6 +286,7 @@ final class EqualizerRelaunchTests: XCTestCase {
             object: bypass
         )
         XCTAssertEqual(XCTWaiter.wait(for: [restoredBypass], timeout: 5), .completed)
+        showAudioPlayer(app)
         XCTAssertEqual(app.buttons.matching(identifier: "openAudio").count, 1)
         XCTAssertFalse(app.buttons["playAudio"].exists)
         reveal(selector, in: app)
@@ -314,6 +316,7 @@ final class EqualizerRelaunchTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments.append("--sonance-ui-test-playback-fixture")
         app.launch()
+        showAudioPlayer(app)
         let openAudio = app.buttons["openAudio"]
         let fixtureSelected = NSPredicate { _, _ in
             (openAudio.value as? String)?.contains("SonanceBackgroundVerification.wav") == true
@@ -395,6 +398,16 @@ final class EqualizerRelaunchTests: XCTestCase {
     }
 
     @MainActor
+    private func showAudioPlayer(_ app: XCUIApplication) {
+        XCTAssertTrue(app.buttons["playerMore"].waitForExistence(timeout: 10))
+        if !app.buttons["openAudio"].isHittable {
+            app.buttons["playerMore"].tap()
+            app.buttons["toggleAudioPlayer"].tap()
+        }
+        XCTAssertTrue(app.buttons["openAudio"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor
     private func retainScreenshot(_ title: String, _ app: XCUIApplication) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = title
@@ -410,8 +423,8 @@ final class EqualizerRelaunchTests: XCTestCase {
             if presetRow {
                 return item.frame.minY > app.navigationBars.firstMatch.frame.maxY
             }
-            let abovePlayer = item.frame.maxY < app.buttons["openAudio"].frame.minY - 8
-            return abovePlayer && item.frame.minY > app.buttons["playerMore"].frame.maxY
+            let scrollFrame = app.scrollViews.firstMatch.frame
+            return item.frame.minY >= scrollFrame.minY && item.frame.maxY <= scrollFrame.maxY
         }
         let list = app.collectionViews.firstMatch
         var attempts = 0

@@ -34,7 +34,7 @@ in that release.
 
 ## Quick Picks on iPhone
 
-1. Tap **Open Audio**, choose a mono or stereo file in Files and tap **Play**.
+1. Choose **More → Show audio player**, tap **Open Audio**, choose a mono or stereo file in Files and tap **Play**.
    If a file is already playing, go straight to the next step.
 2. Tap **Vocal**, **Bass Boost** or **Flat**. Each pick enables the main EQ
    immediately and leaves playback running. **Presets** searches all twelve
@@ -114,16 +114,11 @@ The app keeps the working curve when auditioning A.
 
 ### Player visualizers
 
-On the equalizer, open **More → Visualizers** and choose **Spectrum**,
-**Waveform** or **Output levels**. A choice immediately shows one compact
-visualizer between Quick Picks and the editable curve. The player reads the
-file's output after processing. Switching views leaves the EQ switch, filter
-settings and playback position alone.
-
-Use **Show visualizer** in that menu to hide the panel or restore the last
-style. The panel starts hidden on first use. The player remembers both settings
-across launches. Readings clear while paused or waiting for audio. The choice
-applies to the in-player panel. Picture in Picture keeps its existing views.
+Open a file and start playback, then choose **More → Pop-out visualizer** on a
+supported device. The Picture in Picture window shows the file's post-EQ
+spectrum and waveform. Close it from the window or choose **More → Close
+pop-out visualizer**. The pop-out is available when iOS reports Picture in
+Picture is ready; it does not receive audio from other apps.
 
 Open **More → Live levels** to see the spectrum, waveform, and output levels after
 the EQ. Stereo audio shows meters for both channels. The Live view also reports
@@ -132,11 +127,13 @@ counters cover Sonance's render work after its input is pulled; they do not
 measure other effects or the complete host chain. The custom AUv3 editor has a
 Live view for the signal provided by its host.
 
-The player sits below the scrolling equalizer. While a file
+The audio player is hidden by default. Choose **More → Show audio player** to
+place it above the scrolling equalizer, or **More → Hide audio player** to hide
+it again. While a file
 is playing or paused, scrub the position slider to seek within the file. While
 playing, use **More → Playback options → Open Picture in Picture** on supported devices to see the EQ
-curve and playback progress in a resizable window. Switch to Live to
-float the spectrum and waveform. Its play and pause controls operate the
+curve and playback progress in a resizable window. Use **More → Pop-out visualizer**
+instead to float the spectrum and waveform. Its play and pause controls operate the
 file in Sonance. Tap the return-to-app button to edit the curve.
 
 The same installed AUv3 effect processes the preview and appears independently

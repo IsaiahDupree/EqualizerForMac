@@ -1,10 +1,9 @@
 # iOS 27 routing experiment
 
-Status: **route source integrated, entitlement and hardware behavior unverified**.
+Status: **route installer signed for development; hardware behavior unverified**.
 The host source includes a Media Device extension and PCM bridge, and the app
 also has an independent local-file player and AUv3 effect. The Media Device
-route is not usable in a signed product build yet: the managed entitlement and
-matching provisioning profiles are missing. A separate [debug-only Route
+route has not been established as usable in a product. A separate [debug-only Route
 Lab](RouteExperiment/README.md) contains additional unverified code and is not
 integrated into Sonance EQ.
 
@@ -23,6 +22,16 @@ Apple provides written guidance covering same-device processing and the
 container app's purpose. A third-party demo does not establish approval or
 App Store acceptance.
 
+On 2026-12-28, Apple's developer portal allowed the Sonance Media Sharing
+protocol to be registered and assigned to the separate route installer and
+extension. Development profiles for both were generated and inspected, and
+the installer and embedded extension built successfully with matching signed
+`com.apple.developer.media-device-extension` entitlements. This is a signing
+result only: the route installer was not installed or exercised, and Apple's
+written guidance has not been obtained. Sarah's designated test iPhone was not
+available in the device list. The local bridge and its peer authentication,
+source compatibility, signal processing, and output path remain unverified.
+
 - [Apple Media Device documentation](https://developer.apple.com/documentation/MediaDevice)
 - [Routing and streaming media to remote devices](https://developer.apple.com/documentation/AVSystemRouting/routing-and-streaming-media-to-remote-devices)
 - [Apple developer agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/)
@@ -35,9 +44,9 @@ any product integration, obtain written Apple guidance on same-device effects
 and the container app's permitted purpose. If that gate is resolved in the
 future, the separate device prerequisites are:
 
-1. Xcode 27.2 with the iOS 27 SDK. The current branch can compile the host
-   without the Media Device entitlement, but the route installer cannot be
-   provisioned for real route activation until Apple grants that capability.
+1. Xcode 27.2 with the iOS 27 SDK and matching route installer and extension
+   profiles. Development signing was verified on 2026-12-28; distribution
+   eligibility and actual route activation remain unverified.
 2. Sarah's iPhone 11, UDID `00008030-000359A13688802E`, connected, trusted,
    and running iOS 27. Verify its actual OS before testing; do not upgrade it
    or change its data as an assumed prerequisite.

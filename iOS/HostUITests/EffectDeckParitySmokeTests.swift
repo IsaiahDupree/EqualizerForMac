@@ -4,6 +4,16 @@ import XCTest
 /// The routing case launches with a disposable seeded chain on the simulator.
 final class EffectDeckParitySmokeTests: XCTestCase {
     @MainActor
+    private func showAudioPlayer(_ app: XCUIApplication) {
+        XCTAssertTrue(app.buttons["playerMore"].waitForExistence(timeout: 20))
+        if !app.buttons["openAudio"].isHittable {
+            app.buttons["playerMore"].tap()
+            app.buttons["toggleAudioPlayer"].tap()
+        }
+        XCTAssertTrue(app.buttons["openAudio"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor
     private func openLive(_ app: XCUIApplication) {
         app.buttons["playerMore"].tap()
         app.buttons["liveLevels"].tap()
@@ -31,6 +41,7 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments.append("--sonance-ui-test-playback-fixture")
         app.launch()
+        showAudioPlayer(app)
         let audio = app.buttons["openAudio"]
         let selected = NSPredicate { _, _ in
             (audio.value as? String)?.contains("SonanceBackgroundVerification.wav") == true
@@ -92,6 +103,7 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments.append("--sonance-ui-test-playback-fixture")
         app.launch()
+        showAudioPlayer(app)
 
         let audio = app.buttons["openAudio"]
         let selected = NSPredicate { _, _ in

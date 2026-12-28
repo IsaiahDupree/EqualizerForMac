@@ -87,20 +87,12 @@ struct FloatingPlayer: View {
         .accessibilityIdentifier("openAudio")
     }
 
-    @ViewBuilder private var fileArtwork: some View {
-        if curve.isSupported, player.state == .playing || player.state == .paused || curve.isActive {
-            FloatingCurvePreview(player: player, curve: curve)
-                .frame(width: 54, height: 42)
-                .background(Color(red: 0.05, green: 0.07, blue: 0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .accessibilityHidden(true)
-        } else {
-            Image(systemName: player.fileName == nil ? "folder" : "waveform")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(EqualizerEditor.accent)
-                .frame(width: 44, height: 44)
-                .background(EqualizerEditor.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 13))
-        }
+    private var fileArtwork: some View {
+        Image(systemName: player.fileName == nil ? "folder" : "waveform")
+            .font(.body.weight(.semibold))
+            .foregroundStyle(EqualizerEditor.accent)
+            .frame(width: 44, height: 44)
+            .background(EqualizerEditor.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 13))
     }
 
     private var status: String {
@@ -151,7 +143,10 @@ struct PlaybackOptions: View {
     var body: some View {
         if curve.isSupported {
             Button(curve.isActive ? "Close Picture in Picture" : "Open Picture in Picture",
-                   systemImage: curve.isActive ? "pip.exit" : "pip.enter", action: curve.toggle)
+                   systemImage: curve.isActive ? "pip.exit" : "pip.enter") {
+                if !curve.isActive { curve.showSignal(false) }
+                curve.toggle()
+            }
                 .disabled(!curve.isPossible && !curve.isActive)
                 .accessibilityIdentifier("floatingCurve")
         }

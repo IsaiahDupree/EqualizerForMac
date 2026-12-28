@@ -16,8 +16,7 @@ private struct EqualizerView: View {
     @State private var showingGuide = false
     @State private var workspace = AudioWorkspace.equalizer
     @State private var floatingCurve = FloatingCurve()
-    @AppStorage("player.visualizer.enabled") private var showsVisualizer = false
-    @AppStorage("player.visualizer.style") private var visualizerStyle = PlayerVisualizerStyle.spectrum
+    @AppStorage("player.controls.visible") private var showsPlayer = false
 #if DEBUG
     @State private var didCheckPlaybackFixture = false
 #endif
@@ -32,6 +31,14 @@ private struct EqualizerView: View {
                         .frame(maxWidth: 600)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 4)
+                    FloatingPlayer(player: player, curve: floatingCurve) { pickingFile = true }
+                        .frame(maxWidth: 600)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 6)
+                        .frame(height: showsPlayer ? nil : 0, alignment: .top)
+                        .clipped()
+                        .allowsHitTesting(showsPlayer)
+                        .accessibilityHidden(!showsPlayer)
                     ScrollView {
                         VStack(alignment: .leading, spacing: 12) {
                             PlayerEQStatus(session: session).id("playerTop")
@@ -40,7 +47,7 @@ private struct EqualizerView: View {
                                     .frame(minHeight: 44)
                                     .accessibilityIdentifier("backToEQ")
                                 LiveAudioView(active: player.state == .playing,
-                                              waitingMessage: player.fileName.map { "\($0) is selected. Tap Play below to view its output." } ?? "Open audio, then tap Play to view its output.",
+                                              waitingMessage: player.fileName.map { "\($0) is selected. Show the audio player in More, then tap Play to view its output." } ?? "Open audio, then tap Play to view its output.",
                                               read: player.readAnalysis, readMetrics: player.readRenderMetrics,
                                               onChooseAudio: { pickingFile = true })
                             } else {
@@ -53,12 +60,16 @@ private struct EqualizerView: View {
                         .frame(maxWidth: .infinity)
                     }
                     .id(workspace)
-                    FloatingPlayer(player: player, curve: floatingCurve) { pickingFile = true }
-                        .frame(maxWidth: 600)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 6)
                 }
                 .background(Color(uiColor: .systemGroupedBackground))
+                .overlay(alignment: .topLeading) {
+                    if floatingCurve.isSupported {
+                        FloatingCurvePreview(player: player, curve: floatingCurve)
+                            .frame(width: 2, height: 2)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                }
                 .toolbar(.hidden, for: .navigationBar)
             }
         }
@@ -94,7 +105,6 @@ private struct EqualizerView: View {
             ListeningGuideView()
                 .tint(EqualizerEditor.accent)
         }
-        .onChange(of: workspace) { _, current in floatingCurve.showSignal(current == .live) }
         .fileImporter(isPresented: $pickingFile, allowedContentTypes: [.audio]) { result in
             switch result {
             case .success(let url): player.select(url)
@@ -127,9 +137,6 @@ private struct EqualizerView: View {
 
     @ViewBuilder private var editor: some View {
         QuickPicks(session: session) { showingPresets = true }
-        if showsVisualizer {
-            PlayerVisualizer(style: visualizerStyle, player: player)
-        }
         if session.playingReference {
             Button("Listening to A · Return to edits", systemImage: "arrow.uturn.backward") {
                 session.auditionReference(false)
@@ -181,30 +188,20 @@ private struct EqualizerView: View {
 
     private func moreMenu(_ scroll: ScrollViewProxy) -> some View {
         Menu {
+            Button(showsPlayer ? "Hide audio player" : "Show audio player",
+                   systemImage: showsPlayer ? "rectangle.compress.vertical" : "folder") {
+                showsPlayer.toggle()
+            }
+            .accessibilityIdentifier("toggleAudioPlayer")
             if workspace == .equalizer {
-                Menu {
-                    Toggle("Show visualizer", isOn: Binding(get: { showsVisualizer }, set: { enabled in
-                        showsVisualizer = enabled
-                        if enabled { scroll.scrollTo("playerTop", anchor: .top) }
-                    }))
-                    Divider()
-                    ForEach(PlayerVisualizerStyle.allCases, id: \.self) { choice in
-                        Button {
-                            visualizerStyle = choice
-                            showsVisualizer = true
-                            scroll.scrollTo("playerTop", anchor: .top)
-                        } label: {
-                            if showsVisualizer && visualizerStyle == choice {
-                                Label(choice.title, systemImage: "checkmark")
-                            } else {
-                                Text(choice.title)
-                            }
-                        }
-                        .accessibilityAddTraits(showsVisualizer && visualizerStyle == choice ? .isSelected : [])
+                if floatingCurve.isSupported {
+                    Button(floatingCurve.isActive ? "Close pop-out visualizer" : "Pop-out visualizer",
+                           systemImage: floatingCurve.isActive ? "pip.exit" : "pip.enter") {
+                        floatingCurve.showSignal(true)
+                        floatingCurve.toggle()
                     }
-                } label: {
-                    Label("Visualizers", systemImage: "chart.bar.xaxis")
-                    Text(showsVisualizer ? visualizerStyle.title : "Off")
+                    .disabled(!floatingCurve.isPossible && !floatingCurve.isActive)
+                    .accessibilityIdentifier("popOutVisualizer")
                 }
                 Button("Live levels", systemImage: "waveform") { workspace = .live }
                     .accessibilityIdentifier("liveLevels")
@@ -271,12 +268,12 @@ private struct ListeningGuideView: View {
         NavigationStack {
             List {
                 Section("Play a file") {
-                    Label("Tap Open Audio and choose a mono or stereo file from Files.", systemImage: "1.circle")
+                    Label("In More, choose Show audio player. Tap Open Audio and choose a mono or stereo file from Files.", systemImage: "1.circle")
                     Label("Tap Play, choose Flat, Bass Boost or Vocal, then drag a point to tune.", systemImage: "2.circle")
                     Label("EQ on means this file is being processed. Switch EQ off to compare. Choosing a preset turns it back on.", systemImage: "3.circle")
                 }
                 Section("See the sound") {
-                    Text("In More → Visualizers, pick Spectrum, Waveform or Output levels. Show visualizer hides or restores the last choice. More → Live levels opens all three with render timing.")
+                    Text("Choose More → Pop-out visualizer to float the spectrum and waveform on supported devices. More → Live levels shows those views and output levels with render timing.")
                 }
                 Section("Listen to speech") {
                     Text("Open Presets to search everyday and speech curves. For headphone profiles, choose More → Headphones.")
