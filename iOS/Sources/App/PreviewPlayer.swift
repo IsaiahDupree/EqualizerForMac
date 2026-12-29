@@ -104,7 +104,10 @@ final class PreviewPlayer {
         } else {
             currentOutput = nil
         }
-        if state == .playing { outputName = outputs.first?.portName }
+        if state == .playing {
+            outputName = PlaybackDestination.current
+            rememberReconnectableOutput()
+        }
 
         let assignment = currentOutput.flatMap { outputCorrections[$0.id] }
         let correction = assignment.flatMap { $0.enabled ? $0.settings : nil } ?? Self.bypassedCorrection
@@ -168,7 +171,7 @@ final class PreviewPlayer {
             try startEngine(graph)
             schedule(segment, in: graph, request: request)
             graph.player.play()
-            outputName = session.currentRoute.outputs.first?.portName
+            outputName = PlaybackDestination.current
             state = .playing
             rememberReconnectableOutput()
         } catch {
@@ -247,7 +250,7 @@ final class PreviewPlayer {
         do {
             try startEngine(graph, activateSession: activateSession)
             graph.player.play()
-            outputName = session.currentRoute.outputs.first?.portName
+            outputName = PlaybackDestination.current
             state = .playing
             rememberReconnectableOutput()
         } catch {
@@ -384,9 +387,13 @@ final class PreviewPlayer {
                }),
                PlaybackRouteReconnectPolicy.shouldResume(expectedOutputID: expectedID,
                                                           currentOutputID: output.uid), state == .paused {
-                reconnectOutputID = nil
-                error = nil
-                Task { await play() }
+                // A second route change can arrive while this task is queued.
+                Task { [weak self] in
+                    guard let self, state == .paused, reconnectOutputID == expectedID,
+                          session.currentRoute.outputs.contains(where: { $0.uid == expectedID }) else { return }
+                    error = nil
+                    await play()
+                }
             }
         }
     }

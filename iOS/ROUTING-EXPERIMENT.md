@@ -1,7 +1,32 @@
 # iOS 27 routing experiment
 
-**Build 52 appeared in the iPhone 15 picker. During the reported failures,
-no frames reached the host. Build 53 needs a new physical playback check.**
+## Build 57 · External audio outputs
+
+The original picker failure and earlier experiments are recorded below.
+The receiver now leaves Bluetooth stereo routing enabled without setting
+a permanent speaker preference. A transient speaker override handles the
+handset receiver or a loop back into the virtual route. Switching between
+hardware formats keeps the signal at 48 kHz stereo through Sonance EQ and
+Mini Meters. The final mixer adapts it to the output format. The rebuild
+check compares the hardware with its previous format, independently of
+the fixed input rate.
+
+The offline Apple audio graph measured a 1 kHz test signal within 1.25 Hz
+with a −6 dB EQ gain at 44.1 kHz stereo, 48 kHz mono, 48 kHz 5.1 and
+96 kHz stereo. The route policy check covers speaker fallback and switching
+accessories. Those checks do not establish physical accessory compatibility.
+
+For a physical check, connect each accessory first, then check its name in
+the routing sheet. Test a local file and a compatible source app separately.
+For the source app, confirm both **Receiving audio** and the intended output
+name. Verify an audible EQ change, switch to another accessory, and check
+that the meters follow the source. Disconnect the accessory and confirm
+that a routed stream stays muted on the phone until **Play on iPhone** or
+a new external route. Record source rejection separately from output issues.
+Do any CarPlay setup and checks while parked.
+
+## Route installation and scope
+
 The separate Sonance EQ Route installer bundles
 the Media Device extension. The combined Sonance EQ app starts the receiver
 on the EQ screen and includes a separate file player and AUv3 effect. Installing only

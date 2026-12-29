@@ -157,6 +157,8 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         defer { timer.cancel(); queue.sync {}; sender.stop() }
         let receiving = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "Receiving audio"), object: status)
         XCTAssertEqual(XCTWaiter.wait(for: [receiving], timeout: 6), .completed)
+        XCTAssertTrue(status.label.contains("Output "), status.label)
+        capture("Receiving audio on device", app)
         app.buttons["playerMore"].tap()
         XCTAssertTrue(app.buttons["popOutVisualizer"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["openEffects"].exists)
@@ -250,6 +252,10 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         play.tap()
         let playing = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Pause"), object: play)
         XCTAssertEqual(XCTWaiter.wait(for: [playing], timeout: 15), .completed)
+        app.buttons["AirPlay"].tap()
+        XCTAssertTrue(app.buttons["switchToReceiver"].waitForExistence(timeout: 6))
+        app.buttons["Done"].tap()
+        XCTAssertEqual(play.label, "Pause")
         app.buttons["playerMore"].tap()
         XCTAssertTrue(app.buttons["popOutVisualizer"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["toggleAudioPlayer"].exists)
@@ -326,6 +332,8 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         airPlay.tap()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
         XCTAssertTrue(app.navigationBars["Sonance EQ routing"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["currentPlaybackOutput"].firstMatch.exists)
+        capture("Physical output and routing", app)
         app.buttons["Done"].tap()
         XCTAssertTrue(app.buttons["playerMore"].waitForExistence(timeout: 5))
     }

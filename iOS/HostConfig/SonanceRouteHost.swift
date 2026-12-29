@@ -66,7 +66,9 @@ struct SonanceRouteHost: View {
     @State private var showingEffects = false
     #endif
     @State private var prepared = false
-    @State private var route = SonanceRouteSession(meters: RouteMeters()) { playing in
+    @State private var route = SonanceRouteSession(meters: RouteMeters(), usePhone: {
+        AudioIO.shared.playOnPhone()
+    }) { playing in
         AudioIO.shared.setSonancePlayerActive(playing)
     }
     private let clock = Timer.publish(every: 0.3, on: .main, in: .common).autoconnect()
@@ -128,6 +130,7 @@ struct SonanceRouteHost: View {
         if managesReceiver { io.tick() }
         let link = ETLinkReceiver.shared
         route.monitor(running: io.running && io.sonanceEQ?.engine != nil && link.listening,
-                      connected: link.hasPeer, frames: link.receivedFrames, loopback: io.loopback)
+                      connected: link.hasPeer, frames: link.receivedFrames, loopback: io.loopback,
+                      waitingForOutput: io.waitingForOutput)
     }
 }

@@ -20,6 +20,9 @@ struct PlayerEQStatus: View {
 
     private var status: (title: String, detail: String, color: Color) {
         if let state = route?.state, state != .file {
+            if route?.waitingForOutput == true {
+                return ("Output muted", "Reconnect your headphones or car to listen.", .orange)
+            }
             switch state {
             case .starting: return ("Starting receiver", "Preparing Sonance EQ…", EqualizerEditor.accent)
             case .ready: return (enabled ? "EQ ready" : "EQ off", "Select Sonance EQ in Control Center", EqualizerEditor.accent)
@@ -57,17 +60,20 @@ struct PlayerEQStatus: View {
 
     var body: some View {
         let label = status
+        let output = route?.state == .receiving && route?.waitingForOutput != true
+            ? route?.outputName : (activity == .processing || !enabled ? player.outputName : nil)
         Toggle(isOn: Binding(get: { enabled }, set: { session.setEQBypass(!$0) })) {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
                     Circle().fill(label.color).frame(width: 10, height: 10)
                     Text(label.title).font(.headline)
                 }
-                Text(label.detail).font(.subheadline).foregroundStyle(.secondary)
+                Text(output.map { "Output · " + $0 } ?? label.detail)
+                    .font(.subheadline).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .accessibilityLabel("\(label.title). \(label.detail)")
+        .accessibilityLabel("\(label.title). \(label.detail)" + (output.map { ". Output " + $0 } ?? ""))
         .accessibilityIdentifier("enableEQ")
         .tint(.green)
         .padding(.horizontal, 16).padding(.vertical, 11)

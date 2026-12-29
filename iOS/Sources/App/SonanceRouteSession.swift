@@ -27,6 +27,9 @@ public final class SonanceRouteSession {
     }
     public private(set) var state: State = .starting
     public let meters: SonanceRouteMeters
+    private(set) var outputName: String?
+    private(set) var waitingForOutput = false
+    @ObservationIgnored let usePhone: () -> Void
     public private(set) var visualizer: RouteVisualizerPresentation = .off
 
     func showVisualizer(_ enabled: Bool) {
@@ -42,7 +45,9 @@ public final class SonanceRouteSession {
     @ObservationIgnored private var previousFrames: UInt64 = 0
     @ObservationIgnored private var lastInput: TimeInterval?
 
-    public init(meters: SonanceRouteMeters, switchToFile: @escaping (Bool) -> Void) {
+    public init(meters: SonanceRouteMeters, usePhone: @escaping () -> Void,
+                switchToFile: @escaping (Bool) -> Void) {
+        self.usePhone = usePhone
         self.meters = meters
         self.switchToFile = switchToFile
     }
@@ -82,6 +87,8 @@ public final class SonanceRouteSession {
         guard state != .file else { return }
         showVisualizer(false)
         meters.monitor(false)
+        outputName = nil
+        waitingForOutput = false
         state = .file
         lastInput = nil
         switchToFile(true)
@@ -93,8 +100,12 @@ public final class SonanceRouteSession {
         switchToFile(false)
     }
 
-    public func monitor(running: Bool, connected: Bool, frames: UInt64, loopback: Bool) {
+    public func monitor(running: Bool, connected: Bool, frames: UInt64, loopback: Bool,
+                        waitingForOutput: Bool) {
         guard state != .file else { return }
+        let destination = loopback ? nil : PlaybackDestination.current
+        if outputName != destination { outputName = destination }
+        if self.waitingForOutput != waitingForOutput { self.waitingForOutput = waitingForOutput }
         // Sample AVKit alongside the receiver. A delayed start or a temporary
         // suspension is not a request to switch the visualizer off.
         let presentation = meters.presentation

@@ -127,6 +127,27 @@ changes, and are not the source file's format.
 The Headphone Profile Assistant applies a profile directly to the equalizer.
 Use **Undo** to restore the previous curve.
 
+### Headphones, Bluetooth, USB and CarPlay
+
+Connect the accessory before starting playback. Tap the audio output icon
+to see the route that iOS currently reports. Opening this view leaves file
+playback running.
+
+- **Playing a file in Sonance** uses the output selected in Control Center.
+  You can change accessories there. If playback pauses during a change,
+  check the destination and tap Play.
+- **Playing from a different app** requires that app to send audio to
+  Sonance EQ. Select Sonance EQ in Control Center and check for **Receiving
+  audio** and the accessory name. If the source switches directly to the
+  headphones or car and incoming audio stops, Sonance cannot EQ that stream.
+- If a routed stream moves from an accessory back to the phone, Sonance
+  mutes its mixer. Connect another output or tap **Play on iPhone**.
+
+The receiver runs the EQ and meters at the link's 48 kHz stereo format.
+The main mixer converts to the output device format. Tests with an offline
+mixer cover rate and channel conversion. Pairing, hardware latency and
+CarPlay handoff still require a physical check.
+
 ### Player visualizers
 
 1. Choose **Sonance EQ** as the output in Control Center. Start playback in
@@ -208,9 +229,9 @@ saves the current EQ. Build 2 loads the EQ settings from build 1 when upgrading.
   audio. Stop playback in Sonance when you’re done.
 - A system interruption pauses at the current position. Sonance follows the
   system's resume recommendation on iOS 27 and the interruption-end option on
-  earlier iOS versions. Removing the active Bluetooth output also pauses at the
-  current position; playback resumes automatically only if that same Bluetooth
-  output ID returns. Otherwise tap Play to continue from the saved position on
+  earlier iOS versions. Removing the active Bluetooth or car output also pauses at the
+  current position. Playback resumes automatically only if the same output
+  ID returns. Otherwise tap Play to continue from the saved position on
   the current route. A user pause or Stop is never automatically resumed.
 - Force-quitting Sonance stops its own player. Reopening restores your EQ and
   opens the local player with an empty file selection. Choose a file and press

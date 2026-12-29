@@ -47,3 +47,21 @@ enum PlaybackRouteReconnectPolicy {
         return activeOutputID
     }
 }
+
+enum PlaybackDestination {
+    static var current: String? {
+        let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
+        guard !outputs.isEmpty else { return nil }
+        return outputs.map { port in
+            let name = port.portName
+            switch port.portType {
+            case .carAudio: return name == "CarPlay" ? name : "Car audio · \(name)"
+            case .bluetoothA2DP, .bluetoothLE, .bluetoothHFP: return "Bluetooth · \(name)"
+            case .builtInSpeaker: return "iPhone Speaker"
+            case .builtInReceiver: return "iPhone Receiver"
+            case .usbAudio: return "USB · \(name)"
+            default: return name
+            }
+        }.joined(separator: ", ")
+    }
+}

@@ -1328,8 +1328,7 @@ if first_persist >= 0:
     prefix = audio_source[:first_persist + len(route_history_persist)]
     suffix = audio_source[first_persist + len(route_history_persist):]
     audio_source = prefix + suffix.replace(route_history_persist, '')
-# Stereo route audio flows through the same Sonance EQ as the editor. The
-# optional multichannel EffectDeck output cannot use the mono/stereo AU.
+# Feed the stereo Sonance EQ before adapting to the physical output.
 if 'var sonanceEQ: AVAudioUnit?' not in audio_source:
     audio_source = audio_source.replace(
         '    private var node: AVAudioSourceNode?',
@@ -1357,7 +1356,78 @@ if 'var sonanceEQ: AVAudioUnit?' not in audio_source:
     audio_source = audio_source.replace(
         'Logger(subsystem: "ai.nemut.effetune", category: "audio")',
         'Logger(subsystem: "com.isaiahdupree.SonanceEQ.iOSPrototype", category: "audio")')
-for required in ('engine.connect(src, to: unit, format: fmt)', 'engine.detach(unit)',
+# Process the fixed-rate stereo link before the hardware mixer's format
+# conversion. Hardware route rebuilds compare two hardware snapshots.
+if 'SonanceOutput.connect(' not in audio_source:
+    audio_source = replace_section(audio_source, '            // .playAndRecord ', '            pinInputToBuiltInMic(session)',
+                  '''            try session.setCategory(.playAndRecord, mode: .default, options: SonanceOutput.options)
+            try? session.setPreferredSampleRate(SonanceOutput.sampleRate)
+            try? session.setPreferredIOBufferDuration(prefs.latency.bufferDuration)
+            try session.setActive(true)
+''')
+    audio_source = replace_section(audio_source, '        let sr = ETAudioSessionRules.effectiveSampleRate(session.sampleRate)',
+                  '        let state = RenderState(',
+                  '''        hardwareRate = session.sampleRate
+        hardwareChannels = ETAudioSessionRules.processingChannels(forOutputChannels: session.outputNumberOfChannels)
+        let sr = SonanceOutput.sampleRate
+        let factor = Int(prefs.processingRate.factor)
+        let channels = SonanceOutput.channels
+''')
+    audio_source = replace_section(audio_source, '        let fmt = AVAudioFormat(standardFormatWithSampleRate: sr,',
+                  '        let src = AVAudioSourceNode', '')
+    audio_source = replace_section(audio_source, '        if let unit = sonanceEQ, channels <= 2 {', '        node = src',
+                  '''        SonanceOutput.connect(src, effect: sonanceEQ, to: engine)
+        engine.mainMixerNode.outputVolume = waitingForOutput ? 0 : 1
+''')
+    audio_source = replace_section(audio_source, '    private func configureMultichannelOutput(', '    private func escapeVirtualDevice(', '')
+    audio_source = audio_source.replace('    private var sonancePlayerActive = true',
+        '''    private var hardwareRate: Double?
+    private var hardwareChannels: Int?
+    private var handoff = SonanceOutputHandoff()
+    var waitingForOutput: Bool { handoff.waitingForOutput }
+
+    func playOnPhone() {
+        handoff.usePhone()
+        if running { engine.mainMixerNode.outputVolume = 1 }
+    }
+
+    private var sonancePlayerActive = true''', 1)
+    audio_source = audio_source.replace('        let cur = sess.currentRoute',
+        r'''        let cur = sess.currentRoute
+        if !sonancePlayerActive {
+            let wasWaiting = waitingForOutput
+            let ports = cur.outputs.filter {
+                !ETAudioSessionRules.isOwnDevice(portName: $0.portName)
+            }.map(\.portType)
+            handoff.observe(ports, receiving: ETLinkReceiver.shared.hasPeer)
+            if running && wasWaiting != waitingForOutput {
+                engine.mainMixerNode.outputVolume = waitingForOutput ? 0 : 1
+            }
+        }''', 1)
+    for before, after in (
+        ('        let built = render?.sampleRate', '        let built = hardwareRate'),
+        ('built: render?.channels,', 'built: hardwareChannels,'),
+        ('        if let route, route.inputs.contains(where: { $0.portType == .builtInMic }) { return }',
+         '''        let active = route ?? session.currentRoute
+        guard active.inputs.contains(where: { $0.portType == .bluetoothHFP }),
+              !active.outputs.contains(where: { $0.portType == .carAudio }) else { return }'''),
+        ('        switch escape.decide(onVirtual: onVirtual, onSpeaker: onSpeaker, now: now) {',
+         r'''        // Only redirect a self-loop or the handset earpiece. An override
+        // expires on route change, unlike the persistent defaultToSpeaker flag.
+        let receiver = SonanceOutput.requiresSpeaker(outs.map(\.portType))
+        switch escape.decide(onVirtual: onVirtual || receiver, onSpeaker: onSpeaker, now: now) {'''),
+        ('        try? AVAudioSession.sharedInstance().setActive(false)\n        if !keepListening { ETLinkReceiver.shared.stop() }',
+         '''        if !keepListening {
+            handoff.usePhone()
+            try? AVAudioSession.sharedInstance().setActive(false)
+            ETLinkReceiver.shared.stop()
+        }'''),
+    ):
+        if audio_source.count(before) != 1:
+            raise SystemExit(f"Cannot adapt Sonance physical output at {before}")
+        audio_source = audio_source.replace(before, after, 1)
+for required in ('SonanceOutput.connect(src, effect: sonanceEQ, to: engine)', 'engine.detach(unit)',
+                 'options: SonanceOutput.options', 'let built = hardwareRate', 'built: hardwareChannels,',
                  'guard !sonancePlayerActive else { return }\n        lifecycle.startAttempted',
                  'if active { stop() }'):
     if required not in audio_source:
