@@ -18,12 +18,23 @@ private struct EqualizerView: View {
     @State private var showingGuide = false
     @State private var workspace = AudioWorkspace.equalizer
     @State private var floatingCurve = FloatingCurve()
+    @State private var popOut = false
+    @State private var systemWindow = false
+    @Environment(\.scenePhase) private var phase
     @AppStorage("player.controls.visible") private var showsPlayer = false
 #if DEBUG
     @State private var didCheckPlaybackFixture = false
 #endif
 
     private var player: PreviewPlayer { session.player }
+    private var routed: Bool { route != nil && route?.state != .file }
+    private var receiving: Bool { routed ? route?.state == .receiving : player.state == .playing }
+    private var needsMeter: Bool {
+        routed && phase == .active && (workspace == .live || (popOut && !systemWindow))
+    }
+    private func readSignal() -> AudioAnalysisFrame? {
+        routed ? route?.readAnalysis() : player.readAnalysis()
+    }
 
     var body: some View {
         NavigationStack {
@@ -48,10 +59,11 @@ private struct EqualizerView: View {
                                 Button("Back to equalizer", systemImage: "chevron.left") { workspace = .equalizer }
                                     .frame(minHeight: 44)
                                     .accessibilityIdentifier("backToEQ")
-                                LiveAudioView(active: player.state == .playing,
-                                              waitingMessage: player.fileName.map { "\($0) is selected. Show the audio player in More, then tap Play to view its output." } ?? "Open audio, then tap Play to view its output.",
-                                              read: player.readAnalysis, readMetrics: player.readRenderMetrics,
-                                              onChooseAudio: { pickingFile = true })
+                                LiveAudioView(active: receiving,
+                                              waitingMessage: routed ? "Choose Sonance EQ in Control Center and play audio in your source app." : "Play a file in the audio player to see its levels.",
+                                              read: readSignal, readMetrics: { routed ? nil : player.readRenderMetrics() },
+                                              sourceLabel: routed ? (route?.meters.inputSelected == true ? "Effects input" : "Effects output") : "Post EQ",
+                                              onChooseAudio: { showsPlayer = true; pickingFile = true })
                             } else {
                                 editor
                             }
@@ -64,8 +76,13 @@ private struct EqualizerView: View {
                     .id(workspace)
                 }
                 .background(Color(uiColor: .systemGroupedBackground))
+                .overlay {
+                    if popOut && !systemWindow {
+                        MeterWindow(active: receiving, read: readSignal, close: closeVisualizer)
+                    }
+                }
                 .overlay(alignment: .topLeading) {
-                    if floatingCurve.isSupported {
+                    if floatingCurve.isSupported && !routed {
                         FloatingCurvePreview(player: player, curve: floatingCurve)
                             .frame(width: 2, height: 2)
                             .allowsHitTesting(false)
@@ -79,6 +96,29 @@ private struct EqualizerView: View {
         .onAppear { loadDebugPlaybackFixtureIfRequested() }
 #endif
         .tint(EqualizerEditor.accent)
+        .onChange(of: needsMeter, initial: true) { _, enabled in route?.meters.monitor(enabled) }
+        .onChange(of: routed) { _, _ in
+            if popOut { closeVisualizer() }
+        }
+        .task(id: popOut) {
+            guard popOut else { return }
+            // Show the draggable panel immediately. Only hide it once the
+            // system has really presented PiP, including on the first tap.
+            let deadline = ContinuousClock.now + .seconds(2)
+            while !Task.isCancelled {
+                let visible = routed ? route?.meters.visible == true : floatingCurve.isActive
+                if visible {
+                    if !systemWindow { systemWindow = true }
+                } else if systemWindow {
+                    closeVisualizer()
+                    return
+                } else if ContinuousClock.now >= deadline {
+                    if routed { route?.meters.show(false) }
+                    return
+                }
+                do { try await Task.sleep(for: .milliseconds(120)) } catch { return }
+            }
+        }
         .sheet(isPresented: $showingPresets) {
             PresetLibraryView(library: session.presets, session: session)
                 .tint(EqualizerEditor.accent)
@@ -224,23 +264,36 @@ private struct EqualizerView: View {
         }
     }
 
+    private func closeVisualizer() {
+        popOut = false
+        systemWindow = false
+        route?.meters.show(false)
+        if floatingCurve.isActive { floatingCurve.toggle() }
+    }
+
     private func moreMenu(_ scroll: ScrollViewProxy) -> some View {
         Menu {
+            Button(popOut ? "Close pop-out visualizer" : "Pop-out visualizer",
+                   systemImage: popOut ? "pip.exit" : "pip.enter") {
+                if popOut {
+                    closeVisualizer()
+                } else {
+                    popOut = true
+                    if routed {
+                        route?.meters.show(true)
+                    } else if floatingCurve.isPossible {
+                        floatingCurve.showSignal(true)
+                        if !floatingCurve.isActive { floatingCurve.toggle() }
+                    }
+                }
+            }
+            .accessibilityIdentifier("popOutVisualizer")
             Button(showsPlayer ? "Hide audio player" : "Show audio player",
                    systemImage: showsPlayer ? "rectangle.compress.vertical" : "folder") {
                 showsPlayer.toggle()
             }
             .accessibilityIdentifier("toggleAudioPlayer")
             if workspace == .equalizer {
-                if floatingCurve.isSupported {
-                    Button(floatingCurve.isActive ? "Close pop-out visualizer" : "Pop-out visualizer",
-                           systemImage: floatingCurve.isActive ? "pip.exit" : "pip.enter") {
-                        floatingCurve.showSignal(true)
-                        floatingCurve.toggle()
-                    }
-                    .disabled(!floatingCurve.isPossible && !floatingCurve.isActive)
-                    .accessibilityIdentifier("popOutVisualizer")
-                }
                 Button("Live levels", systemImage: "waveform") { workspace = .live }
                     .accessibilityIdentifier("liveLevels")
                 Button("A/B Compare", systemImage: "circle.lefthalf.filled") { showingComparison = true }
@@ -312,7 +365,10 @@ private struct ListeningGuideView: View {
                     Label("EQ on means this file is being processed. Switch EQ off to compare. Choosing a preset turns it back on.", systemImage: "3.circle")
                 }
                 Section("See the sound") {
-                    Text("Choose More → Pop-out visualizer to float the spectrum and waveform on supported devices. More → Live levels shows those views and output levels with render timing.")
+                    Text("Choose More → Pop-out visualizer to float the meters. If Picture in Picture is unavailable, drag the smaller window inside Sonance EQ. Live levels shows the spectrum, waveform and peaks.")
+                    if hasRoute {
+                        Text("Routed audio is measured at the output of the Effects chain, before the main EQ. File playback is measured after EQ.")
+                    }
                 }
                 Section("Listen to speech") {
                     Text("Open Presets to search everyday and speech curves. For headphone profiles, choose More → Headphones.")
@@ -325,11 +381,11 @@ private struct ListeningGuideView: View {
                 }
                 Section("Play through CarPlay or Bluetooth") {
                     Text("Connect CarPlay or Bluetooth, open an audio file in Sonance, and start playback. Sonance applies its EQ to that file and sends the processed audio to the active iPhone output route.")
-                    Text("This does not apply Sonance EQ to SoundCloud, Apple Music, or other apps playing their own audio. iOS doesn’t give Sonance a general-purpose system-wide audio tap or a supported way to chain another app’s audio through Sonance and then back out to CarPlay.")
+                    Text("For audio from another app, check the selected output in Control Center. Source support varies. Selecting a different output can disconnect Sonance EQ.")
                         .foregroundStyle(.secondary)
                 }
                 Section("Keep your sound") {
-                    Text("Open Presets to save a sound. Use the ••• menu there to import or export. More → Headphones → Output Correction can apply a saved preset to a recognized output during Sonance file playback.")
+                    Text("Tap Presets to load a sound. Pro lets you save your own, import Sonance JSON or AutoEq text files, and export a preset or your entire library.")
                 }
                 Section("Use Siri or Shortcuts") {
                     Text("Say “Enable EQ bypass in Sonance EQ” to hear the selected file without EQ, or “Disable EQ bypass in Sonance EQ” to restore your saved curve.")

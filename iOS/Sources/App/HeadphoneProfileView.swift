@@ -3,6 +3,8 @@ import SwiftUI
 struct HeadphoneProfileView: View {
     let session: EqualizerSession
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.sonancePresetAccess) private var access
+    @State private var upgrading = false
     @State private var bassImpact = 0
     @State private var vocalPosition = 0
     @State private var trebleComfort = 0
@@ -44,7 +46,7 @@ struct HeadphoneProfileView: View {
                     }
                     .padding(.vertical, 5)
 
-                    Button("Save Profile to Presets", systemImage: "bookmark") {
+                    Button("Save Profile to Presets", systemImage: access?.unlocked() == true ? "bookmark" : "lock.fill") {
                         saveProfile()
                     }
                     .accessibilityIdentifier("saveHeadphoneProfile")
@@ -63,6 +65,7 @@ struct HeadphoneProfileView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
+        .modifier(PresetUpgrade(presented: $upgrading))
         .alert("Headphone Profile", isPresented: Binding(
             get: { message != nil },
             set: { if !$0 { message = nil } }
@@ -101,6 +104,7 @@ struct HeadphoneProfileView: View {
     }
 
     private func saveProfile() {
+        guard access?.unlocked() == true else { upgrading = true; return }
         do {
             try session.presets.save(suggestedSettings, name: profileName)
             message = "Saved \(try PresetLibrary.validName(profileName)) to your preset library."

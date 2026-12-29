@@ -128,13 +128,14 @@ struct QuickPicks: View {
         Button(action: openPresets) {
             HStack(spacing: 5) {
                 Text("Presets")
-                Image(systemName: "chevron.down").font(.caption.bold())
+                Image(systemName: "square.stack").font(.caption.bold())
             }
             .foregroundStyle(EqualizerEditor.accent)
             .fixedSize(horizontal: true, vertical: false)
             .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.horizontal, 10)
-            .background(.background, in: Capsule())
+            .background(EqualizerEditor.accent.opacity(0.10), in: Capsule())
+            .overlay(Capsule().stroke(EqualizerEditor.accent.opacity(0.24)))
             .contentShape(Capsule())
         }
         .accessibilityIdentifier("Presets")

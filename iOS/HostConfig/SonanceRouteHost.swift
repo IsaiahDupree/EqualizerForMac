@@ -1,6 +1,54 @@
 import Combine
 import SonanceEQPlayer
 import SwiftUI
+import AVKit
+
+@MainActor
+private final class RouteMeters: SonanceRouteMeters {
+    private var pip: ETPiPVisualizer { .shared }
+    private let output = Int32(ET_METER_TAP_OUTPUT)
+    private var monitoring = false
+    private var firstFrame: UInt64 = 0
+    private var lastEnd: UInt64 = 0
+    private var lastUpdate: TimeInterval = 0
+
+    func prepare() { pip.prepare() }
+    var visible: Bool { pip.sonanceVisible }
+    var inputSelected: Bool { pip.point == Int32(ET_METER_TAP_INPUT) }
+
+    func show(_ enabled: Bool) {
+        if enabled {
+            guard AVPictureInPictureController.isPictureInPictureSupported() else { return }
+            pip.select(output)
+        } else if pip.selected != nil || pip.point != nil || visible {
+            pip.select(nil)
+        }
+    }
+
+    func monitor(_ enabled: Bool) {
+        if enabled && !monitoring {
+            _ = ETMeterTap_Read(0, nil, 0, &firstFrame)
+            lastEnd = firstFrame
+            lastUpdate = 0
+        }
+        monitoring = enabled
+        if pip.point == nil {
+            ETMeterTap_SetPoint(enabled ? output : Int32(ET_METER_TAP_OFF))
+        }
+    }
+
+    func read(into stereo: inout [Float]) -> Double? {
+        guard monitoring else { return nil }
+        // PiP releases its tap on dismissal. Keep Live Audio independent.
+        if pip.point == nil { ETMeterTap_SetPoint(output) }
+        let frames = UInt32(stereo.count / 2)
+        var end: UInt64 = 0
+        guard ETMeterTap_Read(firstFrame, &stereo, frames, &end) == frames else { return nil }
+        let now = ProcessInfo.processInfo.systemUptime
+        if end != lastEnd { lastEnd = end; lastUpdate = now }
+        return now - lastUpdate < 0.25 ? AudioIO.shared.sampleRate : nil
+    }
+}
 
 /// Keep the receiver running while the editor is visible, including when
 /// Control Center covers it. The Effects panel already has its own timer.
@@ -10,7 +58,7 @@ struct SonanceRouteHost: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var showingEffects = false
     @State private var prepared = false
-    @State private var route = SonanceRouteSession { playing in
+    @State private var route = SonanceRouteSession(meters: RouteMeters()) { playing in
         AudioIO.shared.setSonancePlayerActive(playing)
     }
     private let clock = Timer.publish(every: 0.3, on: .main, in: .common).autoconnect()
@@ -21,6 +69,7 @@ struct SonanceRouteHost: View {
             showingEffects = true
         }
         .task {
+            route.meters.prepare()
             guard !prepared else { return }
             let io = AudioIO.shared
             do {

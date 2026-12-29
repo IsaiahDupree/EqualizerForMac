@@ -1,8 +1,162 @@
 import XCTest
+import StoreKitTest
 
 /// Interaction checks for the EffectDeck workflows inside the Sonance EQ host.
 /// The routing case launches with a disposable seeded chain on the simulator.
 final class EffectDeckParitySmokeTests: XCTestCase {
+    @MainActor
+    private func capture(_ title: String, _ app: XCUIApplication) {
+        let image = XCTAttachment(screenshot: app.screenshot())
+        image.name = title
+        image.lifetime = .keepAlways
+        add(image)
+    }
+
+    @MainActor
+    func testFilterFollowsSelectedDotWithoutDisclosure() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-player.controls.visible", "NO"]
+        app.launch()
+        XCTAssertTrue(app.buttons["quick-Flat"].waitForExistence(timeout: 20))
+        app.buttons["quick-Flat"].tap()
+        let plot = app.descendants(matching: .any)["eqResponse"].firstMatch
+        func tap(_ hz: Double) {
+            plot.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(
+                dx: 36 + (plot.frame.width - 58) * log10(hz / 20) / 3,
+                dy: 16 + (plot.frame.height - 42) / 2)).tap()
+        }
+        tap(250)
+        let mode = app.buttons["eqFilterMode"]
+        XCTAssertTrue(mode.isHittable)
+        XCTAssertEqual(mode.value as? String, "Bell")
+        mode.tap()
+        for key in ["peaking","lowShelf","highShelf","lowPass","highPass","notch","bandPass","allPass"] {
+            XCTAssertTrue(app.buttons["filterMode-\(key)"].exists, key)
+        }
+        capture("Filter modes", app)
+        app.buttons["filterMode-highPass"].tap()
+        XCTAssertEqual(mode.value as? String, "High Pass")
+        XCTAssertFalse(app.sliders["eqGain"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["eqSlope"].firstMatch.exists)
+        tap(1000)
+        XCTAssertEqual(mode.value as? String, "Bell")
+        XCTAssertTrue(app.sliders["eqGain"].exists)
+        tap(250)
+        XCTAssertEqual(mode.value as? String, "High Pass")
+        capture("Selected band", app)
+        app.buttons["undoEQ"].tap()
+        XCTAssertTrue(app.buttons["redoEQ"].isEnabled)
+        app.buttons["quick-Flat"].tap()
+    }
+
+    #if targetEnvironment(simulator)
+    @MainActor
+    func testPresetToolsOfferProAndLoadingStaysAvailable() async throws {
+        continueAfterFailure = false
+        let config = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "SonanceStoreKit", withExtension: "storekit"))
+        let store = try SKTestSession(contentsOf: config)
+        store.disableDialogs = true
+        store.clearTransactions()
+        defer { store.clearTransactions(); store.resetToDefaultState() }
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.buttons["Presets"].waitForExistence(timeout: 20))
+        app.buttons["Presets"].tap()
+        XCTAssertTrue(app.buttons["presetPro"].waitForExistence(timeout: 6))
+        capture("Preset library", app)
+        for key in ["saveCurrentPreset", "importPresets", "exportPresets"] {
+            app.buttons[key].tap()
+            XCTAssertTrue(app.staticTexts["proTitle"].waitForExistence(timeout: 6))
+            if key == "saveCurrentPreset" { capture("Preset upgrade", app) }
+            app.buttons["closePresetUpgrade"].tap()
+            XCTAssertTrue(app.buttons["presetPro"].waitForExistence(timeout: 5))
+        }
+        app.buttons["preset-Bass Boost"].tap()
+        XCTAssertTrue(app.buttons["quick-Bass Boost"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["quick-Bass Boost"].isSelected)
+        _ = try await store.buyProduct(identifier: "com.isaiahdupree.SonanceEQ.pro")
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["Presets"].waitForExistence(timeout: 20))
+        app.buttons["Presets"].tap()
+        XCTAssertTrue(app.buttons["saveCurrentPreset"].waitForExistence(timeout: 6))
+        XCTAssertFalse(app.buttons["presetPro"].exists)
+        app.buttons["saveCurrentPreset"].tap()
+        let name = "Studio \(UUID().uuidString.prefix(5))"
+        let alert = app.alerts["Save Preset"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.textFields.firstMatch.tap()
+        alert.textFields.firstMatch.typeText(name)
+        alert.buttons["Save"].tap()
+        let row = app.buttons["savedPreset-\(name)"]
+        XCTAssertTrue(row.waitForExistence(timeout: 6))
+        app.buttons["exportPresets"].tap()
+        XCTAssertTrue(app.buttons["Export Current EQ"].waitForExistence(timeout: 5))
+        let libraryExport = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Export Library")).firstMatch
+        XCTAssertTrue(libraryExport.isEnabled)
+        app.buttons["Export Current EQ"].tap()
+        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 8))
+        capture("Export file", app)
+        app.terminate()
+        store.clearTransactions()
+        app.launch()
+        XCTAssertTrue(app.buttons["Presets"].waitForExistence(timeout: 20))
+        app.buttons["Presets"].tap()
+        XCTAssertTrue(app.buttons["presetPro"].waitForExistence(timeout: 6))
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(app.staticTexts["curveTitle"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["curveTitle"].label, name)
+    }
+
+    @MainActor
+    func testRoutedAudioFeedsMetersAndVisualizerWithoutAFile() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-player.controls.visible", "NO"]
+        app.launch()
+        let status = app.descendants(matching: .any)["enableEQ"].firstMatch
+        XCTAssertTrue(status.waitForExistence(timeout: 20))
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "Select Sonance EQ"), object: status)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 18), .completed)
+        let sender = ETLinkSender.shared
+        sender.start()
+        let connected = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in sender.connected }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [connected], timeout: 5), .completed)
+        // A quiet 750 Hz stereo calibration signal. 960 samples = 20 ms at 48 kHz.
+        let samples: [Float] = (0..<960).flatMap { n -> [Float] in
+            let sample = Float(0.003 * sin(Double(n) * .pi / 32))
+            return [sample, sample * 0.5]
+        }
+        let queue = DispatchQueue(label: "Sonance.RouteMeterTest")
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(deadline: .now(), repeating: .milliseconds(20))
+        timer.setEventHandler { ETLinkSenderPushInterleaved(samples, 960, 2) }
+        timer.resume()
+        defer { timer.cancel(); queue.sync {}; sender.stop() }
+        let receiving = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "Receiving audio"), object: status)
+        XCTAssertEqual(XCTWaiter.wait(for: [receiving], timeout: 6), .completed)
+        openLive(app)
+        XCTAssertFalse(app.buttons["chooseLiveAudio"].exists)
+        let peak = app.staticTexts["spectrumPeak"]
+        let measured = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label MATCHES %@", "7[2-8][0-9] Hz peak"), object: peak)
+        XCTAssertEqual(XCTWaiter.wait(for: [measured], timeout: 10), .completed, app.debugDescription)
+        capture("Routed live levels", app)
+        app.buttons["backToEQ"].tap()
+        app.buttons["playerMore"].tap()
+        app.buttons["popOutVisualizer"].tap()
+        let reading = app.staticTexts["meterReading"]
+        let live = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label MATCHES %@", "7[2-8][0-9] Hz peak"), object: reading)
+        XCTAssertEqual(XCTWaiter.wait(for: [live], timeout: 8), .completed, app.debugDescription)
+        capture("Floating visualizer", app)
+        app.buttons["closeVisualizer"].tap()
+        XCTAssertFalse(reading.exists)
+        XCTAssertTrue(status.label.contains("Receiving audio"))
+        XCTAssertFalse(app.buttons["openAudio"].isHittable)
+    }
+    #endif
+
     @MainActor
     private func showAudioPlayer(_ app: XCUIApplication) {
         XCTAssertTrue(app.buttons["playerMore"].waitForExistence(timeout: 20))

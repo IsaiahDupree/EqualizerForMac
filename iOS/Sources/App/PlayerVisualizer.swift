@@ -1,5 +1,76 @@
 import SwiftUI
 
+/// Immediate in-app window while the native presentation starts. The overlay
+/// owns no audio session and leaves the rest of the editor interactive.
+struct MeterWindow: View {
+    let active: Bool
+    let read: () -> AudioAnalysisFrame?
+    let close: () -> Void
+    @State private var position: CGPoint?
+    @GestureState private var drag = CGSize.zero
+    @State private var signal: AudioAnalysisFrame?
+    @Environment(\.scenePhase) private var phase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            let width = max(1, min(size.width - 24, 318))
+            let origin = position ?? CGPoint(x: size.width - width / 2 - 12, y: size.height - 86)
+            VStack(spacing: 0) {
+                HStack(spacing: 6) {
+                    Image(systemName: "waveform")
+                    Text("Visualizer").fontWeight(.semibold)
+                    Spacer(minLength: 0)
+                    Text(reading).font(.caption.monospacedDigit()).foregroundStyle(.cyan)
+                        .lineLimit(1).minimumScaleFactor(0.75)
+                        .accessibilityIdentifier("meterReading")
+                    Button(action: close) {
+                        Image(systemName: "xmark.circle.fill").font(.title3).frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Close visualizer")
+                    .accessibilityIdentifier("closeVisualizer")
+                }
+                .font(.subheadline)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                .padding(.leading, 12)
+                AudioSpectrumView(frame: signal, compact: true).frame(height: 57)
+                AudioWaveformView(frame: signal).frame(height: 42)
+            }
+            .frame(width: width)
+            .foregroundStyle(.white)
+            .background(analyzerBackground, in: RoundedRectangle(cornerRadius: 18))
+            .overlay(RoundedRectangle(cornerRadius: 18).stroke(.white.opacity(0.22)))
+            .shadow(color: .black.opacity(0.24), radius: 12, y: 4)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(coordinateSpace: .global)
+                .updating($drag) { value, delta, _ in delta = value.translation }
+                .onEnded { position = bounded(origin, $0.translation, size, width) })
+            .position(bounded(origin, drag, size, width))
+        }
+        .task(id: phase == .active && active) {
+            signal = nil
+            guard phase == .active && active else { return }
+            while !Task.isCancelled {
+                signal = read()
+                do { try await Task.sleep(for: .milliseconds(reduceMotion ? 250 : 60)) }
+                catch { return }
+            }
+        }
+    }
+
+    private var reading: String {
+        guard let signal else { return active ? "Listening…" : "Waiting for audio" }
+        guard let peak = signal.dominantFrequency else { return "Quiet" }
+        return "\(Int(peak.rounded())) Hz peak"
+    }
+
+    private func bounded(_ point: CGPoint, _ delta: CGSize, _ size: CGSize, _ width: CGFloat) -> CGPoint {
+        CGPoint(x: max(width / 2 + 8, min(size.width - width / 2 - 8, point.x + delta.width)),
+                y: max(79, min(size.height - 79, point.y + delta.height)))
+    }
+}
+
 enum PlayerVisualizerStyle: String, CaseIterable {
     case spectrum, waveform, levels
 

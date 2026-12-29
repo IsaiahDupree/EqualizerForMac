@@ -62,6 +62,20 @@ final class AudioAnalysisMonitor {
         var info = SonanceAnalysisInfo()
         let ready = SonanceAnalysisRead(capture, &left, &right, &info)
         SonanceAnalysisRequest(capture)
+        return analyze(ready, info)
+    }
+
+    // The EffectDeck meter ring supplies interleaved stereo on the main actor.
+    func read(stereo: [Float], rate: Double) -> AudioAnalysisFrame? {
+        guard stereo.count == count * 2 else { return nil }
+        for i in 0..<count {
+            left[i] = stereo[i * 2]
+            right[i] = stereo[i * 2 + 1]
+        }
+        return analyze(true, SonanceAnalysisInfo(sampleRate: rate, channelCount: 2))
+    }
+
+    private func analyze(_ ready: Bool, _ info: SonanceAnalysisInfo) -> AudioAnalysisFrame? {
         let now = ProcessInfo.processInfo.systemUptime
         if ready, (8_000...192_000).contains(info.sampleRate), let transform {
             let stereo = info.channelCount == 2

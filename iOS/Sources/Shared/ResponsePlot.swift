@@ -24,9 +24,9 @@ struct ResponsePlot: View {
         GeometryReader { geometry in
             let scale = PlotScale(size: geometry.size, sampleRate: sampleRate)
             let points = bands.compactMap { band -> BandPoint? in
-                guard band.enabled, band.frequency <= scale.highestFrequency else { return nil }
+                guard band.frequency <= scale.highestFrequency else { return nil }
                 let gain = band.type.usesGain ? Double(band.gain) : 0
-                return BandPoint(id: band.id, location: scale.point(frequency: band.frequency, gain: gain))
+                return BandPoint(id: band.id, enabled: band.enabled, location: scale.point(frequency: band.frequency, gain: gain))
             }
 
             Canvas { context, _ in
@@ -180,13 +180,20 @@ struct ResponsePlot: View {
         if isSelected {
             context.fill(Path(ellipseIn: point.bounds(radius: 11)), with: .color(trace.opacity(0.28)))
         }
-        context.fill(Path(ellipseIn: point.bounds(radius: isSelected ? 6 : 4.5)),
-                     with: .color(isSelected ? .white : trace))
+        let dot = Path(ellipseIn: point.bounds(radius: isSelected ? 6 : 4.5))
+        let color = isSelected ? Color.white : trace
+        if point.enabled {
+            context.fill(dot, with: .color(color))
+        } else {
+            context.fill(dot, with: .color(panel))
+            context.stroke(dot, with: .color(color.opacity(0.8)), lineWidth: 1.5)
+        }
     }
 }
 
 private struct BandPoint {
     let id: UUID
+    let enabled: Bool
     let location: CGPoint
 
     func distance(to touch: CGPoint) -> Double { hypot(location.x - touch.x, location.y - touch.y) }

@@ -61,6 +61,11 @@ player view. Press Play to resume. Presets work without opening Effects.
 The app includes the Mac app’s ten starting bands and the bundled 8,862-entry
 headphone correction catalog. Choose a band from the dropdown or tap its point on the curve. Drag the
 point left or right to change frequency and up or down to change gain.
+**Filter mode** is always visible for the selected point. Choose Bell, Low Shelf,
+High Shelf, Low Pass, High Pass, Notch, Band Pass or All Pass. Cut filters show
+Slope in place of Q. Use the switch next to the band name to bypass just that
+band. Its hollow dot remains selectable. Mid-Side and Linear-Phase FIR are
+visible below the band controls without expanding a section.
 Press **+** to create and select a flat 1 kHz bell, or **−** to remove the
 selected band. The iPhone editor supports up to 32 bands. The sliders remain
 available for fine adjustments and Q. Preamp controls the overall level. The
@@ -87,15 +92,25 @@ processing delay at 48 kHz; the matching bypass path keeps the same delay. The
 filter and latency behavior still need Apple-runtime response and deadline
 verification before release.
 
-Open **Presets → Save Current EQ** to save the entire curve and preamp under a
-name. The library can import multiple Sonance EQ files at once, export a
+### Preset library
+
+Open **Presets** to search and load a saved or built-in sound. **Save**,
+**Import** and **Export** are at the top of the library. They require verified
+Pro access, including during the seven-day audio trial. Replacing a saved EQ
+and saving a headphone profile also require Pro. Loading remains available
+from the library, including the preset browser after the audio trial ends.
+The existing audio processing trial still applies.
+
+**Save** stores the displayed curve and preamp under a name. Pro can import
+multiple Sonance EQ files at once, export the current settings without saving a
+copy first, export a
 single Mac-compatible `.sonanceeq.json` preset, or back up the library in
 one iOS preset collection. Imported presets keep their original band count,
 with up to 32 filters including shelves, cuts, and the Mac filter shapes.
 The preset keeps the filter values and enabled states. Bypass is a separate
 playback control.
 
-Use **Import Presets** in the library to open AutoEq `ParametricEQ.txt` files
+Use **Import** in the library to open AutoEq `ParametricEQ.txt` files
 with bell and shelf filters or Wavelet / Equalizer APO `GraphicEQ:` curves. A
 GraphicEQ curve is fitted to up to 32 parametric bell filters, gets estimated
 headroom when the file has no preamp, and is labeled as an approximation during
@@ -114,14 +129,16 @@ The app keeps the working curve when auditioning A.
 
 ### Player visualizers
 
-Open a file and start playback, then choose **More → Pop-out visualizer** on a
-supported device. The Picture in Picture window shows the file's post-EQ
-spectrum and waveform. Close it from the window or choose **More → Close
-pop-out visualizer**. The pop-out is available when iOS reports Picture in
-Picture is ready; it does not receive audio from other apps.
+While receiving audio in the combined host, choose **More → Pop-out visualizer**.
+The route uses EffectDeck's Mini Meters Picture in Picture controller. The
+draggable window appears immediately in Sonance EQ and stays available if
+iOS cannot open Picture in Picture. Close it with the X or **More → Close
+pop-out visualizer**. No file is needed for the routed signal.
 
-Open **More → Live levels** to see the spectrum, waveform, and output levels after
-the EQ. Stereo audio shows meters for both channels. The Live view also reports
+Open **More → Live levels** for spectrum, waveform and stereo peaks. The
+route reads EffectDeck's existing meters at the Effects output before the
+main EQ, or at the chain input when explicitly selected in Effects. File
+playback is measured after the EQ. The file view also reports
 the EQ effect's worst measured render time and buffer deadline overruns. These
 counters cover Sonance's render work after its input is pulled; they do not
 measure other effects or the complete host chain. The custom AUv3 editor has a

@@ -10,6 +10,7 @@ struct EqualizerEditor: View {
     @Binding var settings: MobileEQSettings
     @Binding var selectedBand: Int?
     @State private var editingSide = false
+    @State private var selectedSideBand: Int?
     let sampleRate: Double
     var onEditingChanged: (Bool) -> Void = { _ in }
     var onHeadphoneCatalog: (() -> Void)?
@@ -26,7 +27,10 @@ struct EqualizerEditor: View {
             if editingSide && settings.midSideEnabled { settings.sideBands = newValue } else { settings.bands = newValue }
         }
     }
-    private var selection: Int? { editingBands.isEmpty ? nil : min(max(selectedBand ?? 0, 0), editingBands.count - 1) }
+    private var selection: Int? {
+        let index = editingSide && settings.midSideEnabled ? selectedSideBand : selectedBand
+        return editingBands.isEmpty ? nil : min(max(index ?? 0, 0), editingBands.count - 1)
+    }
     private var currentBand: EQBand? { selection.map { editingBands[$0] } }
 
     var body: some View {
@@ -62,36 +66,34 @@ struct EqualizerEditor: View {
             }
             bandControls
                 .disabled(listeningToReference)
-            DisclosureGroup("Advanced Settings") {
-                VStack(spacing: 12) {
-                    HStack {
-                        Toggle("Mid-Side", isOn: $settings.midSideEnabled)
-                            .font(.subheadline.weight(.medium))
-                            .accessibilityIdentifier("midSideEQ")
-                        Spacer()
-                        if settings.midSideEnabled {
-                            Picker("EQ curve", selection: $editingSide) {
-                                Text("Mid").tag(false)
-                                Text("Side").tag(true)
-                            }
-                            .pickerStyle(.segmented)
-                            .frame(width: 150)
-                            .accessibilityIdentifier("midSideCurvePicker")
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Advanced Settings").font(.headline).accessibilityAddTraits(.isHeader)
+                HStack {
+                    Toggle("Mid-Side", isOn: $settings.midSideEnabled)
+                        .font(.subheadline.weight(.medium))
+                        .accessibilityIdentifier("midSideEQ")
+                    Spacer()
+                    if settings.midSideEnabled {
+                        Picker("EQ curve", selection: $editingSide) {
+                            Text("Mid").tag(false)
+                            Text("Side").tag(true)
                         }
-                    }
-                    HStack {
-                        Toggle("Linear-Phase FIR", isOn: $settings.linearPhaseEnabled)
-                            .font(.subheadline.weight(.medium))
-                            .accessibilityIdentifier("linearPhaseEQ")
-                        Spacer()
-                        if settings.linearPhaseEnabled {
-                            Text("About 21 ms latency at 48 kHz")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
+                        .pickerStyle(.segmented)
+                        .frame(width: 150)
+                        .accessibilityIdentifier("midSideCurvePicker")
                     }
                 }
-                .padding(.top, 10)
+                HStack {
+                    Toggle("Linear-Phase FIR", isOn: $settings.linearPhaseEnabled)
+                        .font(.subheadline.weight(.medium))
+                        .accessibilityIdentifier("linearPhaseEQ")
+                    Spacer()
+                    if settings.linearPhaseEnabled {
+                        Text("About 21 ms latency at 48 kHz")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
             }
             .font(.subheadline.weight(.medium))
             .padding(14)
@@ -178,6 +180,12 @@ struct EqualizerEditor: View {
             }
             HStack(spacing: 8) {
                 bandPicker
+                if let currentBand {
+                    Toggle("Filter enabled", isOn: binding(\.enabled, for: currentBand))
+                        .labelsHidden()
+                        .fixedSize()
+                        .accessibilityIdentifier("eqBandEnabled")
+                }
                 Button(role: .destructive, action: removeBand) {
                     Image(systemName: "minus")
                         .font(.body.weight(.semibold))
@@ -203,8 +211,8 @@ struct EqualizerEditor: View {
                 .disabled(editingBands.count >= MobileEQ.maximumBandCount)
             }
             if let currentBand {
+                filterMode(currentBand)
                 bandSliders(currentBand)
-                filterDetails(currentBand)
             }
             Divider()
             sliderRow("Preamp", id: "eqPreamp", value: "\(settings.preamp.formatted(.number.precision(.fractionLength(1)))) dB") {
@@ -247,15 +255,8 @@ struct EqualizerEditor: View {
             }
         } label: {
             HStack(spacing: 6) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.subheadline.monospacedDigit().weight(.semibold))
-                    if let currentBand {
-                        Text(currentBand.type.mobileName)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .lineLimit(1)
+                Text(title).font(.subheadline.monospacedDigit().weight(.semibold))
+                    .lineLimit(typeSize <= .large ? 1 : 2).minimumScaleFactor(0.8)
                 Spacer(minLength: 2)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption.weight(.semibold))
@@ -277,8 +278,13 @@ struct EqualizerEditor: View {
 
     private func selectBand(_ id: UUID) {
         if let index = editingBands.firstIndex(where: { $0.id == id }) {
-            selectedBand = index
+            setSelection(index)
         }
+    }
+
+    private func setSelection(_ index: Int?) {
+        if editingSide && settings.midSideEnabled { selectedSideBand = index }
+        else { selectedBand = index }
     }
 
     private func addBand() {
@@ -302,7 +308,7 @@ struct EqualizerEditor: View {
         let next = edit(&updated)
         onEditingChanged(true)
         editingBands = updated
-        selectedBand = next
+        setSelection(next)
         onEditingChanged(false)
     }
 
@@ -326,11 +332,18 @@ struct EqualizerEditor: View {
                 }
             }
             if band.type.supportsSlope {
-                Picker("Slope", selection: binding(\.slopeDbPerOct, for: band)) {
-                    ForEach(FilterDesigner.slopes, id: \.self) { slope in
-                        Text("\(Int(slope)) dB/oct").tag(slope)
+                HStack {
+                    Text("Slope").font(.subheadline)
+                    Spacer()
+                    Picker("Slope", selection: binding(\.slopeDbPerOct, for: band)) {
+                        ForEach(FilterDesigner.slopes, id: \.self) { slope in
+                            Text("\(Int(slope)) dB/oct").tag(slope)
+                        }
                     }
+                    .labelsHidden().pickerStyle(.menu)
+                    .accessibilityIdentifier("eqSlope")
                 }
+                .frame(minHeight: 44)
             } else {
                 sliderRow("Width (Q)", id: "eqQuality", value: band.q.formatted(.number.precision(.fractionLength(2)))) {
                     Slider(value: binding(\.q, for: band),
@@ -341,21 +354,39 @@ struct EqualizerEditor: View {
         }
     }
 
-    private func filterDetails(_ band: EQBand) -> some View {
-        DisclosureGroup {
-            Picker("Shape", selection: binding(\.type, for: band)) {
-                ForEach(MobileEQ.filterTypes) { type in Text(type.mobileName).tag(type) }
+    private func filterMode(_ band: EQBand) -> some View {
+        Menu {
+            ForEach(MobileEQ.filterTypes) { type in
+                Button {
+                    binding(\.type, for: band).wrappedValue = type
+                } label: {
+                    if type == band.type {
+                        Label(type.mobileName, systemImage: "checkmark")
+                    } else {
+                        Text(type.mobileName)
+                    }
+                }
+                .accessibilityIdentifier("filterMode-\(type.rawValue)")
             }
-            Toggle("Filter Enabled", isOn: binding(\.enabled, for: band))
         } label: {
-            HStack {
-                Text("Filter Details").font(.subheadline.weight(.medium))
-                Spacer()
+            HStack(spacing: 6) {
+                Text("Filter mode").foregroundStyle(.primary)
+                Spacer(minLength: 4)
                 Text(band.type.mobileName)
-                    .font(.caption).foregroundStyle(.secondary)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Self.accent)
+                Image(systemName: "chevron.down").font(.caption.bold()).foregroundStyle(Self.accent)
             }
-            .padding(.trailing, 6)
+            .font(.subheadline)
+            .padding(.horizontal, 11)
+            .frame(minHeight: 44)
+            .background(Self.accent.opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Filter mode")
+        .accessibilityValue(band.type.mobileName)
+        .accessibilityIdentifier("eqFilterMode")
     }
 
     private func binding<Value>(_ key: WritableKeyPath<EQBand, Value>, for band: EQBand) -> Binding<Value> {

@@ -2,6 +2,17 @@ import AudioToolbox
 import AVFAudio
 import Observation
 
+/// The host supplies EffectDeck's existing stereo ring and Mini Meters PiP.
+/// Both readers have independent cursors. Neither changes the playback graph.
+@MainActor public protocol SonanceRouteMeters: AnyObject {
+    func prepare()
+    func show(_ enabled: Bool)
+    var visible: Bool { get }
+    var inputSelected: Bool { get }
+    func monitor(_ enabled: Bool)
+    func read(into stereo: inout [Float]) -> Double?
+}
+
 /// The combined host owns the receiver. File playback must release that
 /// engine synchronously before changing the shared AVAudioSession.
 @MainActor @Observable
@@ -10,14 +21,24 @@ public final class SonanceRouteSession {
         case starting, ready, receiving, interrupted, unavailable, file
     }
     public private(set) var state: State = .starting
+    public let meters: SonanceRouteMeters
+    @ObservationIgnored private var analysis: AudioAnalysisMonitor?
+    @ObservationIgnored private var stereo = [Float](repeating: 0, count: 2 * Int(SonanceAnalysisFrameCount))
     @ObservationIgnored private var effect: AVAudioUnit?
     @ObservationIgnored private var parameters: AUParameterTree?
     @ObservationIgnored private let switchToFile: (Bool) -> Void
     @ObservationIgnored private var previousFrames: UInt64 = 0
     @ObservationIgnored private var lastInput: TimeInterval?
 
-    public init(switchToFile: @escaping (Bool) -> Void) {
+    public init(meters: SonanceRouteMeters, switchToFile: @escaping (Bool) -> Void) {
+        self.meters = meters
         self.switchToFile = switchToFile
+    }
+
+    func readAnalysis() -> AudioAnalysisFrame? {
+        guard state == .receiving, let rate = meters.read(into: &stereo) else { return nil }
+        if analysis == nil { analysis = AudioAnalysisMonitor() }
+        return analysis?.read(stereo: stereo, rate: rate)
     }
 
     public func prepare() async throws -> AVAudioUnit {
@@ -47,6 +68,8 @@ public final class SonanceRouteSession {
 
     func beginFile() {
         guard state != .file else { return }
+        meters.show(false)
+        meters.monitor(false)
         state = .file
         lastInput = nil
         switchToFile(true)

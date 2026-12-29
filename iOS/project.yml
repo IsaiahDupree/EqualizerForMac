@@ -141,6 +141,8 @@ targets:
     platform: iOS
     sources:
       - UITests
+      - path: Tests/Fixtures/SonanceStoreKit.storekit
+        buildPhase: resources
       - Tests/RenderStream.swift
     dependencies:
       - target: SonanceEQiOS

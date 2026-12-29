@@ -6,6 +6,25 @@ import shutil
 
 root = Path(__file__).resolve().parents[1] / "Vendor" / "EffectDeck"
 host_config = Path(__file__).resolve().parent
+# Use the real PiP state for the editor's fallback. A selected meter is
+# only a request and can remain selected even when iOS refused to open.
+pip = root / "Sources/EffeTuneLive/Views/PiPVisualizer.swift"
+pip_source = pip.read_text()
+if "var sonanceVisible:" not in pip_source:
+    pip_source = pip_source.replace(
+        "    private var controller: AVPictureInPictureController?",
+        "    private var controller: AVPictureInPictureController?\n"
+        "    var sonanceVisible: Bool { controller?.isPictureInPictureActive == true }", 1)
+    pip_source = pip_source.replace(
+        "        Task { @MainActor in ETPiPVisualizer.shared.starting = false }",
+        """        Task { @MainActor in
+            let pip = ETPiPVisualizer.shared
+            pip.starting = false
+            if pip.selected == nil { pip.stop() }
+        }""", 1)
+if "var sonanceVisible:" not in pip_source or "if pip.selected == nil { pip.stop() }" not in pip_source:
+    raise SystemExit("Could not expose Mini Meters presentation state")
+pip.write_text(pip_source)
 shutil.copytree(
     host_config / "SonanceEQIcon.appiconset",
     root / "Sources/EffeTuneLive/Assets.xcassets/SonanceEQIcon.appiconset",

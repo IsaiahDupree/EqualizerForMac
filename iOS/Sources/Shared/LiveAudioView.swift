@@ -22,7 +22,8 @@ struct LiveAudioView: View {
     let waitingMessage: String
     let read: () -> AudioAnalysisFrame?
     var readMetrics: () -> AudioRenderMetrics? = { nil }
-    var onChooseAudio: () -> Void = {}
+    var sourceLabel = "Post EQ"
+    var onChooseAudio: (() -> Void)?
 
     @State private var frame: AudioAnalysisFrame?
     @State private var renderMetrics: AudioRenderMetrics?
@@ -33,22 +34,24 @@ struct LiveAudioView: View {
                 Text("Live Audio").font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
                 Spacer()
                 if frame != nil {
-                    Label("Post EQ", systemImage: "waveform")
+                    Label(sourceLabel, systemImage: "waveform")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
             }
-            if frame == nil {
+            if !active || (onChooseAudio == nil && frame == nil) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(waitingMessage)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-                    Button(action: onChooseAudio) {
-                        Label("Choose Audio File", systemImage: "folder")
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                    if let onChooseAudio {
+                        Button(action: onChooseAudio) {
+                            Label("Choose Audio File", systemImage: "folder")
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("chooseLiveAudio")
                     }
-                    .buttonStyle(.borderedProminent)
-                    .accessibilityIdentifier("chooseLiveAudio")
                 }
             }
             levels
@@ -72,7 +75,7 @@ struct LiveAudioView: View {
                 AudioWaveformView(frame: frame).frame(height: 112)
             }
         }
-        .task(id: active) {
+        .task(id: active ? sourceLabel : "") {
             frame = nil
             renderMetrics = nil
             guard active else { return }
@@ -226,18 +229,22 @@ struct AudioWaveformView: View {
                 let x = plot.minX + plot.width * position
                 rule(in: context, from: CGPoint(x: x, y: plot.minY), to: CGPoint(x: x, y: plot.maxY))
             }
-            draw(frame?.right?.waveform ?? [], color: Color(red: 0.38, green: 0.48, blue: 0.98), in: context, plot: plot)
-            draw(frame?.left.waveform ?? [], color: Color(red: 0.47, green: 0.87, blue: 0.98), in: context, plot: plot)
+            // Scale both channels together for quiet sources. The meters
+            // above keep the absolute peak and RMS measurements in dBFS.
+            let peak = max(frame?.left.peak ?? -96, frame?.right?.peak ?? -96)
+            let scale = min(64, max(1, 0.9 * pow(10, -Double(peak) / 20)))
+            draw(frame?.right?.waveform ?? [], color: Color(red: 0.38, green: 0.48, blue: 0.98), in: context, plot: plot, scale: scale)
+            draw(frame?.left.waveform ?? [], color: Color(red: 0.47, green: 0.87, blue: 0.98), in: context, plot: plot, scale: scale)
         }
         .background(analyzerBackground, in: RoundedRectangle(cornerRadius: 15))
         .accessibilityLabel("Output waveform")
     }
 
-    private func draw(_ samples: [AudioAnalysisFrame.WaveformPoint], color: Color, in context: GraphicsContext, plot: CGRect) {
+    private func draw(_ samples: [AudioAnalysisFrame.WaveformPoint], color: Color, in context: GraphicsContext, plot: CGRect, scale: Double) {
         guard !samples.isEmpty else { return }
         let step = plot.width / Double(samples.count)
         func y(_ value: Float) -> Double {
-            plot.midY - Double(value.isFinite ? min(max(value, -1), 1) : 0) * plot.height * 0.5
+            plot.midY - (value.isFinite ? min(max(Double(value) * scale, -1), 1) : 0) * plot.height * 0.5
         }
         let path = Path { path in
             for (index, sample) in samples.enumerated() {

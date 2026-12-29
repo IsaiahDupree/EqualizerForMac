@@ -2,6 +2,9 @@ import Observation
 import Security
 import StoreKit
 import SwiftUI
+#if canImport(SonanceEQPlayer)
+import SonanceEQPlayer
+#endif
 
 @MainActor @Observable
 final class SonanceAccessStore {
@@ -157,6 +160,7 @@ final class SonanceAccessStore {
 struct SonanceAccessGate<Content: View>: View {
     @State private var access = SonanceAccessStore.shared
     @State private var showingPurchaseSheet = false
+    @State private var showingPresets = false
     @State private var currentTime = Date.now
     @Environment(\.scenePhase) private var scenePhase
     private let content: (SonanceAccessStore, @escaping () -> Void) -> Content
@@ -166,6 +170,17 @@ struct SonanceAccessGate<Content: View>: View {
     }
 
     var body: some View {
+        gatedContent
+            .environment(\.sonancePresetAccess, PresetAccess(
+                unlocked: { access.hasPro },
+                upgrade: { AnyView(SonancePaywall(access: access, presetUpgrade: true)) }
+            ))
+            .onChange(of: access.hasPro) { _, pro in
+                if pro { showingPurchaseSheet = false }
+            }
+    }
+
+    @ViewBuilder private var gatedContent: some View {
 #if DEBUG
         content(access, { showingPurchaseSheet = true })
             .sheet(isPresented: $showingPurchaseSheet) { SonancePaywall(access: access) }
@@ -178,7 +193,8 @@ struct SonanceAccessGate<Content: View>: View {
             } else if access.hasPro || access.freePeriodEndsAt > currentTime {
                 content(access, { showingPurchaseSheet = true })
             } else {
-                SonancePaywall(access: access)
+                SonancePaywall(access: access, browsePresets: { showingPresets = true })
+                    .sheet(isPresented: $showingPresets) { SonancePlayerView.presetBrowser() }
             }
         }
         .task { await access.load() }
@@ -201,63 +217,77 @@ struct SonanceAccessGate<Content: View>: View {
 
 struct SonancePaywall: View {
     @Bindable var access: SonanceAccessStore
+    var presetUpgrade = false
+    var browsePresets: (() -> Void)?
 
     private var proProduct: Product? { access.products[SonanceAccessStore.proProductID] }
 
     var body: some View {
-        VStack(spacing: 20) {
-            Spacer()
-            Image(systemName: "waveform.path")
-                .font(.system(size: 48, weight: .medium))
-                .foregroundStyle(.tint)
-                .padding(22)
-                .background(.tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 24))
-            Text(access.freePeriodActive ? "Upgrade to Sonance EQ Pro" : "Your 7 free days have ended")
-                .font(.largeTitle.weight(.bold))
-                .multilineTextAlignment(.center)
-            Text("Shape your sound with a parametric equalizer, custom presets, live meters, and Sonance audio effects.")
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 420)
-            VStack(alignment: .leading, spacing: 12) {
-                benefit("Parametric EQ with adjustable filter bands")
-                benefit("Save, import, export, and share presets")
-                benefit("AUv3 effects for compatible audio hosts")
-                benefit("Live output meters while audio is playing")
-            }
-            .frame(maxWidth: 420, alignment: .leading)
-            Button { Task { await access.unlockPro() } } label: {
-                Text(proProduct.map { "Unlock Sonance EQ · \($0.displayPrice) one time" } ?? "Unlock Sonance EQ")
-                    .frame(maxWidth: .infinity, minHeight: 50)
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(proProduct == nil)
-            if proProduct == nil {
-                Button(access.isFetchingProducts ? "Checking App Store…" : "Try Again") {
-                    Task { await access.refreshProducts() }
+        ScrollView {
+            VStack(spacing: 18) {
+                Image(systemName: presetUpgrade ? "square.stack.3d.up.fill" : "waveform.path")
+                    .font(.system(size: 48, weight: .medium))
+                    .foregroundStyle(.tint)
+                    .padding(22)
+                    .background(.tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 24))
+                Text(presetUpgrade ? "Keep your sound" : (access.freePeriodActive ? "Upgrade to Sonance EQ Pro" : "Your 7 free days have ended"))
+                    .font(.largeTitle.weight(.bold))
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("proTitle")
+                Text(presetUpgrade ? "Save your EQ on iPhone and move presets between Sonance EQ on iPhone and Mac." : "Tune each filter, save your favorite curves and take your presets between iPhone and Mac.")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 420)
+                VStack(alignment: .leading, spacing: 12) {
+                    benefit("Save custom filters and headphone profiles")
+                    benefit("Import Sonance EQ presets and AutoEq text files")
+                    benefit("Export one curve or your entire saved library")
+                    benefit("Use Sonance EQ in compatible AUv3 hosts")
                 }
-                .disabled(access.isFetchingProducts)
-                .font(.subheadline)
-            }
-            Button("Restore Purchases") { Task { await access.restorePurchases() } }
-                .font(.subheadline)
-            if let message = access.message {
-                Text(message).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            }
-            Text("Unlock all features with a one-time purchase. No subscription.")
+                .frame(maxWidth: 420, alignment: .leading)
+                if presetUpgrade {
+                    Text("You can load built-in and previously saved presets without Pro.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                if let browsePresets {
+                    Button("Browse and load presets", action: browsePresets)
+                        .buttonStyle(.bordered)
+                    Text("Your selection is saved. Audio processing requires Pro after the trial.")
+                        .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                }
+                Button { Task { await access.unlockPro() } } label: {
+                    Text(proProduct.map { "Unlock Sonance EQ · \($0.displayPrice) one time" } ?? "Unlock Sonance EQ")
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(proProduct == nil)
+                if proProduct == nil {
+                    Button(access.isFetchingProducts ? "Checking App Store…" : "Try Again") {
+                        Task { await access.refreshProducts() }
+                    }
+                    .disabled(access.isFetchingProducts)
+                    .font(.subheadline)
+                }
+                Button("Restore Purchases") { Task { await access.restorePurchases() } }
+                    .font(.subheadline)
+                if let message = access.message {
+                    Text(message).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                }
+                Text("Unlock all features with a one-time purchase. No subscription.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                HStack(spacing: 18) {
+                    Link("Privacy", destination: URL(string: "https://isaiahdupree.github.io/sonance-apps/privacy/")!)
+                    Link("Terms", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                }
                 .font(.caption)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            HStack(spacing: 18) {
-                Link("Privacy", destination: URL(string: "https://isaiahdupree.github.io/sonance-apps/privacy/")!)
-                Link("Terms", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
             }
-            .font(.caption)
-            Spacer()
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding(24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(uiColor: .systemGroupedBackground))
         .tint(Color(red: 0.12, green: 0.35, blue: 0.83))
     }
