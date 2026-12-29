@@ -1,5 +1,48 @@
 # iOS 27 routing experiment
 
+## Build 58 · Volume, output and recovery
+
+The receiver's routing sheet offers **Automatic** and **Use iPhone Speaker**.
+They clear or set the temporary speaker override on the existing audio session.
+The displayed device comes from the current hardware route. iOS controls
+which accessory is active. Selecting a different named output in Control
+Center can move the source away from Sonance EQ.
+
+The extension now offers absolute volume and mute. The driver applies gain
+before forwarding each stereo block. A muted block contains zeros and still
+counts as received audio. Positive levels ramp over at most 240 frames. The
+route remembers the last level, independent of the physical output volume.
+
+During active delivery, losing the host starts a five-second reconnection
+window. If the receiver stays gone, the extension releases its driver and
+reports the session failure to iOS. Deselecting releases the connection
+immediately. A new connection cannot play the previous one's queued samples
+or report receiving until it has its own frames.
+
+### Regression checks
+
+Run the two native checks below and the following tests in EffeTuneLiveUITests
+on an iOS 27 simulator. The simulator exercises the actual host, audio unit
+and transport with a calibration signal from the test process. It has no
+MediaDevice picker or physical accessory.
+
+- `RouteLifecycleTests` covers force-close and reopen, rapid reselect,
+  both output commands, and quarter level, zero, mute and recovery. A
+  quarter-scale signal should fall by 12 dB and silence should reach the
+  meter floor of −96 dBFS.
+- `EffectDeckParitySmokeTests/testRoutedAudioFeedsMetersAndVisualizerWithoutAFile`
+  backgrounds the host, changes the signal and checks the new frequency.
+- `PhysicalOutputTests` checks the speaker fallback and conversion to
+  different sample rates and channel layouts.
+
+On a physical phone, check both a connected headset and a parked CarPlay
+session at a low listening level. Confirm the named output and **Receiving
+audio** while playing from SoundCloud. Switch to SoundCloud and back, then
+reduce the route level to zero and raise it again. Deselect and reselect
+Sonance in Control Center. Finally force-close Sonance for over five seconds,
+reopen it, select the route again and confirm new sound and meter movement.
+Record the source and output separately if iOS switches destinations.
+
 ## Build 57 · External audio outputs
 
 The original picker failure and earlier experiments are recorded below.

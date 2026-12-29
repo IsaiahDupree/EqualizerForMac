@@ -30,6 +30,18 @@ public final class SonanceRouteSession {
     private(set) var outputName: String?
     private(set) var waitingForOutput = false
     @ObservationIgnored let usePhone: () -> Void
+
+    // This is the receiver's own audio session. A shared picker would move
+    // the source app away from the Sonance MediaDevice.
+    func selectOutput(_ port: AVAudioSession.PortOverride) throws {
+        let session = AVAudioSession.sharedInstance()
+        guard state != .file, session.category == .playAndRecord else {
+            throw CocoaError(.featureUnsupported)
+        }
+        try session.overrideOutputAudioPort(port)
+        if port == .speaker { usePhone() }
+        outputName = PlaybackDestination.current
+    }
     public private(set) var visualizer: RouteVisualizerPresentation = .off
 
     func showVisualizer(_ enabled: Bool) {
@@ -91,6 +103,8 @@ public final class SonanceRouteSession {
         waitingForOutput = false
         state = .file
         lastInput = nil
+        previousFrames = 0
+        analysis?.reset()
         switchToFile(true)
     }
 
@@ -112,15 +126,22 @@ public final class SonanceRouteSession {
         if visualizer != presentation { visualizer = presentation }
         let now = ProcessInfo.processInfo.systemUptime
         defer { previousFrames = frames }
-        if connected && frames > previousFrames { lastInput = now }
+        // A new socket is not evidence of playback. The receiver counts
+        // only this peer's frames, including silence sent at zero volume.
         let next: State
         if !running || loopback {
             next = .unavailable
-        } else if let lastInput {
-            next = connected && now - lastInput < 1.5 ? .receiving : .interrupted
+        } else if !connected || frames == 0 {
+            next = lastInput == nil ? .ready : .interrupted
+        } else if frames != previousFrames {
+            lastInput = now
+            next = .receiving
+        } else if state == .receiving, let lastInput, now - lastInput < 1.5 {
+            next = .receiving
         } else {
-            next = .ready
+            next = lastInput == nil ? .ready : .interrupted
         }
+        if state == .receiving && next != .receiving { analysis?.reset() }
         if next != state { state = next }
     }
 }

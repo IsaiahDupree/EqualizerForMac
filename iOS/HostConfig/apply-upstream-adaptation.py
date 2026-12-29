@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Apply Sonance EQ identity and compatibility changes to the pinned host source tree."""
 from pathlib import Path
+import plistlib
 import re
 import shutil
 
@@ -218,15 +219,159 @@ def replace_section(source, begin, end, replacement):
     return source[:start] + replacement + source[source.index(end, start):]
 
 
+# The route remembers the selected level in its own preferences so a new
+# extension process cannot silently jump from a low level back to unity.
+privacy = root / "Sources/Extension/PrivacyInfo.xcprivacy"
+manifest = plistlib.loads(privacy.read_bytes())
+access = manifest["NSPrivacyAccessedAPITypes"]
+defaults = "NSPrivacyAccessedAPICategoryUserDefaults"
+if not any(entry["NSPrivacyAccessedAPIType"] == defaults for entry in access):
+    access.append({"NSPrivacyAccessedAPIType": defaults, "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]})
+    privacy.write_bytes(plistlib.dumps(manifest, sort_keys=False))
+
+# The upstream device advertises no volume control. Its old mute path
+# cleared the driver's buffer only AFTER it had been forwarded to the host.
+driver = root / "Sources/Extension/EffeTuneDriver.m"
+source = driver.read_text()
+if 'SonanceApplyRouteGain(' not in source:
+    source = replace_section(source, 'static float   gVolume', '// ----', '''#import "SonanceRouteGain.h"
+static _Atomic(float) gVolume = 1.0f;
+static _Atomic(bool) gMuted = false;
+static _Atomic(float) gPreviousGain = 0;
+
+''')
+    source = replace_section(source, '        const float *interleaved = (const float *)ioMainBuffer;',
+                             '    return noErr;', '''        float level = atomic_load_explicit(&gVolume, memory_order_relaxed);
+        bool muted = atomic_load_explicit(&gMuted, memory_order_relaxed);
+        float previous = atomic_exchange_explicit(&gPreviousGain, muted ? 0 : level, memory_order_relaxed);
+        SonanceApplyRouteGain(ioMainBuffer, frames, kChannelCount, previous, level, muted);
+        const float *planes[1] = { ioMainBuffer };
+        h(planes, kChannelCount, frames,
+          cycle ? cycle->mOutputTime.mHostTime : 0);
+    }
+''')
+    source = source.replace('gVolume = v;', 'gVolume = SonanceRouteLevel(v);')
+    driver.write_text(source)
+
+# Stop the previous sender before a new activation can reuse the socket.
+# A link may be idle at zero volume, so also check for EOF without writing.
+link_header = root / "Sources/Shared/LocalLink.h"
+link = root / "Sources/Shared/LocalLink.m"
+source = link.read_text()
+if 'sonanceCheckPeer' not in source:
+    source = source.replace('    BOOL _running;', '    _Atomic bool _running;')
+    source = source.replace('    dispatch_async(_q, ^{ [self dropConnection]; });',
+                            '    dispatch_sync(_q, ^{ [self dropConnection]; });')
+    source = source.replace('- (void)dropConnection {', '''- (void)sonanceCheckPeer {
+    dispatch_async(_q, ^{
+        if (self->_fd < 0) return;
+        char byte;
+        ssize_t n = recv(self->_fd, &byte, 1, MSG_PEEK | MSG_DONTWAIT);
+        if (n == 0 || (n < 0 && errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR))
+            [self dropConnection];
+    });
+}
+
+- (void)dropConnection {''', 1)
+    # A new peer has its own sample boundary, even on a reselect between
+    # two UI ticks. Never drain the previous peer's jitter buffer into it.
+    source = source.replace('    int _peerFd;', '    _Atomic int _peerFd;')
+    source = source.replace('    uint64_t _receivedAtAccept;', '    _Atomic uint64_t _peerStartSample;')
+    source = source.replace('    _peerFd = c;',
+                            '    _peerStartSample = atomic_load(&_w);\n    _peerFd = c;')
+    source = source.replace('    _receivedAtAccept = _receivedFrames;', '')
+    source = source.replace('- (BOOL)hasPeer   { return _peerFd >= 0; }', '''- (BOOL)hasPeer   { return _peerFd >= 0; }
+- (uint64_t)sonancePeerFrames {
+    if (_peerFd < 0) return 0;
+    uint64_t base = _peerStartSample, w = atomic_load(&_w);
+    return w > base ? (w - base) / 2 : 0;
+}''')
+    source = replace_section(source, '    uint64_t total = _receivedFrames, base = _receivedAtAccept;',
+                             '    uint32_t got = ETLinkJitterRead', '''    uint64_t start = _peerStartSample;
+    if (_peerFd < 0 || w <= start) {
+        memset(out, 0, (size_t)frames * 2 * sizeof(float));
+        _r = w;
+        return 0;
+    }
+    if (r < start) r = start;
+    uint64_t received = (w - start) / 2;
+''')
+    for expected in ('dispatch_sync(_q, ^{ [self dropConnection]', '_peerStartSample = atomic_load',
+                     '- (uint64_t)sonancePeerFrames', '_Atomic int _peerFd;'):
+        if expected not in source:
+            raise SystemExit(f"Missing receiver adaptation: {expected}")
+    link.write_text(source)
+header = link_header.read_text()
+if 'sonanceCheckPeer' not in header:
+    header = header.replace('@interface ETLinkSender : NSObject',
+                            '@interface ETLinkSender : NSObject\n- (void)sonanceCheckPeer;')
+    header = header.replace('@interface ETLinkReceiver : NSObject',
+                            '@interface ETLinkReceiver : NSObject\n@property (nonatomic, readonly) uint64_t sonancePeerFrames;')
+    link_header.write_text(header)
+
+ext_source = replace_section(ext_source, '            deviceType: .hifiSpeaker,', '            requiredNetworkEndpoints:', '''            deviceType: .hifiSpeaker,
+            volumeControl: .absolute,
+            canMute: true,
+''')
+ext_source = replace_section(ext_source, '    func setVolume(', '    func startSession(',
+    '''    func setVolume(_ volume: Float, for device: MediaOutputDevice) {
+        guard device.id == Self.deviceUUID, volume.isFinite else { return }
+        let level = min(1, max(0, volume))
+        EffeTuneDriver.shared.volume = level
+        if level > 0 { EffeTuneDriver.shared.muted = false }
+        UserDefaults.standard.set(level, forKey: Self.levelKey)
+    }
+
+    func volume(for device: MediaOutputDevice) -> Float {
+        UserDefaults.standard.object(forKey: Self.levelKey) as? Float ?? 1
+    }
+
+    func changeVolume(by increments: Int, for device: MediaOutputDevice) {
+        setVolume(volume(for: device) + Float(increments) / 16, for: device)
+    }
+
+    func muteDevice(_ device: MediaOutputDevice) {
+        guard device.id == Self.deviceUUID else { return }
+        EffeTuneDriver.shared.muted = true
+    }
+
+    func isDeviceMuted(_ device: MediaOutputDevice) -> Bool { EffeTuneDriver.shared.muted }
+
+''')
+
 ext_source = replace_section(ext_source, '    private static let quitGrace:', '    /// デバイスの id。',
     '''    private static let quitGrace: TimeInterval = 2
+    private static let levelKey = "sonance.route.volume"
+    private var receiverWatch: Task<Void, Never>?
     private var lifetime = RouteLifetime()
     private var shutdown: DispatchWorkItem?
     private var activation: Task<Void, Never>?
     private var published = false
 
+    private func watchReceiver(_ session: MediaOutputSession) {
+        receiverWatch?.cancel()
+        let ticket = lifetime.generation
+        _ = lifetime.receiverExpired(connected: true, now: ProcessInfo.processInfo.systemUptime)
+        receiverWatch = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+                guard let self, self.lifetime.generation == ticket, !Task.isCancelled else { return }
+                let sender = ETLinkSender.shared
+                sender.sonanceCheckPeer()
+                if self.lifetime.receiverExpired(connected: sender.connected,
+                                                 now: ProcessInfo.processInfo.systemUptime) {
+                    self.retire(session)
+                    self.routingManager.sessionFailed(session, error: MediaDeviceError(.connectionFailed))
+                    return
+                }
+            }
+        }
+    }
+
     private func retire(_ session: MediaOutputSession) {
         guard lifetime.end(session.id) else { return }
+        receiverWatch?.cancel()
+        receiverWatch = nil
         activation?.cancel()
         activation = nil
         senderStopWork?.cancel()
@@ -256,7 +401,9 @@ ext_source = replace_section(ext_source, '    func activateDevice(', '    func c
         activation?.cancel()
         senderStopWork?.cancel()
         senderStopWork = nil
+        receiverWatch?.cancel()
         let ticket = lifetime.begin(session.id)
+        EffeTuneDriver.shared.volume = volume(for: device)
         if !published {
             let result = EffeTuneDriver.shared.publish(withDeviceUID: Self.deviceUUID.uuidString)
             guard result == noErr else {
@@ -303,6 +450,9 @@ for method in ("startRealtimeSampleDelivery", "stopRealtimeSampleDelivery"):
         if signature not in ext_source:
             raise SystemExit(f"Missing route delivery method: {method}")
         ext_source = ext_source.replace(signature, guarded, 1)
+    action = '        watchReceiver(session)\n' if method.startswith("start") else '        receiverWatch?.cancel()\n'
+    if guarded + action not in ext_source:
+        ext_source = ext_source.replace(guarded, guarded + action, 1)
 extension.write_text(ext_source)
 
 # Keep upstream logic tests aligned with the app's brand while preserving the

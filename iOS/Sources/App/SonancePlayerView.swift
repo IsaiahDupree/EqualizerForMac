@@ -9,6 +9,49 @@ extension EnvironmentValues {
 }
 #endif
 
+private struct ReceiverOutputSection: View {
+    let route: SonanceRouteSession
+    @State private var failed = false
+
+    var body: some View {
+        Section {
+            Label(route.outputName ?? "No output", systemImage: "speaker.wave.2")
+                .accessibilityIdentifier("currentPlaybackOutput")
+            if route.waitingForOutput {
+                Text("Output muted. Reconnect your headphones or car, or choose the speaker.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Current output")
+        }
+        Section {
+            Button { choose(.none) } label: {
+                Label("Automatic", systemImage: "headphones")
+            }
+            .accessibilityIdentifier("automaticOutput")
+            Button { choose(.speaker) } label: {
+                Label("Use iPhone Speaker", systemImage: "iphone")
+            }
+            .accessibilityIdentifier("speakerOutput")
+        } header: {
+            Text("Sonance EQ output")
+        } footer: {
+            Text("Automatic follows the output iOS chooses, including Bluetooth or CarPlay. The speaker choice lasts until the route changes. Keep Sonance EQ selected in Control Center to keep applying EQ.")
+        }
+        .disabled(route.state == .starting || route.state == .unavailable)
+        .alert("Couldn’t switch output", isPresented: $failed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Check the connected device and try again when the receiver is ready.")
+        }
+    }
+
+    private func choose(_ port: AVAudioSession.PortOverride) {
+        do { try route.selectOutput(port) }
+        catch { failed = true }
+    }
+}
+
 private struct EqualizerView: View {
     let session: EqualizerSession
     let showProUpgrade: Bool
@@ -141,27 +184,25 @@ private struct EqualizerView: View {
         .sheet(isPresented: $showingRouteHelp) {
             NavigationStack {
                 List {
-                    Section("Current output") {
-                        Label((routed ? route?.outputName : player.outputName) ?? PlaybackDestination.current ?? "No output",
-                              systemImage: "speaker.wave.2")
-                            .accessibilityIdentifier("currentPlaybackOutput")
-                        Text("Connect headphones, Bluetooth speakers, USB audio or CarPlay first. For files, choose your device in Control Center.")
-                        if route?.waitingForOutput == true {
-                            Button("Play on iPhone") { route?.usePhone() }
-                        }
-                    }
-                    Section("Audio from another app") {
-                        if !routed {
+                    if routed, let route {
+                        ReceiverOutputSection(route: route)
+                    } else {
+                        Section("Current output") {
+                            Label(player.outputName ?? PlaybackDestination.current ?? "No output",
+                                  systemImage: "speaker.wave.2")
+                                .accessibilityIdentifier("currentPlaybackOutput")
+                            Text("Choose your device in Control Center during file playback.")
                             Button("Pause file and start receiver") { player.yieldToRoute() }
                                 .accessibilityIdentifier("switchToReceiver")
                         }
-                        Label("Leave Sonance EQ open and swipe down from the top right to open Control Center.", systemImage: "1.circle")
-                        Label("Tap the audio output icon in Now Playing and choose Sonance EQ.", systemImage: "2.circle")
-                        Label("Resume playback. Check for Receiving audio and your device name in Sonance EQ.", systemImage: "3.circle")
-                        Text("If selecting a device disconnects Sonance EQ, the source is playing directly to that device. You can still use the EQ with a local file.")
                     }
-                    Section("If playback returns to iPhone Speaker") {
-                        Text("Some sessions, including SoundCloud playback, may reject Sonance EQ Audio. If iOS reports an unsupported source, use a different player or play a file from the More menu.")
+                    Section("Audio from another app") {
+                        Label("Open Control Center and tap the audio output icon in Now Playing.", systemImage: "1.circle")
+                        Label("Choose Sonance EQ, then resume playback in your music app.", systemImage: "2.circle")
+                        Label("Check for Receiving audio and the output name in Sonance EQ.", systemImage: "3.circle")
+                    }
+                    Section("If playback stops") {
+                        Text("Reopen Sonance EQ and select it again in Control Center. If iOS reports an unsupported source, try another player or a file from the More menu.")
                     }
                 }
                 .navigationTitle("Sonance EQ routing")
@@ -245,7 +286,7 @@ private struct EqualizerView: View {
                                 .labelStyle(.iconOnly)
                                 .frame(width: 44, height: 44)
                         }
-                        .accessibilityHint("Shows the current audio output and routing instructions")
+                        .accessibilityHint("Change the speaker output or check your audio connection")
                     }
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("sonanceRoutePicker")

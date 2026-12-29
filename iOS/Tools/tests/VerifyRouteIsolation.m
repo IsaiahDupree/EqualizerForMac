@@ -1,5 +1,6 @@
 // Exercise the generated host and extension transport with the upstream port busy.
 #import "LocalLink.h"
+#import "../../HostConfig/SonanceRouteGain.h"
 #include <arpa/inet.h>
 #include <poll.h>
 #include <unistd.h>
@@ -61,13 +62,58 @@ int main(void) {
                 "Audio did not resume after reconnect");
         require([receiver readInterleaved:output frames:frames] == frames &&
                 memcmp(input, output, sizeof(input)) == 0, "Stale audio after reconnect");
+        // Queue a full packet and deselect before it can be rendered.
+        ETLinkSenderPushInterleaved(input, frames, 2);
+        require(waitFor(^BOOL{ return receiver.sonancePeerFrames == frames * 2; }),
+                "Pre-disconnect packet was not received");
+        [sender stop];
+        [sender start];
+        require(waitFor(^BOOL{ return receiver.hasPeer && sender.connected && receiver.sonancePeerFrames == 0; }),
+                "New selection retained old frame count");
+        memset(output, 0xff, sizeof(output));
+        require([receiver readInterleaved:output frames:frames] == 0, "Old packet replayed");
+        for (int i = 0; i < frames * 2; ++i) require(output[i] == 0, "Old sample leaked");
+
+        // This is the exact gain stage called before the driver's send.
+        require(SonanceRouteLevel(NAN) == 0 && SonanceRouteLevel(-1) == 0 &&
+                SonanceRouteLevel(2) == 1, "Unsafe gain");
+        float packet[frames * 2];
+        const float gains[] = {0.25, 0, 0.25, 0.25, 0.25, 1};
+        float previous = 1;
+        for (int step = 0; step < 6; ++step) {
+            BOOL muted = step == 3;
+            float target = muted ? 0 : gains[step];
+            memcpy(packet, input, sizeof(packet));
+            SonanceApplyRouteGain(packet, frames, 2, previous, gains[step], muted);
+            previous = target;
+            ETLinkSenderPushInterleaved(packet, frames, 2);
+            require(waitFor(^BOOL{ return receiver.sonancePeerFrames == (step + 1) * frames; }),
+                    "Volume or mute stopped delivery");
+            require([receiver readInterleaved:output frames:frames] == frames, "Missing frames");
+            for (int i = target > 0 ? 480 : 0; i < frames * 2; ++i)
+                require(output[i] == input[i] * target, "Incorrect gain after volume change");
+        }
+        // Simulate a host exit with no active writes, then start the real
+        // receiver again while the sender is still trying to reach it.
+        [receiver stop];
+        require(waitFor(^BOOL{
+            [sender sonanceCheckPeer];
+            return !sender.connected && !receiver.listening;
+        }), "Idle sender failed to detect receiver exit");
+        require([receiver start], "Receiver could not reopen");
+        require(waitFor(^BOOL{ return sender.connected && receiver.hasPeer; }),
+                "Sender did not reconnect after receiver exit");
+        ETLinkSenderPushInterleaved(input, frames, 2);
+        require(waitFor(^BOOL{ return receiver.sonancePeerFrames == frames; }) &&
+                [receiver readInterleaved:output frames:frames] == frames &&
+                memcmp(input, output, sizeof(input)) == 0, "Restart failed to restore stereo audio");
+
         struct pollfd monitor = { .fd = upstream, .events = POLLIN };
         require(poll(&monitor, 1, 0) == 0, "Unexpected connection to the upstream listener");
         [sender stop];
         [receiver stop];
         close(upstream);
-        printf("Received %d matching stereo frames across two sessions on %d with no connection to 47101.\n",
-               2 * frames, ET_LINK_PORT);
+        printf("Verified stereo, gain, mute, reselect and receiver restart on %d.\n", ET_LINK_PORT);
     }
     return 0;
 }

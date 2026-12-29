@@ -138,8 +138,18 @@ playback running.
   check the destination and tap Play.
 - **Playing from a different app** requires that app to send audio to
   Sonance EQ. Select Sonance EQ in Control Center and check for **Receiving
-  audio** and the accessory name. If the source switches directly to the
-  headphones or car and incoming audio stops, Sonance cannot EQ that stream.
+  audio** and the accessory name. Tap the output icon in Sonance to use
+  **Automatic** for the output iOS chooses, or **Use iPhone Speaker** for
+  a temporary speaker override. The sheet shows the actual destination.
+  Changing the named device in Control Center may send the source directly
+  to that device and bypass Sonance.
+- **Turning the route volume down** adjusts the incoming stereo signal.
+  At zero, the meters should go quiet while the connection remains active.
+  Raising the volume restores audio. The physical output also has its own
+  volume. Sonance never writes the system volume.
+- **Switching apps** leaves the receiver running. Force-quitting stops EQ.
+  Reopen Sonance, select it again in Control Center if needed, and resume.
+  After deselecting, the visualizer waits for new audio.
 - If a routed stream moves from an accessory back to the phone, Sonance
   mutes its mixer. Connect another output or tap **Play on iPhone**.
 

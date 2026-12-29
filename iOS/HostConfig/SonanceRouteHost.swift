@@ -130,7 +130,7 @@ struct SonanceRouteHost: View {
         if managesReceiver { io.tick() }
         let link = ETLinkReceiver.shared
         route.monitor(running: io.running && io.sonanceEQ?.engine != nil && link.listening,
-                      connected: link.hasPeer, frames: link.receivedFrames, loopback: io.loopback,
+                      connected: link.hasPeer, frames: link.sonancePeerFrames, loopback: io.loopback,
                       waitingForOutput: io.waitingForOutput)
     }
 }
