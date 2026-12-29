@@ -1,4 +1,22 @@
 import XCTest
+import StoreKitTest
+
+extension XCTestCase {
+    /// Processing tests need a verified local transaction on simulators that
+    /// have already completed the seven-day trial. Never change the trial clock.
+    @MainActor
+    func startLocalProSession() async throws {
+        let configuration = try XCTUnwrap(Bundle(for: type(of: self)).url(forResource: "SonanceStoreKit", withExtension: "storekit"))
+        let store = try SKTestSession(contentsOf: configuration)
+        store.disableDialogs = true
+        store.clearTransactions()
+        addTeardownBlock {
+            store.clearTransactions()
+            store.resetToDefaultState()
+        }
+        _ = try await store.buyProduct(identifier: "com.isaiahdupree.SonanceEQ.pro")
+    }
+}
 
 /// Both iPhone targets run this against the bundled 440 Hz + 997 Hz PCM file.
 @MainActor
@@ -58,8 +76,9 @@ final class PlayerVisualizerTests: XCTestCase {
         XCTAssertFalse(open.isHittable)
     }
 
-    func testLiveOutputTracksCurveEditAndBypass() throws {
+    func testLiveOutputTracksCurveEditAndBypass() async throws {
         continueAfterFailure = false
+        try await startLocalProSession()
         app.launchArguments = ["--sonance-ui-test-playback-fixture"]
         app.launch()
         XCTAssertTrue(app.buttons["playerMore"].waitForExistence(timeout: 10))
@@ -98,8 +117,9 @@ final class PlayerVisualizerTests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [cleared], timeout: 8), .completed)
     }
 
-    func testPopOutVisualizerKeepsPlaybackAndEQState() throws {
+    func testPopOutVisualizerKeepsPlaybackAndEQState() async throws {
         continueAfterFailure = false
+        try await startLocalProSession()
         app.launchArguments = ["--sonance-ui-test-playback-fixture"]
         app.launch()
         XCTAssertTrue(app.buttons["playerMore"].waitForExistence(timeout: 10))

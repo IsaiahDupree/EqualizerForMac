@@ -52,6 +52,26 @@ final class EffectDeckParitySmokeTests: XCTestCase {
 
     #if targetEnvironment(simulator)
     @MainActor
+    func testExportOpensSystemFilePicker() async throws {
+        continueAfterFailure = false
+        try await startLocalProSession()
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.buttons["Presets"].waitForExistence(timeout: 20))
+        app.buttons["Presets"].tap()
+        XCTAssertTrue(app.buttons["exportPresets"].waitForExistence(timeout: 5))
+        app.buttons["exportPresets"].tap()
+        app.buttons["Export Current EQ"].tap()
+        let systemSave = app.buttons.matching(NSPredicate(format: "label == 'Save' AND identifier != 'saveCurrentPreset'")).firstMatch
+        XCTAssertTrue(systemSave.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(systemSave.isHittable)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = "System export"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    @MainActor
     func testPresetToolsOfferProAndLoadingStaysAvailable() async throws {
         continueAfterFailure = false
         let config = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "SonanceStoreKit", withExtension: "storekit"))
@@ -96,8 +116,8 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         let libraryExport = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Export Library")).firstMatch
         XCTAssertTrue(libraryExport.isEnabled)
         app.buttons["Export Current EQ"].tap()
-        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 8))
-        capture("Export file", app)
+        let systemSave = app.buttons.matching(NSPredicate(format: "label == 'Save' AND identifier != 'saveCurrentPreset'")).firstMatch
+        XCTAssertTrue(systemSave.waitForExistence(timeout: 10))
         app.terminate()
         store.clearTransactions()
         app.launch()
@@ -190,8 +210,9 @@ final class EffectDeckParitySmokeTests: XCTestCase {
     }
 
     @MainActor
-    func testMainEQEditChangesPlayerOutput() throws {
+    func testMainEQEditChangesPlayerOutput() async throws {
         continueAfterFailure = false
+        try await startLocalProSession()
         let app = XCUIApplication()
         app.launchArguments.append("--sonance-ui-test-playback-fixture")
         app.launch()

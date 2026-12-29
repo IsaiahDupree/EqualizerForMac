@@ -1,5 +1,4 @@
 import XCTest
-import StoreKitTest
 
 final class EqualizerRelaunchTests: XCTestCase {
     @MainActor
@@ -112,12 +111,7 @@ final class EqualizerRelaunchTests: XCTestCase {
     @MainActor
     func testNamedPresetCanBeSavedAndLoadedAfterRelaunch() async throws {
         continueAfterFailure = false
-        let config = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "SonanceStoreKit", withExtension: "storekit"))
-        let store = try SKTestSession(contentsOf: config)
-        store.disableDialogs = true
-        store.clearTransactions()
-        defer { store.clearTransactions(); store.resetToDefaultState() }
-        _ = try await store.buyProduct(identifier: "com.isaiahdupree.SonanceEQ.pro")
+        try await startLocalProSession()
         let app = XCUIApplication()
         app.launch()
         app.buttons["quick-Vocal"].tap()
