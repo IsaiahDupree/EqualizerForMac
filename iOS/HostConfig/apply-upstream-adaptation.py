@@ -15,7 +15,22 @@ shutil.copytree(
     (host_config / "ETRouteChangeHistory.swift").read_text(encoding="utf-8"), encoding="utf-8")
 (root / "Tests/Unit/ETRouteChangeHistoryTests.swift").write_text(
     (host_config / "ETRouteChangeHistoryTests.swift").read_text(encoding="utf-8"), encoding="utf-8")
+# Keep both ends on a Sonance-only port. Do not fall back to EffectDeck's
+# listener when the two apps are installed together.
+route_port = 47131
 changes = {
+    root / "Sources/Shared/LocalLink.h": {
+        '#define ET_LINK_PORT 47101': f'#define ET_LINK_PORT {route_port}',
+    },
+    root / "Sources/Shared/LocalLink.m": {
+        'os_log_create("ai.nemut.effetune", "link")':
+        'os_log_create("com.isaiahdupree.SonanceEQ.iOSPrototype", "link")',
+    },
+    root / "Sources/Extension/EffeTuneDriver.m": {
+        'CFSTR("ai.nemut.effetune.model")': 'CFSTR("com.isaiahdupree.SonanceEQ.iOSPrototype.model")',
+        'os_log_create("ai.nemut.effetune", "driver")':
+        'os_log_create("com.isaiahdupree.SonanceEQ.iOSPrototype", "driver")',
+    },
     root / "Sources/Extension/Info.plist": {
         "<string>EffectDeck Audio</string>": "<string>Sonance EQ Audio</string>",
     },
@@ -69,6 +84,13 @@ changes = {
         '.foregroundStyle(restartNeeded ? Color.red : (routeFallback || routeReturnedFromSonanceEQ || routeChangeBurst) ? Color.orange : Color.primary)',
     },
     root / "Sources/Extension/EffeTuneLiveExtension.swift": {
+        # Discovery and driver publication use the same stable device identity.
+        'static let deviceUUID = UUID(uuidString: "6E656D75-7400-4E00-A000-000000000001")!':
+        'static let deviceUUID = UUID(uuidString: "B3AC3E06-976F-4182-9299-BA8B72D6D35C")!',
+        'port: NWEndpoint.Port(rawValue: UInt16(ET_LINK_PORT)) ?? 47101':
+        f'port: NWEndpoint.Port(rawValue: UInt16(ET_LINK_PORT)) ?? {route_port}',
+        'Logger(subsystem: "ai.nemut.effetune", category: "extension")':
+        'Logger(subsystem: "com.isaiahdupree.SonanceEQ.iOSPrototype", category: "extension")',
         'let kProtocolID = "media-device-protocol.ai.nemut.effetune"':
         'let kProtocolID = "media-device-protocol.com.isaiahdupree.SonanceEQ.iOSPrototype"',
         'import Foundation\nimport MediaDevice':

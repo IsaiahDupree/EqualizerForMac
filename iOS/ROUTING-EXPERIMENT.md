@@ -1,9 +1,10 @@
 # iOS 27 routing experiment
 
-Status: **route installer signed for development; hardware behavior unverified**.
-The host source includes a Media Device extension and PCM bridge, and the app
-also has an independent local-file player and AUv3 effect. The Media Device
-route has not been established as usable in a product. A separate [debug-only Route
+**Build 52 is signed for development. Picker discovery and processed playback
+on iPhone remain unverified.** The separate Sonance EQ Route installer bundles
+the Media Device extension. The Sonance EQ app contains the receiver in its
+Effects view and includes a separate file player and AUv3 effect. Installing only
+the player does not register the route. A separate [debug-only Route
 Lab](RouteExperiment/README.md) contains additional unverified code and is not
 integrated into Sonance EQ.
 
@@ -37,23 +38,48 @@ source compatibility, signal processing, and output path remain unverified.
 - [Apple developer agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/)
 - [EffectDeck source and implementation notes](https://github.com/satomasahiro2005/EffectDeck)
 
-## Prerequisites
+## Build 52 checks on 2026-12-29
 
-Same-device route validation is not part of the current app-build goal. Before
-any product integration, obtain written Apple guidance on same-device effects
-and the container app's permitted purpose. If that gate is resolved in the
-future, the separate device prerequisites are:
+The previous adaptation inherited the upstream device UUID and port 47101.
+The generated extension now publishes a distinct, stable Sonance device UUID
+and model identifier. Both ends use 127.0.0.1 on port 47131. Keep the host
+and route installer on matching builds. Build 51 still listens on 47101.
+The new settings avoid a possible conflict with EffectDeck. A different port
+does not authenticate the local peer.
+
+Both signed apps passed strict code signature verification. On the Mac, the
+generated sender and receiver transferred 1,024 matching stereo frames while
+the upstream port was occupied. The check exercises the local transport only.
+After generating the host project, run it from the repository root.
+
+```sh
+shared=iOS/Vendor/EffectDeck/Sources/Shared
+binary="$(mktemp -t sonance-route-check)"
+xcrun clang -fobjc-arc -fblocks -framework Foundation -I "$shared" \
+  "$shared/LocalLink.m" "$shared/ETLinkCodec.c" \
+  iOS/Tools/tests/VerifyRouteIsolation.m -o "$binary"
+"$binary"
+rm -f "$binary"
+```
+
+## Physical validation
+
+Use a physical iPhone. The installed iOS 27.2 simulator SDK lacks
+`MediaDevice.framework`. The designated phone was unavailable on 2026-12-29.
 
 1. Xcode 27.2 with the iOS 27 SDK and matching route installer and extension
-   profiles. Development signing was verified on 2026-12-28; distribution
+   profiles. Development signing was verified on 2026-12-29. Distribution
    eligibility and actual route activation remain unverified.
 2. Sarah's iPhone 11, UDID `00008030-000359A13688802E`, connected, trusted,
    and running iOS 27. Verify its actual OS before testing; do not upgrade it
    or change its data as an assumed prerequisite.
-3. A working selectable route, with signed extension and container app,
-   and a documented plan for audio transport, interruptions, feedback loops,
-   buffer underruns, teardown, failure reporting and authenticated peers. The
-   separate Route Lab does not yet meet these requirements.
+3. With matching development builds, open **More → Effects** in the host.
+   The default player suspends the effects engine. Check Control Center for
+   **Sonance EQ** alongside any other installed routes. Record discovery and
+   activation separately. Use nonprivate test audio and check the extension,
+   driver and link logs under `com.isaiahdupree.SonanceEQ.iOSPrototype`.
+   Verify the output does not loop back into the input. Check interruptions,
+   underruns, teardown and failure reporting. Peer authentication remains open.
 4. Retain the device log, app and OS versions, output, sample, and observed
    result for each row. Compare audible filtered and bypassed playback, and
    measure latency and battery with a stated method. Never infer a pass from

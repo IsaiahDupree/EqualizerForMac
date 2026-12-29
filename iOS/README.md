@@ -297,8 +297,9 @@ bundling app should exist solely to deliver and install the extension. That
 appears at odds with using it as a feature in Sonance EQ. A third-party demo or
 listing does not establish Apple's permission or future App Store acceptance.
 
-Keep the [Route Lab](ROUTING-EXPERIMENT.md) separate and do not add this route
-to Sonance EQ without written Apple guidance addressing same-device processing
-and the app's permitted purpose. Sonance's current cross-app path is a
-compatible AUv3 host; route support remains unimplemented and unverified. This
-portfolio goal builds locally and does not install or deploy to an iPhone.
+The [experimental route installer](ROUTING-EXPERIMENT.md) is separate from
+the host app. Build 52 passed development signing and a Mac transport check.
+Picker discovery, activation and processed audio on an iPhone remain unverified.
+Keep the experiment separate pending written Apple guidance on same-device
+processing and the app's permitted purpose. Sonance's current cross-app path
+uses a compatible AUv3 host.
