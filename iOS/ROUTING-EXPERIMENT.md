@@ -1,7 +1,8 @@
 # iOS 27 routing experiment
 
-**Build 52 is signed for development. Picker discovery and processed playback
-on iPhone remain unverified.** The separate Sonance EQ Route installer bundles
+**Build 52 installed on an iPhone 15 and iOS started the route extension.
+Picker visibility, selection and processed playback remain unverified.**
+The separate Sonance EQ Route installer bundles
 the Media Device extension. The Sonance EQ app contains the receiver in its
 Effects view and includes a separate file player and AUv3 effect. Installing only
 the player does not register the route. A separate [debug-only Route
@@ -62,10 +63,20 @@ xcrun clang -fobjc-arc -fblocks -framework Foundation -I "$shared" \
 rm -f "$binary"
 ```
 
-## Physical validation
+## Installation and physical validation
+
+On 2026-12-29 the first install attempt for Sonance EQ Route failed with
+`MissingBundleExecutable` despite successful signing. Adding
+`CFBundleExecutable = $(EXECUTABLE_NAME)` to the container's custom plist
+and rebuilding resolved it. On the owner's explicitly requested iPhone 15
+running iOS 27.3, both apps reported 1.0.0 (52) and launched successfully.
+The process list showed separate extensions under `SonanceEQRoute.app`
+and `EffectDeck.app`. The owner is testing the picker. Seeing a process
+alone does not establish discovery or audio delivery.
 
 Use a physical iPhone. The installed iOS 27.2 simulator SDK lacks
-`MediaDevice.framework`. The designated phone was unavailable on 2026-12-29.
+`MediaDevice.framework`. The designated routine test phone was unavailable
+on 2026-12-29.
 
 1. Xcode 27.2 with the iOS 27 SDK and matching route installer and extension
    profiles. Development signing was verified on 2026-12-29. Distribution
