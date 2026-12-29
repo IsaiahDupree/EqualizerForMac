@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PlayerEQStatus: View {
     let session: EqualizerSession
+    let route: SonanceRouteSession?
     private var player: PreviewPlayer { session.player }
     private var enabled: Bool { !session.displayedSettings.bypassed }
     @Environment(\.scenePhase) private var scenePhase
@@ -18,6 +19,16 @@ struct PlayerEQStatus: View {
     }
 
     private var status: (title: String, detail: String, color: Color) {
+        if let state = route?.state, state != .file {
+            switch state {
+            case .starting: return ("Starting receiver", "Preparing Sonance EQ…", EqualizerEditor.accent)
+            case .ready: return (enabled ? "EQ ready" : "EQ off", "Select Sonance EQ in Control Center", EqualizerEditor.accent)
+            case .receiving: return (enabled ? "Receiving audio" : "EQ off", "Audio is arriving through Sonance EQ", enabled ? .green : .secondary)
+            case .interrupted: return ("Audio stopped", "Check playback and the output in Control Center", .orange)
+            case .unavailable: return ("Check audio route", "Open Effects in More for details", .orange)
+            case .file: break
+            }
+        }
         let correction = player.currentOutput.flatMap { session.correction(for: $0) }?.enabled == true
         guard enabled else {
             if player.state == .playing {

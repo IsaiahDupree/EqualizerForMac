@@ -298,8 +298,9 @@ appears at odds with using it as a feature in Sonance EQ. A third-party demo or
 listing does not establish Apple's permission or future App Store acceptance.
 
 The [experimental route installer](ROUTING-EXPERIMENT.md) is separate from
-the host app. Build 52 passed development signing and a Mac transport check.
-Picker discovery, activation and processed audio on an iPhone remain unverified.
+the host app. Build 52 appeared in the iPhone picker but failed to deliver
+audio to the host. Build 53 starts the receiver on the main EQ screen.
+Processed playback on an iPhone still needs verification.
 Keep the experiment separate pending written Apple guidance on same-device
 processing and the app's permitted purpose. Sonance's current cross-app path
 uses a compatible AUv3 host.

@@ -7,6 +7,8 @@ private struct EqualizerView: View {
     let showProUpgrade: Bool
     let onUpgrade: () -> Void
     let openEffects: (() -> Void)?
+    let route: SonanceRouteSession?
+    @State private var showingRouteHelp = false
     @State private var showingComparison = false
     @State private var pickingFile = false
     @State private var showingPresets = false
@@ -41,7 +43,7 @@ private struct EqualizerView: View {
                         .accessibilityHidden(!showsPlayer)
                     ScrollView {
                         VStack(alignment: .leading, spacing: 12) {
-                            PlayerEQStatus(session: session).id("playerTop")
+                            PlayerEQStatus(session: session, route: route).id("playerTop")
                             if workspace == .live {
                                 Button("Back to equalizer", systemImage: "chevron.left") { workspace = .equalizer }
                                     .frame(minHeight: 44)
@@ -102,8 +104,26 @@ private struct EqualizerView: View {
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showingGuide) {
-            ListeningGuideView()
+            ListeningGuideView(hasRoute: route != nil)
                 .tint(EqualizerEditor.accent)
+        }
+        .sheet(isPresented: $showingRouteHelp) {
+            NavigationStack {
+                List {
+                    Section {
+                        Label("Leave Sonance EQ open and swipe down from the top right to open Control Center.", systemImage: "1.circle")
+                        Label("Tap the audio output icon in Now Playing and choose Sonance EQ.", systemImage: "2.circle")
+                        Label("Resume playback in the source app. Return here to check for incoming audio.", systemImage: "3.circle")
+                    }
+                    Section("If playback returns to iPhone Speaker") {
+                        Text("Some sessions, including SoundCloud playback, may reject Sonance EQ Audio. If iOS reports an unsupported source, use a different player or play a file from the More menu.")
+                    }
+                }
+                .navigationTitle("Sonance EQ routing")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showingRouteHelp = false } } }
+            }
+            .presentationDetents([.medium, .large])
         }
         .fileImporter(isPresented: $pickingFile, allowedContentTypes: [.audio]) { result in
             switch result {
@@ -177,7 +197,25 @@ private struct EqualizerView: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             HStack(spacing: 0) {
-                RoutePickerButton().frame(width: 44, height: 44)
+                if route != nil {
+                    // An embedded system picker joins the shared output context.
+                    // The receiver must stay on the physical playback device.
+                    HStack {
+                        Button {
+                            player.yieldToRoute()
+                            showingRouteHelp = true
+                        } label: {
+                            Label("AirPlay", systemImage: "airplayaudio")
+                                .labelStyle(.iconOnly)
+                                .frame(width: 44, height: 44)
+                        }
+                        .accessibilityHint("Pauses file playback and shows how to select Sonance EQ in Control Center")
+                    }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("sonanceRoutePicker")
+                } else {
+                    RoutePickerButton().frame(width: 44, height: 44)
+                }
                 Divider().frame(height: 18)
                 moreMenu(scroll)
             }
@@ -262,6 +300,7 @@ private struct AudioSessionLifecycleObserver: ViewModifier {
 }
 
 private struct ListeningGuideView: View {
+    let hasRoute: Bool
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -280,8 +319,9 @@ private struct ListeningGuideView: View {
                 }
                 Section("Use another audio app") {
                     Text("Add Sonance EQ as an effect in a compatible AUv3 host. Choose a speech curve from the host's Sonance Presets menu. The host controls its own effect settings.")
-                    Text("The Sonance player does not receive other apps' audio directly. A separate compatible AUv3 host is needed. If an app says it can’t play through EffectDeck Audio, that app hasn’t supplied audio to the effect, so Sonance can’t process it.")
-                        .foregroundStyle(.secondary)
+                    if hasRoute {
+                        Text("For the experimental route, use the output picker in Control Center. Choose Sonance EQ and check the main screen for incoming audio. Availability depends on the source app and iOS.")
+                    }
                 }
                 Section("Play through CarPlay or Bluetooth") {
                     Text("Connect CarPlay or Bluetooth, open an audio file in Sonance, and start playback. Sonance applies its EQ to that file and sends the processed audio to the active iPhone output route.")
@@ -311,15 +351,16 @@ public struct SonancePlayerView: View {
     private let showProUpgrade: Bool
     private let onUpgrade: () -> Void
     private let openEffects: (() -> Void)?
+    private let route: SonanceRouteSession?
 
     @MainActor public static func pauseForEffects() {
-        let player = EqualizerSession.shared.player
-        if player.state == .playing { player.pause() }
-        else if player.state == .starting { player.stop() }
+        EqualizerSession.shared.player.yieldToRoute()
     }
 
     public init(showProUpgrade: Bool = false, onUpgrade: @escaping () -> Void = {},
+                route: SonanceRouteSession? = nil,
                 openEffects: (() -> Void)? = nil) {
+        self.route = route
         self.showProUpgrade = showProUpgrade
         self.onUpgrade = onUpgrade
         self.openEffects = openEffects
@@ -327,7 +368,7 @@ public struct SonancePlayerView: View {
     }
 
     public var body: some View {
-        EqualizerView(session: session, showProUpgrade: showProUpgrade, onUpgrade: onUpgrade, openEffects: openEffects)
+        EqualizerView(session: session, showProUpgrade: showProUpgrade, onUpgrade: onUpgrade, openEffects: openEffects, route: route)
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { session.checkpointForBackground() }
             }

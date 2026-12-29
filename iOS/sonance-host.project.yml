@@ -37,7 +37,7 @@ settings:
     CLANG_ENABLE_OBJC_ARC: YES
     TARGETED_DEVICE_FAMILY: "1,2"
     MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "52"
+    CURRENT_PROJECT_VERSION: "53"
 
 # EffeTune の DSP コアは host-neutral な C++20 なので、そのまま arm64 で建つ。
 # WASM を経由しない。include の場所だけ揃えれば通る（実機向けに 75/75 確認済み）。
@@ -115,6 +115,7 @@ targets:
       - path: ../../HostConfig/PrivacyInfo.xcprivacy
         buildPhase: resources
       - path: ../../HostConfig/SonanceAccessGate.swift
+      - path: ../../HostConfig/SonanceRouteHost.swift
       - path: ../../Sources/Shared/SonanceSharedAccess.swift
       # Icon Composer のファイル。.xcassets の外に置き、
       # ASSETCATALOG_COMPILER_APPICON_NAME に拡張子なしの名前を書く。
@@ -325,6 +326,7 @@ targets:
     type: extensionkit-extension
     platform: iOS
     sources:
+      - path: ../../HostConfig/RouteLifetime.swift
       # 拡張のPrivacyInfo.xcprivacyはこのフォルダから資源として拾われる（本体と同じ）。
       - path: Sources/Extension
         excludes: ["Info.plist"]
@@ -645,9 +647,12 @@ targets:
       - path: Tests/UI
       - path: ../../HostUITests
       - path: ../../UITests/PlayerVisualizerTests.swift
+      - path: Sources/Shared/LocalLink.m
+      - path: Sources/Shared/ETLinkCodec.c
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.SonanceEQ.iOSPrototype.HostUITests
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/Shared/LocalLink.h
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_IDENTITY: Apple Development
         DEVELOPMENT_TEAM: Y4HDXFWXUV

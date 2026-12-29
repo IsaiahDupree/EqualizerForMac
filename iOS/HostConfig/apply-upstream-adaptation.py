@@ -23,6 +23,7 @@ changes = {
         '#define ET_LINK_PORT 47101': f'#define ET_LINK_PORT {route_port}',
     },
     root / "Sources/Shared/LocalLink.m": {
+        '    int _fd;': '    _Atomic int _fd;',
         'os_log_create("ai.nemut.effetune", "link")':
         'os_log_create("com.isaiahdupree.SonanceEQ.iOSPrototype", "link")',
     },
@@ -162,6 +163,104 @@ for path, replacements in changes.items():
         ):
             raise SystemExit(f"Expected upstream adaptation missing: {path}: {expected}")
     path.write_text(source)
+
+# The system may reactivate the same process during the upstream two-second
+# shutdown delay. Scope all delayed work to the current activation.
+extension = root / "Sources/Extension/EffeTuneLiveExtension.swift"
+ext_source = extension.read_text()
+
+
+def replace_section(source, begin, end, replacement):
+    start = source.index(begin)
+    return source[:start] + replacement + source[source.index(end, start):]
+
+
+ext_source = replace_section(ext_source, '    private static let quitGrace:', '    /// デバイスの id。',
+    '''    private static let quitGrace: TimeInterval = 2
+    private var lifetime = RouteLifetime()
+    private var shutdown: DispatchWorkItem?
+    private var activation: Task<Void, Never>?
+    private var published = false
+
+    private func retire(_ session: MediaOutputSession) {
+        guard lifetime.end(session.id) else { return }
+        activation?.cancel()
+        activation = nil
+        senderStopWork?.cancel()
+        senderStopWork = nil
+        reportTimer?.invalidate()
+        reportTimer = nil
+        EffeTuneDriver.shared.stopCapture()
+        ETLinkSender.shared.stop()
+        if published { EffeTuneDriver.shared.unpublish() }
+        published = false
+        let ticket = lifetime.generation
+        let work = DispatchWorkItem { [weak self] in
+            guard self?.lifetime.canShutDown(ticket) == true else { return }
+            exit(0)
+        }
+        shutdown = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.quitGrace, execute: work)
+    }
+
+''')
+ext_source = replace_section(ext_source, '    func activateDevice(', '    func connectUsingPairingCode(',
+    '''    func activateDevice(_ device: MediaOutputDevice,
+                        session: MediaOutputSession,
+                        for deviceFeatures: MediaOutputDevice.Capabilities) {
+        shutdown?.cancel()
+        shutdown = nil
+        activation?.cancel()
+        senderStopWork?.cancel()
+        senderStopWork = nil
+        let ticket = lifetime.begin(session.id)
+        if !published {
+            let result = EffeTuneDriver.shared.publish(withDeviceUID: Self.deviceUUID.uuidString)
+            guard result == noErr else {
+                log.error("Driver registration failed with status \\(result)")
+                retire(session)
+                routingManager.failedToActivateDevice(device, session: session,
+                                                       error: MediaDeviceError(.connectionFailed))
+                return
+            }
+            published = true
+        }
+        // Publishing is asynchronous in the audio server. Let it settle and
+        // establish the actual receiver connection before reporting readiness.
+        ETLinkSender.shared.start()
+        activation = Task { @MainActor [weak self] in
+            for _ in 0..<10 {
+                do { try await Task.sleep(for: .milliseconds(80)) } catch { return }
+                guard let self, self.lifetime.generation == ticket else { return }
+                if ETLinkSender.shared.connected {
+                    log.notice("Route receiver connected")
+                    self.routingManager.activatedDevice(device, session: session)
+                    return
+                }
+            }
+            guard let self, self.lifetime.generation == ticket else { return }
+            log.error("Route receiver unavailable")
+            self.retire(session)
+            self.routingManager.failedToActivateDevice(device, session: session,
+                                                       error: MediaDeviceError(.connectionFailed))
+        }
+    }
+
+''')
+ext_source = replace_section(ext_source, '    func deactivateDevice(', '    func setVolume(',
+    '''    func deactivateDevice(_ device: MediaOutputDevice, session: MediaOutputSession) {
+        retire(session)
+    }
+
+''')
+for method in ("startRealtimeSampleDelivery", "stopRealtimeSampleDelivery"):
+    signature = f"    func {method}(session: MediaOutputSession) {{\n"
+    guarded = signature + '        guard lifetime.sessionID == session.id else { return }\n'
+    if guarded not in ext_source:
+        if signature not in ext_source:
+            raise SystemExit(f"Missing route delivery method: {method}")
+        ext_source = ext_source.replace(signature, guarded, 1)
+extension.write_text(ext_source)
 
 # Keep upstream logic tests aligned with the app's brand while preserving the
 # same route-name, case-folding, containment, and user-copy assertions.
@@ -822,43 +921,19 @@ new_root = """            if ETScreenshotSeed.probe {
                 ETReorderProbeView()
             } else {
                 SonanceAccessGate { access, onUpgrade in
-                    SonancePlayerView(showProUpgrade: !access.hasPro, onUpgrade: onUpgrade, openEffects: {
-                        SonancePlayerView.pauseForEffects()
-                        AudioIO.shared.setSonancePlayerActive(false)
-                        showingEffects = true
-                    })
-                    .fullScreenCover(isPresented: $showingEffects, onDismiss: {
-                        AudioIO.shared.setSonancePlayerActive(true)
-                    }) {
-                        VStack(spacing: 0) {
-                            Button {
-                                showingEffects = false
-                            } label: {
-                                Label("Back to player", systemImage: "chevron.left")
-                                    .frame(minHeight: 44)
-                            }
-                            .accessibilityIdentifier("backToPlayer")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal)
-                            PipelineView(openLocalPlayer: { showingEffects = false })
-                        }
-                    }
+                    SonanceRouteHost(showProUpgrade: !access.hasPro, onUpgrade: onUpgrade)
                 }
             }"""
 if old_root in source:
     source = source.replace(old_root, new_root, 1)
-elif 'TabView(selection: $selectedTab)' in source:
+elif 'TabView(selection: $selectedTab)' in source or 'SonancePlayerView(showProUpgrade:' in source:
     # Also upgrade previously generated, tab-based working trees.
     start = source.index('            if ETScreenshotSeed.probe {')
     end = source.index('\n        }\n    }\n}', start)
     source = source[:start] + new_root + source[end:]
-state = '    @State private var showingEffects = false'
-delegate = '    @UIApplicationDelegateAdaptor(ETAppDelegate.self) private var appDelegate'
-source = source.replace('    @State private var selectedTab = "player"', state, 1)
-if state not in source:
-    source = source.replace(delegate, delegate + '\n' + state, 1)
-if ("import SonanceEQPlayer" not in source or new_root not in source
-        or source.count(state) != 1 or "selectedTab" in source):
+source = source.replace('    @State private var selectedTab = "player"\n', '', 1)
+source = source.replace('    @State private var showingEffects = false\n', '', 1)
+if new_root not in source or "selectedTab" in source:
     raise SystemExit(f"Could not generate the combined Sonance and EffectDeck root: {host_app}")
 host_app.write_text(source)
 
@@ -1210,6 +1285,40 @@ if first_persist >= 0:
     prefix = audio_source[:first_persist + len(route_history_persist)]
     suffix = audio_source[first_persist + len(route_history_persist):]
     audio_source = prefix + suffix.replace(route_history_persist, '')
+# Stereo route audio flows through the same Sonance EQ as the editor. The
+# optional multichannel EffectDeck output cannot use the mono/stereo AU.
+if 'var sonanceEQ: AVAudioUnit?' not in audio_source:
+    audio_source = audio_source.replace(
+        '    private var node: AVAudioSourceNode?',
+        '    private var node: AVAudioSourceNode?\n    var sonanceEQ: AVAudioUnit?', 1)
+    audio_source = audio_source.replace(
+        '        engine.connect(src, to: engine.mainMixerNode, format: fmt)',
+        '''        if let unit = sonanceEQ, channels <= 2 {
+            engine.attach(unit)
+            engine.connect(src, to: unit, format: fmt)
+            engine.connect(unit, to: engine.mainMixerNode, format: fmt)
+        } else {
+            engine.connect(src, to: engine.mainMixerNode, format: fmt)
+        }''', 1)
+    audio_source = audio_source.replace(
+        '        node.map { engine.detach($0) }',
+        '        node.map { engine.detach($0) }\n'
+        '        if let unit = sonanceEQ, unit.engine === engine { engine.detach(unit) }', 1)
+    audio_source = audio_source.replace(
+        '        lifecycle.startAttempted',
+        '        guard !sonancePlayerActive else { return }\n'
+        '        lifecycle.startAttempted', 1)
+    audio_source = audio_source.replace(
+        '        if active { if running || engine.isRunning { stop(keepListening: true) } }',
+        '        if active { stop() }', 1)
+    audio_source = audio_source.replace(
+        'Logger(subsystem: "ai.nemut.effetune", category: "audio")',
+        'Logger(subsystem: "com.isaiahdupree.SonanceEQ.iOSPrototype", category: "audio")')
+for required in ('engine.connect(src, to: unit, format: fmt)', 'engine.detach(unit)',
+                 'guard !sonancePlayerActive else { return }\n        lifecycle.startAttempted',
+                 'if active { stop() }'):
+    if required not in audio_source:
+        raise SystemExit(f"Missing Sonance audio handoff: {required}")
 audio_io.write_text(audio_source)
 
 pipeline_source = pipeline_source.replace(

@@ -6,7 +6,12 @@ import Observation
 final class PreviewPlayer {
     enum State: Sendable { case idle, starting, playing, paused }
 
-    private(set) var state = State.idle
+    @ObservationIgnored weak var route: SonanceRouteSession?
+    private(set) var state = State.idle {
+        didSet {
+            if state == .idle && oldValue != .idle { route?.resumeRoute() }
+        }
+    }
     private(set) var fileName: String?
     private(set) var sampleRate = 48_000.0
     private(set) var outputName: String?
@@ -66,6 +71,7 @@ final class PreviewPlayer {
     func apply(_ settings: MobileEQSettings) {
         let previous = self.settings
         self.settings = settings
+        route?.apply(settings, previous: previous)
         graph?.apply(settings, changedFrom: previous)
     }
 
@@ -106,6 +112,8 @@ final class PreviewPlayer {
     }
 
     func play() async {
+        guard selected != nil, state == .idle || state == .paused else { return }
+        route?.beginFile()
         if state == .paused {
             resumeAfterInterruption = false
             reconnectOutputID = nil
@@ -116,8 +124,20 @@ final class PreviewPlayer {
             }
             return
         }
-        guard selected != nil, state == .idle else { return }
         await startPlayback(fromProgress: 0)
+    }
+
+    func yieldToRoute() {
+        resumeAfterInterruption = false
+        reconnectOutputID = nil
+        if state == .starting { stop() }
+        if state == .playing || state == .paused {
+            // An old completion or reconnect must not reclaim the session.
+            playRequest = nil
+            segmentRequest = nil
+            parkForRouteChange(reconnectID: nil)
+        }
+        route?.resumeRoute()
     }
 
     private func startPlayback(fromProgress startProgress: Double) async {

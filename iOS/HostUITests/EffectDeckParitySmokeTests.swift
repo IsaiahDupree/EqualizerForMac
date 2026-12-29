@@ -95,6 +95,52 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         XCTAssertTrue(airPlay.waitForExistence(timeout: 5))
         airPlay.tap()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
+        XCTAssertTrue(app.navigationBars["Sonance EQ routing"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["playerMore"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testReceiverArmsOnEditorWithoutOpeningEffects() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        let status = app.descendants(matching: .any)["enableEQ"].firstMatch
+        XCTAssertTrue(status.waitForExistence(timeout: 20))
+        let ready = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "Select Sonance EQ in Control Center"),
+            object: status)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 18), .completed, status.label)
+        XCTAssertFalse(app.buttons["backToPlayer"].exists)
+        #if targetEnvironment(simulator)
+        // MediaDevice itself is absent on the simulator. Send silent stereo
+        // frames from this separate process through the real extension transport.
+        let sender = ETLinkSender.shared
+        sender.start()
+        defer { sender.stop() }
+        let connected = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in sender.connected }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [connected], timeout: 4), .completed)
+        let silence = [Float](repeating: 0, count: 2048)
+        let receiving = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            ETLinkSenderPushInterleaved(silence, 1024, 2)
+            return status.label.contains("Audio is arriving through Sonance EQ")
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [receiving], timeout: 5), .completed, status.label)
+        sender.stop()
+        let stopped = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "Audio stopped"), object: status)
+        XCTAssertEqual(XCTWaiter.wait(for: [stopped], timeout: 5), .completed, status.label)
+        #endif
+        openEffects(app)
+        XCTAssertTrue(app.buttons["backToPlayer"].waitForExistence(timeout: 12))
+        app.buttons["backToPlayer"].tap()
+        XCTAssertTrue(status.waitForExistence(timeout: 8))
+        #if targetEnvironment(simulator)
+        XCTAssertTrue(status.label.contains("Audio stopped"), status.label)
+        #else
+        XCTAssertTrue(status.label.contains("Select Sonance EQ in Control Center"), status.label)
+        #endif
     }
 
     @MainActor

@@ -17,7 +17,11 @@ private struct RouteInstallerView: View {
                 .foregroundStyle(.tint)
             Text("Sonance EQ Routing")
                 .font(.title2.weight(.semibold))
-            Text("Open Sonance EQ, then choose Sonance EQ as the audio output in Control Center.")
+            Text("Open Sonance EQ and wait for EQ ready. Choose Sonance EQ in Control Center, then resume playback in the source app.")
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+            Text("If iOS rejects the source, choose a different player. Some SoundCloud sessions switch back to iPhone Speaker.")
+                .font(.footnote)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
         }

@@ -1,10 +1,10 @@
 # iOS 27 routing experiment
 
-**Build 52 installed on an iPhone 15 and iOS started the route extension.
-Picker visibility, selection and processed playback remain unverified.**
+**Build 52 appeared in the iPhone 15 picker. During the reported failures,
+no frames reached the host. Build 53 needs a new physical playback check.**
 The separate Sonance EQ Route installer bundles
-the Media Device extension. The Sonance EQ app contains the receiver in its
-Effects view and includes a separate file player and AUv3 effect. Installing only
+the Media Device extension. The combined Sonance EQ app starts the receiver
+on the EQ screen and includes a separate file player and AUv3 effect. Installing only
 the player does not register the route. A separate [debug-only Route
 Lab](RouteExperiment/README.md) contains additional unverified code and is not
 integrated into Sonance EQ.
@@ -39,6 +39,45 @@ source compatibility, signal processing, and output path remain unverified.
 - [Apple developer agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/)
 - [EffectDeck source and implementation notes](https://github.com/satomasahiro2005/EffectDeck)
 
+## Build 53 · 2026-12-29
+
+On iOS 27.3, the owner's build 52 screenshots show Sonance EQ in the picker
+and an unsupported-source alert for SoundCloud. In one session the extension
+received 335,872 frames while the local socket reported connection refused
+(errno 61) and zero frames sent. The editor had never opened the receiver.
+Two other selections reverted to local playback. A delayed process exit
+from a previous session also fired about half a second after a new delivery
+started. These are distinct failures.
+
+Build 53 starts the receiver from the editor and connects the editor's AUv3
+to the mono/stereo output of the Effects chain. File playback takes exclusive
+ownership until Stop, completion, or a switch back to routing. Multichannel
+Effects output still uses the existing chain without the stereo AU. The route
+button in the combined app shows instructions so the receiver avoids joining
+the source's output context. The separate standalone file player keeps its
+native output picker.
+
+The extension waits up to 800 ms for a local connection before confirming
+activation. A newer selection invalidates delayed work from the old session.
+This check establishes socket availability only. It does not authenticate
+the peer or guarantee that a source will support playback. Use nonprivate
+test audio and start at a low volume.
+
+From the main screen wait for **EQ ready**. In Control Center choose
+**Sonance EQ** in Now Playing, then start or resume the source. Look for
+**Receiving audio** in Sonance EQ. That label tracks incoming frames, which
+can include silence. Compare the same passage with EQ enabled and bypassed
+to verify audible processing. If iOS rejects a source, test a different one.
+
+Both build 53 packages installed and launched on the requested iPhone 15.
+The host, Sonance EQ audio unit and Sonance EQ Route media extension appeared
+as separate running processes. The Mac connection test transferred 2,048
+matching stereo frames across two sessions. Three simulator UI tests passed,
+covering the routing instructions, a real cross-process sender and receiver
+with silent frames, and file playback through the Effects handoff. The
+simulator cannot exercise the system Media Device extension. These results
+do not establish uninterrupted playback from SoundCloud.
+
 ## Build 52 checks on 2026-12-29
 
 The previous adaptation inherited the upstream device UUID and port 47101.
@@ -59,6 +98,12 @@ binary="$(mktemp -t sonance-route-check)"
 xcrun clang -fobjc-arc -fblocks -framework Foundation -I "$shared" \
   "$shared/LocalLink.m" "$shared/ETLinkCodec.c" \
   iOS/Tools/tests/VerifyRouteIsolation.m -o "$binary"
+"$binary"
+rm -f "$binary"
+
+binary="$(mktemp -t sonance-route-lifetime)"
+xcrun swiftc -j 1 iOS/HostConfig/RouteLifetime.swift \
+  iOS/Tools/tests/VerifyRouteLifetime.swift -o "$binary"
 "$binary"
 rm -f "$binary"
 ```
@@ -84,8 +129,8 @@ on 2026-12-29.
 2. Sarah's iPhone 11, UDID `00008030-000359A13688802E`, connected, trusted,
    and running iOS 27. Verify its actual OS before testing; do not upgrade it
    or change its data as an assumed prerequisite.
-3. With matching development builds, open **More → Effects** in the host.
-   The default player suspends the effects engine. Check Control Center for
+3. With matching development builds, open the host and leave the file player
+   stopped. Check Control Center for
    **Sonance EQ** alongside any other installed routes. Record discovery and
    activation separately. Use nonprivate test audio and check the extension,
    driver and link logs under `com.isaiahdupree.SonanceEQ.iOSPrototype`.
