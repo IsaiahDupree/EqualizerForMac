@@ -14,7 +14,7 @@ extension XCTestCase {
             store.clearTransactions()
             store.resetToDefaultState()
         }
-        _ = try await store.buyProduct(identifier: "com.isaiahdupree.SonanceEQ.pro")
+        _ = try await store.buyProduct(identifier: "com.isaiahdupree.SonanceEQ.Mobile.pro")
     }
 }
 

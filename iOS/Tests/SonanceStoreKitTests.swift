@@ -16,7 +16,7 @@ final class SonanceStoreKitTests: XCTestCase {
         let access = SonanceAccessStore()
         await access.load()
         XCTAssertFalse(access.hasPro)
-        XCTAssertNotNil(access.products[SonanceAccessStore.proProductID])
+        XCTAssertNotNil(access.products[SonanceAccessStore.proProductID], access.message ?? "Missing Pro product")
         await access.unlockPro()
         XCTAssertTrue(access.hasPro, access.message ?? "The verified purchase did not unlock Pro.")
         XCTAssertTrue(SonanceSharedAccess.hasAccess(at: .now.addingTimeInterval(30 * 24 * 60 * 60)))
@@ -34,5 +34,27 @@ final class SonanceStoreKitTests: XCTestCase {
         }
         XCTAssertFalse(access.hasPro, "A refunded purchase must no longer grant Pro access.")
         XCTAssertFalse(SonanceSharedAccess.hasAccess(at: .now.addingTimeInterval(30 * 24 * 60 * 60)))
+    }
+
+    func testTrialUsesOriginalTransactionAndExpiresWithoutPro() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["SONANCE_STOREKIT_TESTS"] == "1",
+                          "Run in the isolated SonanceEQiOS-StoreKit scheme.")
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "SonanceStoreKit", withExtension: "storekit"))
+        let session = try SKTestSession(contentsOf: url)
+        session.disableDialogs = true
+        session.clearTransactions()
+        defer { session.clearTransactions(); session.resetToDefaultState() }
+        let access = SonanceAccessStore()
+        await access.load()
+        XCTAssertFalse(access.freePeriodActive)
+        XCTAssertNotNil(access.products[SonanceAccessStore.trialProductID], access.message ?? "Missing trial")
+        await access.startTrial()
+        XCTAssertTrue(access.freePeriodActive, access.message ?? "Trial failed")
+        XCTAssertFalse(access.hasPro)
+        let reopened = SonanceAccessStore()
+        await reopened.load()
+        XCTAssertEqual(reopened.firstUseDate, access.firstUseDate)
+        XCTAssertTrue(SonanceSharedAccess.hasAccess(at: .now))
+        XCTAssertFalse(SonanceSharedAccess.hasAccess(at: .now.addingTimeInterval(8 * 86400)))
     }
 }

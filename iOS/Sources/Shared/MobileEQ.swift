@@ -2,9 +2,14 @@ import AudioToolbox
 import Foundation
 
 enum MobileEQ {
+#if SONANCE_MOBILE
+    private static let effectSubtype: OSType = 0x536E454D // SnEM
+#else
+    private static let effectSubtype: OSType = 0x536E4551 // SnEQ
+#endif
     static let component = AudioComponentDescription(
         componentType: kAudioUnitType_Effect,
-        componentSubType: 0x536E4551, // SnEQ
+        componentSubType: effectSubtype,
         componentManufacturer: 0x49734470, // IsDp
         componentFlags: 0,
         componentFlagsMask: 0

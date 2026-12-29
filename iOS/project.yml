@@ -5,10 +5,16 @@ options:
   createIntermediateGroups: true
 
 settings:
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DEBUG SONANCE_MOBILE"
   base:
     SWIFT_VERSION: '5.0'
-    MARKETING_VERSION: '0.1.0'
-    CURRENT_PROJECT_VERSION: '8'
+    MARKETING_VERSION: '1.0'
+    CURRENT_PROJECT_VERSION: '59'
+    SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SONANCE_MOBILE"
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: Y4HDXFWXUV
     TARGETED_DEVICE_FAMILY: '1,2'
@@ -33,6 +39,7 @@ targets:
         excludes:
           - Info.plist
       - path: HostConfig/SonanceAccessGate.swift
+      - path: Resources/Assets.xcassets
       - Sources/Shared
       - ../Sources/SonanceEQ/Models/EQBand.swift
       - ../Sources/SonanceEQ/Models/Presets.swift
@@ -51,13 +58,14 @@ targets:
         buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.SonanceEQ.iOSPrototype
-        CODE_SIGN_ENTITLEMENTS: HostConfig/App.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.SonanceEQ.Mobile
+        CODE_SIGN_ENTITLEMENTS: HostConfig/Mobile.entitlements
         CODE_SIGN_STYLE: Automatic
         OTHER_LDFLAGS: "$(inherited) -lsqlite3"
         SWIFT_OBJC_BRIDGING_HEADER: Sources/Shared/SonanceAnalysis.h
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Sonance EQ
+        ASSETCATALOG_COMPILER_APPICON_NAME: SonanceEQIcon
+        INFOPLIST_KEY_CFBundleDisplayName: Sonance EQ Mobile
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
@@ -67,6 +75,9 @@ targets:
       properties:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDisplayName: Sonance EQ Mobile
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.music
         UIBackgroundModes: [audio]
     dependencies:
       - target: SonanceEQAudioUnit
@@ -92,8 +103,8 @@ targets:
         buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.SonanceEQ.iOSPrototype.AudioUnit
-        CODE_SIGN_ENTITLEMENTS: HostConfig/Share.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.SonanceEQ.Mobile.AudioUnit
+        CODE_SIGN_ENTITLEMENTS: HostConfig/Mobile.entitlements
         CODE_SIGN_STYLE: Automatic
         APPLICATION_EXTENSION_API_ONLY: YES
         OTHER_LDFLAGS: "$(inherited) -lsqlite3"
@@ -113,11 +124,11 @@ targets:
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SonanceAudioUnitViewController
           NSExtensionAttributes:
             AudioComponents:
-              - name: 'Isaiah Dupree: Sonance EQ'
+              - name: 'Isaiah Dupree: Sonance EQ Mobile'
                 description: Sonance EQ
                 manufacturer: IsDp
                 type: aufx
-                subtype: SnEQ
+                subtype: SnEM
                 version: 4
                 tags: [Effects, Equalizer]
 
@@ -130,7 +141,7 @@ targets:
       - target: SonanceEQiOS
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.SonanceEQ.iOSPrototype.Tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.SonanceEQ.Mobile.Tests
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: Apple Development
         PROVISIONING_PROFILE_SPECIFIER: "Riff Engine local device tests 20261109"
@@ -148,7 +159,7 @@ targets:
       - target: SonanceEQiOS
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.SonanceEQ.iOSPrototype.UITests
+        PRODUCT_BUNDLE_IDENTIFIER: com.isaiahdupree.SonanceEQ.Mobile.UITests
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: Apple Development
         PROVISIONING_PROFILE_SPECIFIER: "Riff Engine local device tests 20261109"

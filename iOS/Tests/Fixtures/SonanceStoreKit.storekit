@@ -1,36 +1,45 @@
 {
-  "identifier" : "5F2A1C3D",
-  "nonRenewingSubscriptions" : [
-
-  ],
-  "products" : [
+  "identifier": "5F2A1C3D",
+  "nonRenewingSubscriptions": [],
+  "products": [
     {
-      "displayPrice" : "9.99",
-      "familyShareable" : false,
-      "internalID" : "1",
-      "localizations" : [
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "1",
+      "localizations": [
         {
-          "description" : "Unlock all Pro features in Sonance EQ.",
-          "displayName" : "Sonance EQ Pro",
-          "locale" : "en_US"
+          "description": "Unlock all Pro features in Sonance EQ.",
+          "displayName": "Sonance EQ Pro",
+          "locale": "en_US"
         }
       ],
-      "productID" : "com.isaiahdupree.SonanceEQ.pro",
-      "referenceName" : "Sonance EQ Pro",
-      "type" : "NonConsumable"
+      "productID": "com.isaiahdupree.SonanceEQ.Mobile.pro",
+      "referenceName": "Sonance EQ Pro",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.00",
+      "familyShareable": false,
+      "internalID": "2",
+      "localizations": [
+        {
+          "description": "Try the iOS EQ for seven days.",
+          "displayName": "7-day Trial",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.isaiahdupree.SonanceEQ.Mobile.trial7",
+      "referenceName": "7-day Trial",
+      "type": "NonConsumable"
     }
   ],
-  "settings" : {
-    "_failTransactionsEnabled" : false,
-    "_storeKitErrors" : [
-
-    ]
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_storeKitErrors": []
   },
-  "subscriptionGroups" : [
-
-  ],
-  "version" : {
-    "major" : 3,
-    "minor" : 0
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
   }
 }

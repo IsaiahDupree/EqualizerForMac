@@ -95,7 +95,7 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         app.buttons["preset-Bass Boost"].tap()
         XCTAssertTrue(app.buttons["quick-Bass Boost"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["quick-Bass Boost"].isSelected)
-        _ = try await store.buyProduct(identifier: "com.isaiahdupree.SonanceEQ.pro")
+        _ = try await store.buyProduct(identifier: "com.isaiahdupree.SonanceEQ.Mobile.pro")
         app.terminate()
         app.launch()
         XCTAssertTrue(app.buttons["Presets"].waitForExistence(timeout: 20))

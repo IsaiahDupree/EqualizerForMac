@@ -9,7 +9,8 @@ import SonanceEQPlayer
 @MainActor @Observable
 final class SonanceAccessStore {
     static let shared = SonanceAccessStore()
-    static let proProductID = "com.isaiahdupree.SonanceEQ.pro"
+    static let proProductID = "com.isaiahdupree.SonanceEQ.Mobile.pro"
+    static let trialProductID = "com.isaiahdupree.SonanceEQ.Mobile.trial7"
     static let freePeriod: TimeInterval = 7 * 24 * 60 * 60
 
     private(set) var products: [String: Product] = [:]
@@ -21,7 +22,11 @@ final class SonanceAccessStore {
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
 
     init() {
+#if SONANCE_MOBILE
+        firstUseDate = .distantPast
+#else
         firstUseDate = Self.loadOrCreateFirstUseDate()
+#endif
     }
     deinit { updatesTask?.cancel() }
 
@@ -52,7 +57,7 @@ final class SonanceAccessStore {
         defer { isFetchingProducts = false }
         message = nil
         do {
-            let loaded = try await Product.products(for: [Self.proProductID])
+            let loaded = try await Product.products(for: [Self.proProductID, Self.trialProductID])
             products = Dictionary(uniqueKeysWithValues: loaded.map { ($0.id, $0) })
             if products[Self.proProductID] == nil {
                 message = "This purchase isn’t available yet. Please try again."
@@ -62,9 +67,12 @@ final class SonanceAccessStore {
         }
     }
 
-    func unlockPro() async {
+    func unlockPro() async { await purchase(Self.proProductID) }
+    func startTrial() async { await purchase(Self.trialProductID) }
+
+    private func purchase(_ id: String) async {
         message = nil
-        guard let product = products[Self.proProductID] else {
+        guard let product = products[id] else {
             message = "This purchase isn’t available yet. Try again later."
             return
         }
@@ -94,7 +102,7 @@ final class SonanceAccessStore {
         do {
             try await AppStore.sync()
             await refreshEntitlements()
-            if !hasPro { message = "No Sonance EQ purchase was found for this Apple Account." }
+            if !hasPro && !freePeriodActive { message = "No Sonance EQ purchase was found for this Apple Account." }
         } catch {
             message = "Purchases couldn’t be restored. Try again."
         }
@@ -102,13 +110,22 @@ final class SonanceAccessStore {
 
     private func refreshEntitlements() async {
         var pro = false
+#if SONANCE_MOBILE
+        var trialStart = Date.distantPast
+#endif
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result,
                   transaction.revocationDate == nil else { continue }
+#if SONANCE_MOBILE
+            if transaction.productID == Self.trialProductID { trialStart = transaction.originalPurchaseDate }
+#endif
             if transaction.productID == Self.proProductID {
                 pro = true
             }
         }
+#if SONANCE_MOBILE
+        firstUseDate = trialStart
+#endif
         hasPro = pro
         SonanceSharedAccess.write(trialEnd: freePeriodEndsAt, verifiedPro: pro)
     }
@@ -230,7 +247,7 @@ struct SonancePaywall: View {
                     .foregroundStyle(.tint)
                     .padding(22)
                     .background(.tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 24))
-                Text(presetUpgrade ? "Keep your sound" : (access.freePeriodActive ? "Upgrade to Sonance EQ Pro" : "Your 7 free days have ended"))
+                Text(presetUpgrade ? "Keep your sound" : (access.firstUseDate == .distantPast ? "Sonance EQ Mobile" : (access.freePeriodActive ? "Upgrade to Sonance EQ Pro" : "Your 7 free days have ended")))
                     .font(.largeTitle.weight(.bold))
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("proTitle")
@@ -251,6 +268,16 @@ struct SonancePaywall: View {
                         .font(.footnote).foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 }
+#if SONANCE_MOBILE
+                if !presetUpgrade, access.firstUseDate == .distantPast {
+                    Text("Try the player, EQ and audio unit for seven days at no charge. After that, processing stops unless you buy Pro. Saving, importing and exporting presets always require Pro. No automatic billing.")
+                        .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    Button("Start 7-day Trial") { Task { await access.startTrial() } }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("startTrial")
+                        .disabled(access.products[SonanceAccessStore.trialProductID] == nil || proProduct == nil)
+                }
+#endif
                 if let browsePresets {
                     Button("Browse and load presets", action: browsePresets)
                         .buttonStyle(.bordered)
@@ -263,7 +290,7 @@ struct SonancePaywall: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(proProduct == nil)
-                if proProduct == nil {
+                if proProduct == nil || (access.firstUseDate == .distantPast && access.products[SonanceAccessStore.trialProductID] == nil) {
                     Button(access.isFetchingProducts ? "Checking App Store…" : "Try Again") {
                         Task { await access.refreshProducts() }
                     }
@@ -275,12 +302,12 @@ struct SonancePaywall: View {
                 if let message = access.message {
                     Text(message).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
-                Text("Unlock all features with a one-time purchase. No subscription.")
+                Text("One-time purchase for iPhone and iPad. Mac sold separately.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                 HStack(spacing: 18) {
-                    Link("Privacy", destination: URL(string: "https://isaiahdupree.github.io/sonance-apps/privacy/")!)
+                    Link("Privacy", destination: URL(string: "https://github.com/IsaiahDupree/EqualizerForMac/blob/codex/sonance-eq-mobile-store-20261229/iOS/Store/Privacy.md")!)
                     Link("Terms", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
                 }
                 .font(.caption)

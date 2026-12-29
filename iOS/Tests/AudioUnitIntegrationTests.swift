@@ -6,18 +6,16 @@ import XCTest
 @testable import SonanceEQiOS
 
 final class AudioUnitIntegrationTests: XCTestCase {
-    private var previousAccessSnapshot: Any?
+    private var previousAccessSnapshot: Data?
 
     override func setUpWithError() throws {
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: SonanceSharedAccess.group))
-        previousAccessSnapshot = defaults.object(forKey: "sonance.access.snapshot.v1")
+        previousAccessSnapshot = SonanceSharedAccess.snapshot
         SonanceSharedAccess.write(trialEnd: Date().addingTimeInterval(3600), verifiedPro: false)
+        XCTAssertTrue(SonanceSharedAccess.hasAccess())
     }
 
     override func tearDownWithError() throws {
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: SonanceSharedAccess.group))
-        if let previousAccessSnapshot { defaults.set(previousAccessSnapshot, forKey: "sonance.access.snapshot.v1") }
-        else { defaults.removeObject(forKey: "sonance.access.snapshot.v1") }
+        SonanceSharedAccess.snapshot = previousAccessSnapshot
     }
 
     @MainActor

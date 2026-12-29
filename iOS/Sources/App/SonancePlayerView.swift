@@ -430,8 +430,10 @@ private struct ListeningGuideView: View {
                 }
                 Section("Play through CarPlay or Bluetooth") {
                     Text("Connect CarPlay or Bluetooth, open an audio file in Sonance, and start playback. Sonance applies its EQ to that file and sends the processed audio to the active iPhone output route.")
-                    Text("For audio from another app, check the selected output in Control Center. Source support varies. Selecting a different output can disconnect Sonance EQ.")
-                        .foregroundStyle(.secondary)
+                    if hasRoute {
+                        Text("For audio from another app, check the selected output in Control Center. Source support varies. Selecting a different output can disconnect Sonance EQ.")
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 Section("Keep your sound") {
                     Text("Tap Presets to load a sound. Pro lets you save your own, import Sonance JSON or AutoEq text files, and export a preset or your entire library.")

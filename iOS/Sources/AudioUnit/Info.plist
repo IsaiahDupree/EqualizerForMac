@@ -32,9 +32,9 @@
 					<key>manufacturer</key>
 					<string>IsDp</string>
 					<key>name</key>
-					<string>Isaiah Dupree: Sonance EQ</string>
+					<string>Isaiah Dupree: Sonance EQ Mobile</string>
 					<key>subtype</key>
-					<string>SnEQ</string>
+					<string>SnEM</string>
 					<key>tags</key>
 					<array>
 						<string>Effects</string>

@@ -1,35 +1,50 @@
 {
-  "name": "Sonance EQ",
+  "name": "Sonance EQ Mobile",
   "platform": "ios",
-  "scheme": "EffeTuneLive",
+  "scheme": "SonanceEQiOS",
   "configuration": "Release",
-  "project": "iOS/Vendor/EffectDeck/SonanceEQHost.xcodeproj",
-  "bundle_id": "com.isaiahdupree.SonanceEQ.iOSPrototype",
-  "version": "1.0.0",
-  "build_number": "48",
-  "target_project": "iOS/Vendor/EffectDeck/SonanceEQHost.xcodeproj",
+  "project": "iOS/SonanceEQ.xcodeproj",
+  "bundle_id": "com.isaiahdupree.SonanceEQ.Mobile",
+  "version": "1.0",
+  "build_number": "59",
+  "target_project": "iOS/SonanceEQ.xcodeproj",
   "archive_jobs": 1,
   "provisioning_profiles": {
-    "com.isaiahdupree.SonanceEQ.iOSPrototype": "Sonance EQ iOS App Store",
-    "com.isaiahdupree.SonanceEQ.iOSPrototype.AudioUnit": "Sonance EQ Audio Unit App Store",
-    "com.isaiahdupree.SonanceEQ.iOSPrototype.Share": "Sonance EQ Share Extension App Store"
+    "com.isaiahdupree.SonanceEQ.Mobile": "Sonance EQ Mobile App Store",
+    "com.isaiahdupree.SonanceEQ.Mobile.AudioUnit": "Sonance EQ Mobile Audio Unit App Store"
   },
   "in_app_purchases": {
     "products": [
       {
-        "product_id": "com.isaiahdupree.SonanceEQ.pro",
-        "reference_name": "Sonance EQ Pro Lifetime",
+        "product_id": "com.isaiahdupree.SonanceEQ.Mobile.pro",
+        "reference_name": "Sonance EQ Mobile Pro Lifetime",
         "type": "non_consumable",
-        "review_note": "A one-time purchase permanently unlocks Sonance EQ Pro after the seven-day free access period. No subscription is used.",
+        "review_note": "Open More and choose Sonance EQ Pro, or tap Save in Presets. This is the permanent iOS unlock for audio processing and preset management. The Mac purchase is separate.",
         "localizations": {
           "en-US": {
             "name": "Sonance EQ Pro",
-            "description": "Permanently unlock Sonance EQ after the seven-day free access period. One-time purchase; no subscription."
+            "description": "Unlock EQ, AUv3 and preset tools on iOS."
           }
         },
         "price": {
           "base_territory": "USA",
           "customer_price": "9.99"
+        },
+        "availability": {
+          "available_in_new_territories": true,
+          "territories": "all"
+        }
+      },
+      {
+        "product_id": "com.isaiahdupree.SonanceEQ.Mobile.trial7",
+        "reference_name": "Sonance EQ Mobile 7-day Trial",
+        "type": "non_consumable",
+        "review_note": "Select Start 7-day Trial on first launch. Free, one time only. No renewal. Includes EQ, file playback and AUv3. Saving, import and export require Pro.",
+        "localizations": {
+          "en-US": {
+            "name": "7-day Trial",
+            "description": "Try playback, EQ and AUv3. No auto-renewal."
+          }
         },
         "availability": {
           "available_in_new_territories": true,
