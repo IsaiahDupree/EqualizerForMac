@@ -51,12 +51,14 @@ private final class RouteMeters: SonanceRouteMeters {
 }
 
 /// Keep the receiver running while the editor is visible, including when
-/// Control Center covers it. The Effects panel already has its own timer.
+/// Control Center covers it.
 struct SonanceRouteHost: View {
     let showProUpgrade: Bool
     let onUpgrade: () -> Void
     @Environment(\.scenePhase) private var scenePhase
+    #if DEBUG
     @State private var showingEffects = false
+    #endif
     @State private var prepared = false
     @State private var route = SonanceRouteSession(meters: RouteMeters()) { playing in
         AudioIO.shared.setSonancePlayerActive(playing)
@@ -64,10 +66,7 @@ struct SonanceRouteHost: View {
     private let clock = Timer.publish(every: 0.3, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        SonancePlayerView(showProUpgrade: showProUpgrade, onUpgrade: onUpgrade, route: route) {
-            SonancePlayerView.pauseForEffects()
-            showingEffects = true
-        }
+        SonancePlayerView(showProUpgrade: showProUpgrade, onUpgrade: onUpgrade, route: route)
         .task {
             route.meters.prepare()
             guard !prepared else { return }
@@ -85,10 +84,13 @@ struct SonanceRouteHost: View {
         }
         .onReceive(clock) { _ in refresh() }
         .onChange(of: scenePhase) { _, phase in
-            if prepared && !showingEffects && route.state != .file {
+            if prepared && managesReceiver && route.state != .file {
                 AudioIO.shared.setBackground(phase == .background)
             }
         }
+        #if DEBUG
+        .environment(\.effectDeckTestPresentation,
+                     ProcessInfo.processInfo.arguments.contains("--sonance-ui-test-effects") ? $showingEffects : nil)
         .fullScreenCover(isPresented: $showingEffects) {
             VStack(spacing: 0) {
                 Button {
@@ -103,12 +105,21 @@ struct SonanceRouteHost: View {
                 PipelineView(openLocalPlayer: { showingEffects = false })
             }
         }
+        #endif
+    }
+
+    private var managesReceiver: Bool {
+        #if DEBUG
+        // PipelineView owns its own timer while the parity test visits it.
+        if showingEffects { return false }
+        #endif
+        return true
     }
 
     private func refresh() {
         guard prepared, route.state != .file else { return }
         let io = AudioIO.shared
-        if !showingEffects { io.tick() }
+        if managesReceiver { io.tick() }
         let link = ETLinkReceiver.shared
         route.monitor(running: io.running && io.sonanceEQ?.engine != nil && link.listening,
                       connected: link.hasPeer, frames: link.receivedFrames, loopback: io.loopback)

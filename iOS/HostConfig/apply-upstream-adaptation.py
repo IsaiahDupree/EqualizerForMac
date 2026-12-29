@@ -921,7 +921,7 @@ if "@Published var routeChangeBurst = false" not in source or 'routeChangeHistor
     raise SystemExit(f"Expected route flap detector missing: {audio_io}")
 audio_io.write_text(source)
 
-# Keep the player mounted when Effects takes over audio. Preserve the probe path.
+# Start the receiver in the Sonance editor. Preserve the probe path.
 host_app = root / "Sources/EffeTuneLive/EffeTuneLiveApp.swift"
 source = host_app.read_text()
 if "import SonanceEQPlayer" not in source:

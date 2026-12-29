@@ -157,7 +157,11 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         defer { timer.cancel(); queue.sync {}; sender.stop() }
         let receiving = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "Receiving audio"), object: status)
         XCTAssertEqual(XCTWaiter.wait(for: [receiving], timeout: 6), .completed)
-        openLive(app)
+        app.buttons["playerMore"].tap()
+        XCTAssertTrue(app.buttons["popOutVisualizer"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["openEffects"].exists)
+        capture("Sonance EQ menu during routed audio", app)
+        app.buttons["liveLevels"].tap()
         XCTAssertFalse(app.buttons["chooseLiveAudio"].exists)
         let peak = app.staticTexts["spectrumPeak"]
         let measured = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label MATCHES %@", "7[2-8][0-9] Hz peak"), object: peak)
@@ -207,6 +211,33 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         menuCapture.lifetime = .keepAlways
         add(menuCapture)
         effects.tap()
+    }
+
+    @MainActor
+    func testMoreLeavesPlaybackRunningWithoutEffectsScreen() async throws {
+        continueAfterFailure = false
+        try await startLocalProSession()
+        let app = XCUIApplication()
+        app.launchArguments = ["--sonance-ui-test-playback-fixture", "-player.controls.visible", "YES"]
+        app.launch()
+        let play = app.buttons["playAudio"]
+        XCTAssertTrue(play.waitForExistence(timeout: 20))
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == YES"), object: play)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 10), .completed)
+        play.tap()
+        let playing = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Pause"), object: play)
+        XCTAssertEqual(XCTWaiter.wait(for: [playing], timeout: 15), .completed)
+        app.buttons["playerMore"].tap()
+        XCTAssertTrue(app.buttons["popOutVisualizer"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["toggleAudioPlayer"].exists)
+        XCTAssertFalse(app.buttons["openEffects"].exists)
+        app.buttons["liveLevels"].tap()
+        XCTAssertTrue(app.staticTexts["spectrumPeak"].waitForExistence(timeout: 10))
+        XCTAssertEqual(play.label, "Pause")
+        XCTAssertFalse(app.buttons["backToPlayer"].exists)
+        app.buttons["backToEQ"].tap()
+        XCTAssertTrue(app.buttons["quick-Flat"].waitForExistence(timeout: 5))
+        XCTAssertEqual(play.label, "Pause")
     }
 
     @MainActor
@@ -279,6 +310,7 @@ final class EffectDeckParitySmokeTests: XCTestCase {
     func testReceiverArmsOnEditorWithoutOpeningEffects() {
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchArguments.append("--sonance-ui-test-effects")
         app.launch()
         let status = app.descendants(matching: .any)["enableEQ"].firstMatch
         XCTAssertTrue(status.waitForExistence(timeout: 20))
@@ -323,6 +355,7 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments.append("--sonance-ui-test-playback-fixture")
+        app.launchArguments.append("--sonance-ui-test-effects")
         app.launch()
         showAudioPlayer(app)
 
@@ -355,6 +388,7 @@ final class EffectDeckParitySmokeTests: XCTestCase {
     @MainActor
     func testSonanceEditorAndLiveWorkspaceInCombinedHost() {
         let app = XCUIApplication()
+        app.launchArguments.append("--sonance-ui-test-effects")
         app.launch()
 
         let plot = app.descendants(matching: .any)["eqResponse"].firstMatch
@@ -380,6 +414,7 @@ final class EffectDeckParitySmokeTests: XCTestCase {
     @MainActor
     func testRoutingAndEffectBrowserOpenAndDismiss() {
         let app = XCUIApplication()
+        app.launchArguments.append("--sonance-ui-test-effects")
         app.launch()
 
         openEffects(app)
@@ -421,6 +456,7 @@ final class EffectDeckParitySmokeTests: XCTestCase {
     func testRoutingEditsChannelAndBusOnASeededChain() {
         let app = XCUIApplication()
         app.launchArguments = ["-ETSeed", "VolumePlugin,CompressorPlugin"]
+        app.launchArguments.append("--sonance-ui-test-effects")
         app.launch()
 
         openEffects(app)

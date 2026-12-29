@@ -52,9 +52,10 @@ mean processing is unconfirmed. These checks cannot verify speaker output
 or audio from other apps. **EQ off** keeps edits and bypasses the main EQ.
 A separate output correction can stay active.
 
-The combined host opens directly to the player. **More → Effects** pauses
-file playback and opens the effects chain. **Back to player** restores the
-player view. Press Play to resume. Presets work without opening Effects.
+The combined host opens directly to the equalizer. The receiver starts here.
+Use **More → Live levels** or **More → Pop-out visualizer** to monitor audio
+without leaving the current playback session. Headphone correction stays in
+**More → Headphones**. The previous EffectDeck editor is no longer in More.
 
 ### Fine adjustments
 
@@ -136,9 +137,8 @@ iOS cannot open Picture in Picture. Close it with the X or **More → Close
 pop-out visualizer**. No file is needed for the routed signal.
 
 Open **More → Live levels** for spectrum, waveform and stereo peaks. The
-route reads EffectDeck's existing meters at the Effects output before the
-main EQ, or at the chain input when explicitly selected in Effects. File
-playback is measured after the EQ. The file view also reports
+route reads EffectDeck's existing meters before the main EQ. File playback
+is measured after the EQ. The file view also reports
 the EQ effect's worst measured render time and buffer deadline overruns. These
 counters cover Sonance's render work after its input is pulled; they do not
 measure other effects or the complete host chain. The custom AUv3 editor has a

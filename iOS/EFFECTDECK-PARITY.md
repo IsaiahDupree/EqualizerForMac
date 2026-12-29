@@ -1,12 +1,18 @@
 # Sonance EQ iOS — EffectDeck feature parity
 
-This branch turns Sonance EQ into an iPhone audio host as well as an EQ. It
-embeds the pinned, MIT-licensed EffectDeck host and DSP, then adds Sonance EQ as
-an Audio Unit and brands the host as Sonance EQ. The goal is to make the
-EffectDeck workflows available inside Sonance EQ while retaining Sonance's
-32-band EQ, AutoEQ catalog, correction profiles, presets and standalone player.
+## Build 55 on 2026-12-29
 
-## Current implementation status — 2026-11-25
+Sonance EQ uses the pinned EffectDeck host for audio processing, the receiver
+and Mini Meters. The equalizer starts the receiver directly. The main menu
+offers Live levels, Pop-out visualizer and headphone correction without the
+second full-screen chain editor or its playback pause.
+
+The old chain editor and its handoff are available to the parity tests only
+when a Debug host launches with `--sonance-ui-test-effects`. Normal launches
+exercise the same menu as the release build. The older reports below describe
+the original integration.
+
+## Historical implementation on 2026-11-25
 
 | EffectDeck workflow | In the Sonance iOS source | Build / device evidence |
 | --- | --- | --- |
@@ -20,7 +26,7 @@ EffectDeck workflows available inside Sonance EQ while retaining Sonance's
 | Remote control | Remote settings and QR-code scanning workflow | Included and signed. No remote peer/session was tested. |
 | About and support | Version, DSP version, limitations, licenses, privacy and feedback links | Included and signed. Final branded copy is applied by `HostConfig/apply-upstream-adaptation.py`. |
 | Control Center output routing | Separate minimal `Sonance EQ Route` installer and Media Device extension; extension sends captured samples to the full host's DSP chain over the loopback PCM bridge | Build 16 route installer and extension compile unsigned. Profiles contain an empty Media Device entitlement; the Developer portal exposes the older Media Device Discovery capability but no request entry for the new entitlement. |
-| Sonance EQ | Existing Sonance AUv3 embedded in the host; its editor now includes the offline headphone-correction catalog. The 32-band player opens first, with Quick Picks, AutoEQ data and output corrections. More → Effects pauses the file and opens the chain. Back to player returns to the same session | Host and standalone Audio Unit targets both bundle the 8,862-row catalog. The focused simulator integration test applies an AirPods Pro 3 correction to AU parameters and verifies finite rendering (1/1); host AU lifecycle, picker interaction and physical audio remain unverified. |
+| Sonance EQ | Existing Sonance AUv3 embedded in the host; its editor now includes the offline headphone-correction catalog. The 32-band player opens first, with Quick Picks, AutoEQ data and output corrections. The original chain editor was retired from the player menu in build 55 | Host and standalone Audio Unit targets both bundle the 8,862-row catalog. The focused simulator integration test applies an AirPods Pro 3 correction to AU parameters and verifies finite rendering (1/1); host AU lifecycle, picker interaction and physical audio remain unverified. |
 | Standalone EQ edit history | Undo/redo buttons in the EQ editor; edits are grouped at interaction boundaries, restored snapshots persist, and new edits clear redo | Session tests and one simulator UI workflow pass; iPhone interaction remains unverified. |
 | AutoEq GraphicEQ import | Converts GraphicEQ text into a fitted 32-band parametric approximation, estimates headroom when the source has no preamp, and displays an approximation notice | All six preset-library simulator tests pass; combined host build 23 includes the importer but is not installed on iPhone. |
 
@@ -240,8 +246,8 @@ The install script builds, installs and launches the full host independently:
 bash iOS/Tools/install-on-test-iphone.sh
 ```
 
-The host and Share extension now have matching App Group profiles. Verify the
-chain editor and stage routing, run the audio-quality and AUv3 lifecycle
+The host and Share extension now have matching App Group profiles. Use the Debug parity tests for the
+chain editor and stage routing. Run the audio-quality and AUv3 lifecycle
 suites, and capture separate evidence for direct Bluetooth playback, the host
 with an empty chain, the host
 with Sonance EQ flat, and the controlled EQ configuration. Record unavailable
@@ -256,7 +262,7 @@ SONANCE_INSTALL_ROUTE_COMPANION=1 bash iOS/Tools/install-on-test-iphone.sh
 
 It requires Apple's Media Device entitlement and matching profiles for the
 route extension and installer. That requirement no longer blocks installing
-the full host or using its in-app chain routing screen.
+the full host or using its local player.
 
 ## Licensing and references
 

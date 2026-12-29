@@ -2,11 +2,17 @@ import AVFAudio
 import SwiftUI
 import UniformTypeIdentifiers
 
+#if DEBUG
+// Only the host's opt-in parity tests present the original EffectDeck editor.
+extension EnvironmentValues {
+    @Entry public var effectDeckTestPresentation: Binding<Bool>?
+}
+#endif
+
 private struct EqualizerView: View {
     let session: EqualizerSession
     let showProUpgrade: Bool
     let onUpgrade: () -> Void
-    let openEffects: (() -> Void)?
     let route: SonanceRouteSession?
     @State private var showingRouteHelp = false
     @State private var showingComparison = false
@@ -23,6 +29,7 @@ private struct EqualizerView: View {
     @Environment(\.scenePhase) private var phase
     @AppStorage("player.controls.visible") private var showsPlayer = false
 #if DEBUG
+    @Environment(\.effectDeckTestPresentation) private var effectDeckTestPresentation
     @State private var didCheckPlaybackFixture = false
 #endif
 
@@ -62,7 +69,7 @@ private struct EqualizerView: View {
                                 LiveAudioView(active: receiving,
                                               waitingMessage: routed ? "Choose Sonance EQ in Control Center and play audio in your source app." : "Play a file in the audio player to see its levels.",
                                               read: readSignal, readMetrics: { routed ? nil : player.readRenderMetrics() },
-                                              sourceLabel: routed ? (route?.meters.inputSelected == true ? "Effects input" : "Effects output") : "Post EQ",
+                                              sourceLabel: routed ? (route?.meters.inputSelected == true ? "Route input" : "Before EQ") : "Post EQ",
                                               onChooseAudio: { showsPlayer = true; pickingFile = true })
                             } else {
                                 editor
@@ -320,11 +327,16 @@ private struct EqualizerView: View {
                 Button("Sonance EQ Pro", systemImage: "sparkles", action: onUpgrade)
                     .accessibilityIdentifier("sonanceProUpgrade")
             }
-            if let openEffects {
+            #if DEBUG
+            if let effectDeckTestPresentation {
                 Divider()
-                Button("Effects · Pauses file playback", systemImage: "point.3.connected.trianglepath.dotted", action: openEffects)
-                    .accessibilityIdentifier("openEffects")
+                Button("Effects · Pauses file playback") {
+                    player.yieldToRoute()
+                    effectDeckTestPresentation.wrappedValue = true
+                }
+                .accessibilityIdentifier("openEffects")
             }
+            #endif
         } label: {
             Label("More", systemImage: "ellipsis").labelStyle(.iconOnly)
                 .frame(width: 44, height: 44)
@@ -367,7 +379,7 @@ private struct ListeningGuideView: View {
                 Section("See the sound") {
                     Text("Choose More → Pop-out visualizer to float the meters. If Picture in Picture is unavailable, drag the smaller window inside Sonance EQ. Live levels shows the spectrum, waveform and peaks.")
                     if hasRoute {
-                        Text("Routed audio is measured at the output of the Effects chain, before the main EQ. File playback is measured after EQ.")
+                        Text("Live levels show routed audio before the main EQ and file playback after EQ.")
                     }
                 }
                 Section("Listen to speech") {
@@ -406,25 +418,18 @@ public struct SonancePlayerView: View {
     @State private var session = EqualizerSession.shared
     private let showProUpgrade: Bool
     private let onUpgrade: () -> Void
-    private let openEffects: (() -> Void)?
     private let route: SonanceRouteSession?
 
-    @MainActor public static func pauseForEffects() {
-        EqualizerSession.shared.player.yieldToRoute()
-    }
-
     public init(showProUpgrade: Bool = false, onUpgrade: @escaping () -> Void = {},
-                route: SonanceRouteSession? = nil,
-                openEffects: (() -> Void)? = nil) {
+                route: SonanceRouteSession? = nil) {
         self.route = route
         self.showProUpgrade = showProUpgrade
         self.onUpgrade = onUpgrade
-        self.openEffects = openEffects
         SonanceAppShortcuts.updateAppShortcutParameters()
     }
 
     public var body: some View {
-        EqualizerView(session: session, showProUpgrade: showProUpgrade, onUpgrade: onUpgrade, openEffects: openEffects, route: route)
+        EqualizerView(session: session, showProUpgrade: showProUpgrade, onUpgrade: onUpgrade, route: route)
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { session.checkpointForBackground() }
             }

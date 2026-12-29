@@ -25,7 +25,7 @@ struct PlayerEQStatus: View {
             case .ready: return (enabled ? "EQ ready" : "EQ off", "Select Sonance EQ in Control Center", EqualizerEditor.accent)
             case .receiving: return (enabled ? "Receiving audio" : "EQ off", "Audio is arriving through Sonance EQ", enabled ? .green : .secondary)
             case .interrupted: return ("Audio stopped", "Check playback and the output in Control Center", .orange)
-            case .unavailable: return ("Check audio route", "Open Effects in More for details", .orange)
+            case .unavailable: return ("Check audio route", "Tap AirPlay for routing help", .orange)
             case .file: break
             }
         }
