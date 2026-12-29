@@ -51,14 +51,14 @@ struct HeadphoneProfileView: View {
                     }
                     .accessibilityIdentifier("saveHeadphoneProfile")
 
-                    Button("Apply & Compare in Player", systemImage: "arrow.left.arrow.right") {
-                        applyAndCompare()
+                    Button("Apply Profile", systemImage: "checkmark.circle") {
+                        applyProfile()
                     }
                     .accessibilityIdentifier("applyHeadphoneProfile")
                 } header: {
                     Text("Headphone Profile Assistant")
                 } footer: {
-                    Text("The suggestion is a listening preference starting point, not a measured correction for a headphone model. Apply it to Sonance's file player, then use A/B Compare to hear it against your current curve.")
+                    Text("This profile is based on your listening preferences. Apply it to the equalizer and use Undo to restore your previous curve.")
                 }
             }
             .navigationTitle("Headphone Profile")
@@ -113,8 +113,7 @@ struct HeadphoneProfileView: View {
         }
     }
 
-    private func applyAndCompare() {
-        session.captureReference()
+    private func applyProfile() {
         session.applyStartingSettings(suggestedSettings, name: "Headphone Profile")
         dismiss()
     }

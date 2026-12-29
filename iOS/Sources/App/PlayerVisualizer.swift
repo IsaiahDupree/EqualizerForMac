@@ -5,6 +5,7 @@ import SwiftUI
 struct MeterWindow: View {
     let active: Bool
     let read: () -> AudioAnalysisFrame?
+    let retryPiP: (() -> Void)?
     let close: () -> Void
     @State private var position: CGPoint?
     @GestureState private var drag = CGSize.zero
@@ -25,6 +26,13 @@ struct MeterWindow: View {
                     Text(reading).font(.caption.monospacedDigit()).foregroundStyle(.cyan)
                         .lineLimit(1).minimumScaleFactor(0.75)
                         .accessibilityIdentifier("meterReading")
+                    if let retryPiP {
+                        Button(action: retryPiP) {
+                            Image(systemName: "pip.enter").frame(width: 44, height: 44)
+                        }
+                        .accessibilityLabel("Open in Picture in Picture")
+                        .accessibilityIdentifier("retryPictureInPicture")
+                    }
                     Button(action: close) {
                         Image(systemName: "xmark.circle.fill").font(.title3).frame(width: 44, height: 44)
                     }

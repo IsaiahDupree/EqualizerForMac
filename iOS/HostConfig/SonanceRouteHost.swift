@@ -13,14 +13,20 @@ private final class RouteMeters: SonanceRouteMeters {
     private var lastUpdate: TimeInterval = 0
 
     func prepare() { pip.prepare() }
-    var visible: Bool { pip.sonanceVisible }
+    private var inAppOnly = false
+    var presentation: RouteVisualizerPresentation {
+        if inAppOnly { return .inApp }
+        guard pip.selected != nil else { return .off }
+        return pip.sonanceVisible ? .pictureInPicture : .requestingPictureInPicture
+    }
     var inputSelected: Bool { pip.point == Int32(ET_METER_TAP_INPUT) }
 
     func show(_ enabled: Bool) {
+        inAppOnly = enabled && !AVPictureInPictureController.isPictureInPictureSupported()
         if enabled {
-            guard AVPictureInPictureController.isPictureInPictureSupported() else { return }
+            guard !inAppOnly else { return }
             pip.select(output)
-        } else if pip.selected != nil || pip.point != nil || visible {
+        } else if pip.selected != nil || pip.point != nil || pip.sonanceVisible {
             pip.select(nil)
         }
     }

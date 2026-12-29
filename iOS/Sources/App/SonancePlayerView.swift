@@ -15,7 +15,6 @@ private struct EqualizerView: View {
     let onUpgrade: () -> Void
     let route: SonanceRouteSession?
     @State private var showingRouteHelp = false
-    @State private var showingComparison = false
     @State private var pickingFile = false
     @State private var showingPresets = false
     @State private var showingHeadphoneCatalog = false
@@ -24,8 +23,7 @@ private struct EqualizerView: View {
     @State private var showingGuide = false
     @State private var workspace = AudioWorkspace.equalizer
     @State private var floatingCurve = FloatingCurve()
-    @State private var popOut = false
-    @State private var systemWindow = false
+    @State private var filePopOut = false
     @Environment(\.scenePhase) private var phase
     @AppStorage("player.controls.visible") private var showsPlayer = false
 #if DEBUG
@@ -35,6 +33,9 @@ private struct EqualizerView: View {
 
     private var player: PreviewPlayer { session.player }
     private var routed: Bool { route != nil && route?.state != .file }
+    private var routeWindow: RouteVisualizerPresentation { route?.visualizer ?? .off }
+    private var popOut: Bool { routed ? routeWindow != .off : filePopOut }
+    private var systemWindow: Bool { routed ? routeWindow == .pictureInPicture : floatingCurve.isActive }
     private var receiving: Bool { routed ? route?.state == .receiving : player.state == .playing }
     private var needsMeter: Bool {
         routed && phase == .active && (workspace == .live || (popOut && !systemWindow))
@@ -85,7 +86,9 @@ private struct EqualizerView: View {
                 .background(Color(uiColor: .systemGroupedBackground))
                 .overlay {
                     if popOut && !systemWindow {
-                        MeterWindow(active: receiving, read: readSignal, close: closeVisualizer)
+                        MeterWindow(active: receiving, read: readSignal,
+                                    retryPiP: routeWindow == .requestingPictureInPicture ? retryPiP : nil,
+                                    close: closeVisualizer)
                     }
                 }
                 .overlay(alignment: .topLeading) {
@@ -104,27 +107,11 @@ private struct EqualizerView: View {
 #endif
         .tint(EqualizerEditor.accent)
         .onChange(of: needsMeter, initial: true) { _, enabled in route?.meters.monitor(enabled) }
-        .onChange(of: routed) { _, _ in
-            if popOut { closeVisualizer() }
+        .onChange(of: routed) { _, isRouted in
+            if isRouted && filePopOut { closeFileVisualizer() }
         }
-        .task(id: popOut) {
-            guard popOut else { return }
-            // Show the draggable panel immediately. Only hide it once the
-            // system has really presented PiP, including on the first tap.
-            let deadline = ContinuousClock.now + .seconds(2)
-            while !Task.isCancelled {
-                let visible = routed ? route?.meters.visible == true : floatingCurve.isActive
-                if visible {
-                    if !systemWindow { systemWindow = true }
-                } else if systemWindow {
-                    closeVisualizer()
-                    return
-                } else if ContinuousClock.now >= deadline {
-                    if routed { route?.meters.show(false) }
-                    return
-                }
-                do { try await Task.sleep(for: .milliseconds(120)) } catch { return }
-            }
+        .onChange(of: floatingCurve.isActive) { wasActive, active in
+            if wasActive && !active { filePopOut = false }
         }
         .sheet(isPresented: $showingPresets) {
             PresetLibraryView(library: session.presets, session: session)
@@ -141,14 +128,6 @@ private struct EqualizerView: View {
         .sheet(isPresented: $showingProfile) {
             HeadphoneProfileView(session: session)
                 .tint(EqualizerEditor.accent)
-        }
-        .sheet(isPresented: $showingComparison) {
-            EqualizerComparison(hasReference: session.reference != nil,
-                                listeningToReference: session.playingReference,
-                                capture: session.captureReference, audition: session.auditionReference)
-                .padding()
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showingGuide) {
             ListeningGuideView(hasRoute: route != nil)
@@ -204,13 +183,6 @@ private struct EqualizerView: View {
 
     @ViewBuilder private var editor: some View {
         QuickPicks(session: session) { showingPresets = true }
-        if session.playingReference {
-            Button("Listening to A · Return to edits", systemImage: "arrow.uturn.backward") {
-                session.auditionReference(false)
-            }
-            .frame(minHeight: 44)
-            .accessibilityIdentifier("returnToEdits")
-        }
         let preset = session.displayedPreset
         let isQuickPick = preset.builtIn && PlayerPreset.shortcuts.contains { $0.id == preset.name }
         EqualizerEditor(
@@ -219,7 +191,6 @@ private struct EqualizerView: View {
             sampleRate: player.sampleRate,
             onEditingChanged: session.editingChanged,
             playerTitle: preset.edited ? "\(preset.name) · Edited" : (isQuickPick ? "Drag a point to tune" : preset.name),
-            listeningToReference: session.playingReference,
             canUndo: session.canUndo, canRedo: session.canRedo,
             onUndo: session.undo, onRedo: session.redo
         )
@@ -271,11 +242,18 @@ private struct EqualizerView: View {
         }
     }
 
-    private func closeVisualizer() {
-        popOut = false
-        systemWindow = false
-        route?.meters.show(false)
+    private func retryPiP() {
+        route?.showVisualizer(true)
+    }
+
+    private func closeFileVisualizer() {
+        filePopOut = false
         if floatingCurve.isActive { floatingCurve.toggle() }
+    }
+
+    private func closeVisualizer() {
+        if routed { route?.showVisualizer(false) }
+        else { closeFileVisualizer() }
     }
 
     private func moreMenu(_ scroll: ScrollViewProxy) -> some View {
@@ -284,11 +262,11 @@ private struct EqualizerView: View {
                    systemImage: popOut ? "pip.exit" : "pip.enter") {
                 if popOut {
                     closeVisualizer()
+                } else if routed {
+                    route?.showVisualizer(true)
                 } else {
-                    popOut = true
-                    if routed {
-                        route?.meters.show(true)
-                    } else if floatingCurve.isPossible {
+                    filePopOut = true
+                    if floatingCurve.isPossible {
                         floatingCurve.showSignal(true)
                         if !floatingCurve.isActive { floatingCurve.toggle() }
                     }
@@ -303,7 +281,6 @@ private struct EqualizerView: View {
             if workspace == .equalizer {
                 Button("Live levels", systemImage: "waveform") { workspace = .live }
                     .accessibilityIdentifier("liveLevels")
-                Button("A/B Compare", systemImage: "circle.lefthalf.filled") { showingComparison = true }
                 Menu("Headphones", systemImage: "headphones") {
                     Button("Output Correction") { showingCorrection = true }
                         .accessibilityIdentifier("outputCorrection")
@@ -379,6 +356,7 @@ private struct ListeningGuideView: View {
                 Section("See the sound") {
                     Text("Choose More → Pop-out visualizer to float the meters. If Picture in Picture is unavailable, drag the smaller window inside Sonance EQ. Live levels shows the spectrum, waveform and peaks.")
                     if hasRoute {
+                        Text("Select Sonance EQ in Control Center and start playback in your music app. Once Sonance shows Receiving audio, open the pop-out and switch back to your music. Tap the Picture in Picture icon on the small window to retry if needed.")
                         Text("Live levels show routed audio before the main EQ and file playback after EQ.")
                     }
                 }

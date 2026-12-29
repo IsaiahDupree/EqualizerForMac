@@ -160,6 +160,7 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         app.buttons["playerMore"].tap()
         XCTAssertTrue(app.buttons["popOutVisualizer"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["openEffects"].exists)
+        XCTAssertFalse(app.buttons["A/B Compare"].exists)
         capture("Sonance EQ menu during routed audio", app)
         app.buttons["liveLevels"].tap()
         XCTAssertFalse(app.buttons["chooseLiveAudio"].exists)
@@ -174,6 +175,28 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         let live = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label MATCHES %@", "7[2-8][0-9] Hz peak"), object: reading)
         XCTAssertEqual(XCTWaiter.wait(for: [live], timeout: 8), .completed, app.debugDescription)
         capture("Floating visualizer", app)
+
+        // Leave for longer than the previous two-second PiP timeout. Change
+        // the signal in the sender process while the receiver is backgrounded.
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 6))
+        let higher: [Float] = (0..<960).flatMap { n -> [Float] in
+            let sample = Float(0.003 * sin(Double(n) * .pi / 16))
+            return [sample, sample * 0.5]
+        }
+        timer.setEventHandler { ETLinkSenderPushInterleaved(higher, 960, 2) }
+        Thread.sleep(forTimeInterval: 3)
+        XCTAssertTrue(sender.connected)
+        XCTAssertEqual(app.state, .runningBackground)
+        let outside = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        outside.name = "Home during routed playback"
+        outside.lifetime = .keepAlways
+        add(outside)
+        app.activate()
+        let changed = XCTNSPredicateExpectation(predicate: NSPredicate(
+            format: "label MATCHES %@", "1(4[6-9]|5[0-4])[0-9] Hz peak"), object: reading)
+        XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 8), .completed)
+        capture("Visualizer after returning", app)
         app.buttons["closeVisualizer"].tap()
         XCTAssertFalse(reading.exists)
         XCTAssertTrue(status.label.contains("Receiving audio"))
@@ -231,6 +254,7 @@ final class EffectDeckParitySmokeTests: XCTestCase {
         XCTAssertTrue(app.buttons["popOutVisualizer"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["toggleAudioPlayer"].exists)
         XCTAssertFalse(app.buttons["openEffects"].exists)
+        XCTAssertFalse(app.buttons["A/B Compare"].exists)
         app.buttons["liveLevels"].tap()
         XCTAssertTrue(app.staticTexts["spectrumPeak"].waitForExistence(timeout: 10))
         XCTAssertEqual(play.label, "Pause")

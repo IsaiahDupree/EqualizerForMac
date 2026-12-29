@@ -124,17 +124,25 @@ session's sample rate, output channel count and I/O buffer duration when iOS
 reports valid values; these are refreshed after playback activation and route
 changes, and are not the source file's format.
 
-Open **More → A/B Compare** and use **Set A** to capture a reference before tuning. **A · Reference**
-auditions the captured sound, and **B · Edited** returns to the working curve.
-The app keeps the working curve when auditioning A.
+The Headphone Profile Assistant applies a profile directly to the equalizer.
+Use **Undo** to restore the previous curve.
 
 ### Player visualizers
 
-While receiving audio in the combined host, choose **More → Pop-out visualizer**.
-The route uses EffectDeck's Mini Meters Picture in Picture controller. The
-draggable window appears immediately in Sonance EQ and stays available if
-iOS cannot open Picture in Picture. Close it with the X or **More → Close
-pop-out visualizer**. No file is needed for the routed signal.
+1. Choose **Sonance EQ** as the output in Control Center. Start playback in
+   the source app, then check for **Receiving audio** in Sonance.
+2. Choose **More → Pop-out visualizer** and switch back to the source app.
+   EffectDeck's Mini Meters reads the live stereo tap directly and renders
+   the system Picture in Picture window independently of the editor.
+3. To stop the visualizer, choose **More → Close pop-out visualizer**. Switching
+   to local file playback also releases the routed meters.
+
+The draggable window stays in Sonance until iOS presents Picture in Picture.
+Use its Picture in Picture button to retry a delayed start. The request stays
+enabled through an app switch. Only the system window can appear over another
+app. If iOS declines Picture in Picture, the in-app window remains available.
+The meters require audio arriving on the route. They cannot read playback
+from an app that rejects it.
 
 Open **More → Live levels** for spectrum, waveform and stereo peaks. The
 route reads EffectDeck's existing meters before the main EQ. File playback

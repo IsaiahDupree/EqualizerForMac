@@ -2,12 +2,17 @@ import AudioToolbox
 import AVFAudio
 import Observation
 
+/// A pending system window keeps the in-app meters visible until AVKit takes over.
+public enum RouteVisualizerPresentation {
+    case off, inApp, requestingPictureInPicture, pictureInPicture
+}
+
 /// The host supplies EffectDeck's existing stereo ring and Mini Meters PiP.
 /// Both readers have independent cursors. Neither changes the playback graph.
 @MainActor public protocol SonanceRouteMeters: AnyObject {
     func prepare()
     func show(_ enabled: Bool)
-    var visible: Bool { get }
+    var presentation: RouteVisualizerPresentation { get }
     var inputSelected: Bool { get }
     func monitor(_ enabled: Bool)
     func read(into stereo: inout [Float]) -> Double?
@@ -22,6 +27,13 @@ public final class SonanceRouteSession {
     }
     public private(set) var state: State = .starting
     public let meters: SonanceRouteMeters
+    public private(set) var visualizer: RouteVisualizerPresentation = .off
+
+    func showVisualizer(_ enabled: Bool) {
+        meters.show(enabled)
+        visualizer = meters.presentation
+    }
+
     @ObservationIgnored private var analysis: AudioAnalysisMonitor?
     @ObservationIgnored private var stereo = [Float](repeating: 0, count: 2 * Int(SonanceAnalysisFrameCount))
     @ObservationIgnored private var effect: AVAudioUnit?
@@ -68,7 +80,7 @@ public final class SonanceRouteSession {
 
     func beginFile() {
         guard state != .file else { return }
-        meters.show(false)
+        showVisualizer(false)
         meters.monitor(false)
         state = .file
         lastInput = nil
@@ -83,6 +95,10 @@ public final class SonanceRouteSession {
 
     public func monitor(running: Bool, connected: Bool, frames: UInt64, loopback: Bool) {
         guard state != .file else { return }
+        // Sample AVKit alongside the receiver. A delayed start or a temporary
+        // suspension is not a request to switch the visualizer off.
+        let presentation = meters.presentation
+        if visualizer != presentation { visualizer = presentation }
         let now = ProcessInfo.processInfo.systemUptime
         defer { previousFrames = frames }
         if connected && frames > previousFrames { lastInput = now }

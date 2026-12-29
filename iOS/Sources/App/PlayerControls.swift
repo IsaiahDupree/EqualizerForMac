@@ -67,7 +67,6 @@ struct PlayerEQStatus: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .disabled(session.playingReference)
         .accessibilityLabel("\(label.title). \(label.detail)")
         .accessibilityIdentifier("enableEQ")
         .tint(.green)

@@ -24,6 +24,30 @@ if "var sonanceVisible:" not in pip_source:
         }""", 1)
 if "var sonanceVisible:" not in pip_source or "if pip.selected == nil { pip.stop() }" not in pip_source:
     raise SystemExit("Could not expose Mini Meters presentation state")
+# Only a deliberately selected visualizer should follow the user out of
+# Sonance. Keep the original sample-buffer renderer, timer and tap cursor.
+for before, after in (
+    ("    @Published private(set) var selected: Int32?",
+     """    @Published private(set) var selected: Int32? {
+        didSet { controller?.canStartPictureInPictureAutomaticallyFromInline = selected != nil }
+    }"""),
+    ("            made.requiresLinearPlayback = true",
+     """            made.requiresLinearPlayback = true
+            made.canStartPictureInPictureAutomaticallyFromInline = selected != nil"""),
+    ("            if pip.selected == nil { pip.stop() }",
+     """            if pip.selected == nil { pip.stop() }
+            else if let selected = pip.selected, pip.point == nil {
+                // An automatic start can follow an earlier failed manual start.
+                pip.start(point: selected)
+            }"""),
+    ("        if output.isReadyForMoreMediaData { output.enqueue(sample) }",
+     """        if output.requiresFlushToResumeDecoding { output.flush() }
+        if output.isReadyForMoreMediaData { output.enqueue(sample) }"""),
+):
+    if after not in pip_source:
+        if pip_source.count(before) != 1:
+            raise SystemExit(f"Cannot adapt Mini Meters for the app switch at {before}")
+        pip_source = pip_source.replace(before, after, 1)
 pip.write_text(pip_source)
 shutil.copytree(
     host_config / "SonanceEQIcon.appiconset",

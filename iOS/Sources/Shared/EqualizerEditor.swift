@@ -15,7 +15,6 @@ struct EqualizerEditor: View {
     var onEditingChanged: (Bool) -> Void = { _ in }
     var onHeadphoneCatalog: (() -> Void)?
     var playerTitle: String?
-    var listeningToReference = false
     var canUndo = false
     var canRedo = false
     var onUndo: () -> Void = {}
@@ -65,7 +64,6 @@ struct EqualizerEditor: View {
                     .accessibilityIdentifier("bypassEQ")
             }
             bandControls
-                .disabled(listeningToReference)
             VStack(alignment: .leading, spacing: 12) {
                 Text("Advanced Settings").font(.headline).accessibilityAddTraits(.isHeader)
                 HStack {
@@ -98,7 +96,6 @@ struct EqualizerEditor: View {
             .font(.subheadline.weight(.medium))
             .padding(14)
             .background(.background, in: RoundedRectangle(cornerRadius: 16))
-            .disabled(listeningToReference)
             .id("advanced")
         }
         .onChange(of: settings.midSideEnabled) { _, enabled in
@@ -109,8 +106,7 @@ struct EqualizerEditor: View {
     private var plot: some View {
         ResponsePlot(bands: editingBands, sampleRate: sampleRate, selection: currentBand?.id,
                      bypassed: settings.bypassed,
-                     interaction: listeningToReference ? nil :
-                            .init(select: selectBand, move: moveBand, editingChanged: onEditingChanged))
+                     interaction: .init(select: selectBand, move: moveBand, editingChanged: onEditingChanged))
     }
 
     @ViewBuilder private var history: some View {
@@ -119,7 +115,7 @@ struct EqualizerEditor: View {
                 .frame(width: 44, height: 44)
         }
         .buttonStyle(.plain)
-        .disabled(!canUndo || listeningToReference)
+        .disabled(!canUndo)
         .accessibilityLabel("Undo EQ change")
         .accessibilityIdentifier("undoEQ")
         Button(action: onRedo) {
@@ -127,7 +123,7 @@ struct EqualizerEditor: View {
                 .frame(width: 44, height: 44)
         }
         .buttonStyle(.plain)
-        .disabled(!canRedo || listeningToReference)
+        .disabled(!canRedo)
         .accessibilityLabel("Redo EQ change")
         .accessibilityIdentifier("redoEQ")
     }
@@ -442,46 +438,5 @@ struct EqualizerEditor: View {
                 slider().accessibilityLabel(label).accessibilityValue(value).accessibilityIdentifier(id)
             }
         }
-    }
-}
-
-struct EqualizerComparison: View {
-    let hasReference: Bool
-    let listeningToReference: Bool
-    let capture: () -> Void
-    let audition: (Bool) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text("A/B Compare").font(.headline).accessibilityAddTraits(.isHeader)
-                Spacer()
-                Button(hasReference ? "Update A" : "Set A", action: capture)
-                    .font(.subheadline.weight(.semibold))
-                    .frame(minHeight: 36)
-                    .disabled(listeningToReference)
-                    .accessibilityIdentifier("setComparisonReference")
-            }
-            HStack(spacing: 6) {
-                option("A · Reference", reference: true).disabled(!hasReference)
-                option("B · Edited", reference: false)
-            }
-        }
-    }
-
-    private func option(_ title: String, reference: Bool) -> some View {
-        let selected = listeningToReference == reference
-        return Button {
-            audition(reference)
-        } label: {
-            Text(title).font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .foregroundStyle(selected ? EqualizerEditor.accent : .secondary)
-                .background(selected ? EqualizerEditor.accent.opacity(0.12) : .primary.opacity(0.055),
-                            in: RoundedRectangle(cornerRadius: 10))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityIdentifier(reference ? "comparisonA" : "comparisonB")
     }
 }
