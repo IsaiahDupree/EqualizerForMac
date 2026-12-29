@@ -39,7 +39,9 @@ targets:
         excludes:
           - Info.plist
       - path: HostConfig/SonanceAccessGate.swift
-      - path: Resources/Assets.xcassets
+      - path: Resources/SonanceEQIcon.icon
+        type: file
+        buildPhase: resources
       - Sources/Shared
       - ../Sources/SonanceEQ/Models/EQBand.swift
       - ../Sources/SonanceEQ/Models/Presets.swift

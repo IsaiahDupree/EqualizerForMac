@@ -1,0 +1,18 @@
+{
+  "fill" : {
+    "automatic-gradient" : "extended-srgb:0.32600,0.30000,0.99000,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "image-name" : "SonanceEQIcon.png",
+          "name" : "Sonance EQ"
+        }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0 },
+      "translucency" : { "enabled" : false, "value" : 0 }
+    }
+  ],
+  "supported-platforms" : { "squares" : [ "iOS" ] }
+}
