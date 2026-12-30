@@ -181,6 +181,7 @@ final class RAWStudioStore {
                 pixelWidth: inspection.pixelWidth,
                 pixelHeight: inspection.pixelHeight,
                 usesRAW9: inspection.usesRAW9,
+                decoderVersion: inspection.decoderVersion,
                 capabilities: inspection.capabilities,
                 originalAdjustments: inspection.defaultAdjustments,
                 adjustments: inspection.defaultAdjustments
@@ -246,7 +247,7 @@ final class RAWStudioStore {
         let adjustments = photo.adjustments
         return try await Task.detached(priority: .userInitiated) {
             try Task.checkCancellation()
-            return try RAWImageRenderer.renderExport(url: url, adjustments: adjustments)
+            return try RAWImageRenderer.renderExport(url: url, adjustments: adjustments, decoderVersion: photo.decoderVersion)
         }.value
     }
 
@@ -298,7 +299,7 @@ final class RAWStudioStore {
             do {
                 try await Task.sleep(for: .milliseconds(180))
                 let data = try await Task.detached(priority: .userInitiated) {
-                    try RAWImageRenderer.renderPreview(url: url, adjustments: adjustments)
+                    try RAWImageRenderer.renderPreview(url: url, adjustments: adjustments, decoderVersion: photo.decoderVersion)
                 }.value
                 try Task.checkCancellation()
                 guard let self,

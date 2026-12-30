@@ -8,7 +8,8 @@ DNG Desk is a local RAW-photo development utility for supported DNG and camera R
 - Limit each imported source file to 512 MiB and copy it in coordinated 1 MiB chunks, enforcing the limit during copying as well as before it.
 - Keep a protected, backup-excluded app copy of the original RAW file. Storage-protection failures preserve the catalog and put the library in read-only mode.
 - Use `CIRAWFilter` to render a private preview and expose exposure, shadow lift, and per-file supported local contrast, edge sharpness, and luminance-noise controls.
-- Use Core Image RAW decoder version 9 when the selected file reports support; otherwise use the decoder selected by the system.
+- Try RAW 9 when Core Image lists it. If rendering fails, try the system decoder and a supported RAW 8 decoder on fresh filters. Save the working decoder with the photo for subsequent edits and exports.
+- Display the dimensions of the oriented JPEG, including files that store a portrait photo in landscape sensor coordinates.
 - Save each image's adjustment values locally and reset them to that file's original decoder defaults.
 - Show the current preview, dimensions, and active adjustments for review before rendering a new full-resolution JPEG through the system file exporter.
 - Delete only DNG Desk's private copy after confirmation; swipe deletion also asks for confirmation. The imported original is unchanged.
@@ -40,4 +41,18 @@ bash iOS/build-utilities.sh
 
 Apple references: [CIRAWFilter](https://developer.apple.com/documentation/coreimage/cirawfilter), [RAW 9 and Core Image improvements, WWDC26](https://developer.apple.com/videos/play/wwdc2026/305/), [CIRAWFilter exposure](https://developer.apple.com/documentation/coreimage/cirawfilter/exposure).
 
-No tests, simulator launch, or iPhone install were part of this build. Device behavior, sample-file compatibility, memory and export quality, accessibility, localization, and release review remain gates.
+## Rendering regression check
+
+Run from this utility directory on an Apple silicon Mac. Set `SIM` to the UDID of a booted iOS 27 Simulator and install DNG Desk on it first. Use real supported portrait and landscape files for the input paths.
+
+```sh
+work="$(xcrun simctl get_app_container "$SIM" com.isaiahdupree.rawstudio data)/tmp"
+xcrun --sdk iphonesimulator swiftc -j1 -target arm64-apple-ios27.0-simulator \
+  -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+  Sources/RAWStudioModels.swift Tests/VerifyRAWRendering.swift -o "$work/TestRaw"
+cp "$PORTRAIT_DNG" "$work/portrait.dng"
+cp "$LANDSCAPE_DNG" "$work/landscape.dng"
+xcrun simctl spawn "$SIM" "$work/TestRaw" "$work/portrait.dng" "$work/landscape.dng"
+```
+
+The check decodes preview and export JPEGs, verifies an exposure change, compares the exported dimensions with the displayed dimensions, and exercises reopening without a saved decoder. It leaves file picking, sharing, and physical-device behavior for separate testing.

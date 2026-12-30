@@ -28,6 +28,7 @@ struct RAWPhotoRecord: Codable, Identifiable, Sendable {
     var pixelWidth: Int
     var pixelHeight: Int
     var usesRAW9: Bool
+    var decoderVersion: String?
     var capabilities: RAWAdjustmentCapabilities
     var originalAdjustments: RAWAdjustmentValues
     var adjustments: RAWAdjustmentValues
@@ -37,6 +38,7 @@ struct RAWPhotoInspection: Sendable {
     var pixelWidth: Int
     var pixelHeight: Int
     var usesRAW9: Bool
+    var decoderVersion: String
     var capabilities: RAWAdjustmentCapabilities
     var defaultAdjustments: RAWAdjustmentValues
     var previewJPEG: Data
@@ -60,7 +62,7 @@ enum RAWStudioError: LocalizedError {
         case .cannotDecode:
             return "Core Image could not decode this RAW file. It may use an unsupported camera format or require a system decoder resource that is not available yet."
         case .cannotRender:
-            return "DNG Desk could not render this image. The original private copy is still in your library."
+            return "DNG Desk could not render this file with the available RAW decoders. Your original file is unchanged."
         case .missingPhoto:
             return "This RAW photo is no longer in the DNG Desk library."
         case .damagedLibrary:
@@ -121,12 +123,22 @@ enum RAWImageRenderer {
     private static let outputColorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
 
     static func inspect(url: URL) throws -> RAWPhotoInspection {
-        guard let filter = CIRAWFilter(imageURL: url) else {
-            throw RAWStudioError.cannotDecode
+        try withDecoder(url: url, preferred: nil) { filter in
+            try inspect(filter: filter)
         }
+    }
 
-        let usesRAW9 = enableRAW9IfSupported(on: filter)
-        let dimensions = filter.nativeSize
+    private static func inspect(filter: CIRAWFilter) throws -> RAWPhotoInspection {
+        let version = filter.decoderVersion
+        // nativeSize describes the sensor. Core Image rotates the rendered JPEG.
+        let native = filter.nativeSize
+        let dimensions: CGSize
+        switch filter.orientation {
+        case .left, .right, .leftMirrored, .rightMirrored:
+            dimensions = CGSize(width: native.height, height: native.width)
+        default:
+            dimensions = native
+        }
         let defaults = RAWAdjustmentValues(
             exposure: filter.exposure,
             boostShadowAmount: filter.boostShadowAmount,
@@ -153,32 +165,32 @@ enum RAWImageRenderer {
         return RAWPhotoInspection(
             pixelWidth: max(1, Int(dimensions.width.rounded())),
             pixelHeight: max(1, Int(dimensions.height.rounded())),
-            usesRAW9: usesRAW9,
+            usesRAW9: version == .version9 || version == .version9DNG,
+            decoderVersion: version.rawValue,
             capabilities: capabilities,
             defaultAdjustments: defaults,
             previewJPEG: previewJPEG
         )
     }
 
-    static func renderPreview(url: URL, adjustments: RAWAdjustmentValues) throws -> Data {
-        try renderJPEG(url: url, adjustments: adjustments, scaleFactor: 0.36, context: previewContext)
+    static func renderPreview(url: URL, adjustments: RAWAdjustmentValues, decoderVersion: String?) throws -> Data {
+        try withDecoder(url: url, preferred: decoderVersion) { filter in
+            try renderJPEG(filter: filter, adjustments: adjustments, scaleFactor: 0.36, context: previewContext)
+        }
     }
 
-    static func renderExport(url: URL, adjustments: RAWAdjustmentValues) throws -> Data {
-        try renderJPEG(url: url, adjustments: adjustments, scaleFactor: 1, context: exportContext)
+    static func renderExport(url: URL, adjustments: RAWAdjustmentValues, decoderVersion: String?) throws -> Data {
+        try withDecoder(url: url, preferred: decoderVersion) { filter in
+            try renderJPEG(filter: filter, adjustments: adjustments, scaleFactor: 1, context: exportContext)
+        }
     }
 
     private static func renderJPEG(
-        url: URL,
+        filter: CIRAWFilter,
         adjustments: RAWAdjustmentValues,
         scaleFactor: Float,
         context: CIContext
     ) throws -> Data {
-        guard let filter = CIRAWFilter(imageURL: url) else {
-            throw RAWStudioError.cannotDecode
-        }
-
-        _ = enableRAW9IfSupported(on: filter)
         filter.exposure = adjustments.exposure
         filter.boostShadowAmount = adjustments.boostShadowAmount
         if filter.isContrastSupported {
@@ -204,16 +216,29 @@ enum RAWImageRenderer {
         return data
     }
 
-    private static func enableRAW9IfSupported(on filter: CIRAWFilter) -> Bool {
-        let versions = filter.supportedDecoderVersions
-        if versions.contains(CIRAWDecoderVersion.version9DNG) {
-            filter.decoderVersion = .version9DNG
-            return true
+    // Core Image may advertise RAW 9 before all of its resources are available.
+    // Retry on a fresh filter so failed decoder state never reaches the next attempt.
+    private static func withDecoder<T>(
+        url: URL, preferred: String?, render: (CIRAWFilter) throws -> T
+    ) throws -> T {
+        guard let initial = CIRAWFilter(imageURL: url) else { throw RAWStudioError.cannotDecode }
+        let supported = initial.supportedDecoderVersions
+        let system = initial.decoderVersion
+        let saved = supported.first { $0.rawValue == preferred }
+        let newest = supported.last { $0 == .version9DNG || $0 == .version9 }
+        let previous = supported.last { $0 == .version8DNG || $0 == .version8 }
+        let candidates = [saved ?? newest ?? system, system, previous].compactMap { $0 }
+        var attempted = Set<String>()
+        for version in candidates where attempted.insert(version.rawValue).inserted {
+            try Task.checkCancellation()
+            guard let filter = attempted.count == 1 ? initial : CIRAWFilter(imageURL: url) else { continue }
+            if filter.decoderVersion != version { filter.decoderVersion = version }
+            do {
+                return try autoreleasepool { try render(filter) }
+            } catch RAWStudioError.cannotRender {
+                continue
+            }
         }
-        if versions.contains(CIRAWDecoderVersion.version9) {
-            filter.decoderVersion = .version9
-            return true
-        }
-        return false
+        throw RAWStudioError.cannotRender
     }
 }
