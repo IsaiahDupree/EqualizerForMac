@@ -393,7 +393,14 @@ final class TrackStudyStore: ObservableObject {
     private func loadSavedTrack() {
         var libraryUpgradeWarning: String?
         do {
-            let data = try Data(contentsOf: indexURL())
+            let index = try indexURL()
+            let data: Data
+            do {
+                data = try Data(contentsOf: index)
+            } catch let error as CocoaError where error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile {
+                // No index exists until the first import. All other read errors must protect the library.
+                return
+            }
             if let savedLibrary = try? decoder.decode(PracticeLibraryDocument.self, from: data) {
                 guard savedLibrary.schemaVersion == 1 else {
                     throw TrackStudyError.unsupportedLibraryVersion
@@ -419,9 +426,6 @@ final class TrackStudyStore: ObservableObject {
                     .compactMap { $0 }
                     .joined(separator: " ")
             }
-        } catch let error as CocoaError where error.code == .fileNoSuchFile {
-            tracks = []
-            selectedTrackID = nil
         } catch {
             canReadLibrary = false
             errorMessage = "The saved track library could not be read: \(error.localizedDescription)"

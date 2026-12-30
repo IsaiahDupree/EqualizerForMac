@@ -21,4 +21,19 @@ xcodebuild -project iOS/Utilities/TrackStudy/TrackStudy.xcodeproj -scheme TrackS
 
 The current generic iOS Simulator scheme includes the app and widget extension. The portfolio build uses Xcode 27.2 with signing disabled; it verifies compilation only. It does not launch a simulator, install on an iPhone, or verify App Group provisioning, widget refresh timing, or URL handoff.
 
+### First import regression check
+
+Run from this directory on an Apple silicon Mac. Set `SIM` to the UDID of a disposable iOS 27 Simulator with Track Study installed. The check imports a local sound, adds a marker, reopens the library and truncates the test index to confirm damaged data stays protected. It requires a fresh temporary home on every run.
+
+```sh
+app="$(xcrun simctl get_app_container "$SIM" com.isaiahdupree.trackstudy data)" || exit 1
+work="$(mktemp -d "$app/tmp/TrackCheck.XXXXXXXX")" || exit 1
+cp /System/Library/Sounds/Glass.aiff "$work/"
+xcrun --sdk iphonesimulator swiftc -j1 -target arm64-apple-ios27.0-simulator \
+  -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+  Sources/{TrackStudyModels,TrackStudyStore,MusicUnderstandingAnalyzer,TrackStudyWidgetBridge}.swift \
+  Tests/VerifyFirstImport.swift -o "$work/TrackCheck"
+SIMCTL_CHILD_CFFIXED_USER_HOME="$work" xcrun simctl spawn "$SIM" "$work/TrackCheck" "$work/Glass.aiff"
+```
+
 Apple references: [AVPlayer default rate](https://developer.apple.com/documentation/avfoundation/avplayer/defaultrate) · [AVPlayerItem time pitch algorithm](https://developer.apple.com/documentation/avfoundation/avplayeritem/audiotimepitchalgorithm) · [Time pitch algorithm settings](https://developer.apple.com/documentation/avfoundation/time-pitch-algorithm-settings) · [Music Understanding](https://developer.apple.com/documentation/musicunderstanding) · [Music Understanding session](https://developer.apple.com/documentation/musicunderstanding/musicunderstandingsession) · [Cancel an analysis session](https://developer.apple.com/documentation/musicunderstanding/musicunderstandingsession/cancel%28%29) · [WidgetKit](https://developer.apple.com/documentation/widgetkit) · [WidgetKit foundations WWDC26](https://developer.apple.com/videos/play/wwdc2026/277/) · [Exclude files from backups](https://developer.apple.com/documentation/foundation/urlresourcevalues/isexcludedfrombackup) · [Pace results](https://developer.apple.com/documentation/musicunderstanding/paceresult) · [Loudness results](https://developer.apple.com/documentation/musicunderstanding/loudnessresult) · [WWDC26 framework overview](https://developer.apple.com/videos/play/wwdc2026/253/)
