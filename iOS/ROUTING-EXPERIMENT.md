@@ -1,5 +1,46 @@
 # iOS 27 routing experiment
 
+## Build 60 · Quiet playback and output changes after deselection
+
+This is the iOS 27 routing experiment. Mobile 1.0 build 59 remains the
+separate file player and AUv3 release.
+
+A user reported quiet YouTube playback with the EQ on and off. Direct
+iPhone Speaker playback sounded normal. After deselection the phone
+alternated between the speaker and another output. The report isolates the
+routing path. It doesn't identify the exact volume or iOS transition.
+
+- Wait for the current peer's first stereo samples before activating the
+  receiver's audio session. A connected socket alone leaves the hardware
+  alone. After disconnect, stop the engine, remove the meter tap, deactivate
+  the session and keep listening for a new selection. Only an active stream
+  may trigger an output override or restart.
+- Feed the stereo signal directly to the Sonance AU, skipping saved
+  EffectDeck processing. Meter the AU output before hardware volume. Live
+  Levels and Mini Meters now include the Sonance filters, preamp and bypass.
+- Open the output icon to see Sonance volume and system volume. The extension
+  reports the former over the existing link on connection and changes.
+  A tagged 12-byte record carries the percentage or a mute flag. These
+  records never enter the PCM ring or increment audio counts. An older
+  sender leaves the Sonance value unknown. The phone provides the system
+  volume slider. No volume is raised automatically.
+- A warning appears at zero, mute, a route level of 20% or less, system
+  volume at 10% or less, or sustained near-silence after EQ. Muted PCM
+  preserves the stream. Disconnect releases the output.
+
+### Physical retest
+
+1. Start low. With the host open and a video playing, select Sonance EQ in
+   Control Center. Check the destination and both levels in Sonance. Raise
+   one control at a time in small steps. Check Live Levels and bypass.
+2. Change route volume to zero and raise it. Repeat with mute. The output
+   should stay selected, and the meter should recover with playback.
+3. Select iPhone Speaker directly in Control Center. Watch for 10 seconds,
+   then switch apps and return. The destination should stay put. Sonance's
+   output controls should remain disabled until a fresh routed signal arrives.
+4. Repeat with a connected accessory. A lost accessory during an active
+   stream must still require explicit consent before playing on the phone.
+
 ## Build 58 · Volume, output and recovery
 
 The receiver's routing sheet offers **Automatic** and **Use iPhone Speaker**.

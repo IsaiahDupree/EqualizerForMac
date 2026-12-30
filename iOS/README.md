@@ -175,9 +175,12 @@ app. If iOS declines Picture in Picture, the in-app window remains available.
 The meters require audio arriving on the route. They cannot read playback
 from an app that rejects it.
 
-Open **More → Live levels** for spectrum, waveform and stereo peaks. The
-route reads EffectDeck's existing meters before the main EQ. File playback
-is measured after the EQ. The file view also reports
+Open **More → Live levels** for spectrum, waveform and stereo peaks. In
+routing build 60, both routed audio and file playback are measured after
+the EQ, before system volume. Tap the output icon while receiving audio
+to see the Sonance route level and the system volume. Change the Sonance
+level in Control Center. Start low and raise one control at a time.
+The file view also reports
 the EQ effect's worst measured render time and buffer deadline overruns. These
 counters cover Sonance's render work after its input is pulled; they do not
 measure other effects or the complete host chain. The custom AUv3 editor has a

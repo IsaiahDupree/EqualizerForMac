@@ -60,20 +60,22 @@ struct PlayerEQStatus: View {
 
     var body: some View {
         let label = status
+        let warning = route?.levelWarning
         let output = route?.state == .receiving && route?.waitingForOutput != true
             ? route?.outputName : (activity == .processing || !enabled ? player.outputName : nil)
         Toggle(isOn: Binding(get: { enabled }, set: { session.setEQBypass(!$0) })) {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
-                    Circle().fill(label.color).frame(width: 10, height: 10)
-                    Text(label.title).font(.headline)
+                    Circle().fill(warning == nil ? label.color : Color.orange).frame(width: 10, height: 10)
+                    Text(warning == nil ? label.title : "Check volume").font(.headline)
                 }
-                Text(output.map { "Output · " + $0 } ?? label.detail)
+                Text(warning ?? output.map { "Output · " + $0 } ?? label.detail)
                     .font(.subheadline).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .accessibilityLabel("\(label.title). \(label.detail)" + (output.map { ". Output " + $0 } ?? ""))
+        .accessibilityLabel([label.title, warning ?? label.detail, output.map { "Output " + $0 }]
+            .compactMap { $0 }.joined(separator: ". "))
         .accessibilityIdentifier("enableEQ")
         .tint(.green)
         .padding(.horizontal, 16).padding(.vertical, 11)

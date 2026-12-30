@@ -38,6 +38,8 @@ int main(void) {
         require(waitFor(^BOOL{ return sender.connected && receiver.hasPeer; }),
                 "Sonance sender and receiver did not connect");
 
+        require(receiver.sonanceRoutePercent == -1, "Unknown route level interpreted as mute");
+
         enum { frames = 1024 };
         float input[frames * 2], output[frames * 2];
         for (int i = 0; i < frames; i++) {
@@ -86,9 +88,11 @@ int main(void) {
             memcpy(packet, input, sizeof(packet));
             SonanceApplyRouteGain(packet, frames, 2, previous, gains[step], muted);
             previous = target;
+            sender.sonanceRoutePercent = muted ? 101 : (int32_t)(100 * target);
             ETLinkSenderPushInterleaved(packet, frames, 2);
             require(waitFor(^BOOL{ return receiver.sonancePeerFrames == (step + 1) * frames; }),
                     "Volume or mute stopped delivery");
+            require(receiver.sonanceRoutePercent == sender.sonanceRoutePercent, "Wrong route level");
             require([receiver readInterleaved:output frames:frames] == frames, "Missing frames");
             for (int i = target > 0 ? 480 : 0; i < frames * 2; ++i)
                 require(output[i] == input[i] * target, "Incorrect gain after volume change");
@@ -100,6 +104,7 @@ int main(void) {
             [sender sonanceCheckPeer];
             return !sender.connected && !receiver.listening;
         }), "Idle sender failed to detect receiver exit");
+        require(receiver.sonanceRoutePercent == -1, "Stale route level after disconnect");
         require([receiver start], "Receiver could not reopen");
         require(waitFor(^BOOL{ return sender.connected && receiver.hasPeer; }),
                 "Sender did not reconnect after receiver exit");
@@ -108,6 +113,7 @@ int main(void) {
                 [receiver readInterleaved:output frames:frames] == frames &&
                 memcmp(input, output, sizeof(input)) == 0, "Restart failed to restore stereo audio");
 
+        require(receiver.sonanceRoutePercent == 100, "No level after reconnect");
         struct pollfd monitor = { .fd = upstream, .events = POLLIN };
         require(poll(&monitor, 1, 0) == 0, "Unexpected connection to the upstream listener");
         [sender stop];

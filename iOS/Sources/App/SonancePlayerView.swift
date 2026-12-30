@@ -1,4 +1,5 @@
 import AVFAudio
+import MediaPlayer
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -9,6 +10,17 @@ extension EnvironmentValues {
 }
 #endif
 
+// Let iOS adjust volume without writing the user's setting or presenting
+// a second route picker that could move the source away from Sonance.
+private struct SystemVolumeSlider: UIViewRepresentable {
+    func makeUIView(context: Context) -> MPVolumeView {
+        let view = MPVolumeView(frame: .zero)
+        view.showsRouteButton = false
+        return view
+    }
+    func updateUIView(_ view: MPVolumeView, context: Context) {}
+}
+
 private struct ReceiverOutputSection: View {
     let route: SonanceRouteSession
     @State private var failed = false
@@ -17,6 +29,27 @@ private struct ReceiverOutputSection: View {
         Section {
             Label(route.outputName ?? "No output", systemImage: "speaker.wave.2")
                 .accessibilityIdentifier("currentPlaybackOutput")
+            if route.controlsOutput {
+                if let level = route.routePercent {
+                    LabeledContent("Sonance volume", value: level == 101 ? "Muted" : "\(level)%")
+                        .accessibilityIdentifier("sonanceVolume")
+                }
+                if let percent = route.systemPercent {
+                    VStack(alignment: .leading, spacing: 8) {
+                        LabeledContent("System volume", value: "\(percent)%")
+                        #if !targetEnvironment(simulator)
+                        SystemVolumeSlider().frame(height: 32)
+                        #endif
+                    }
+                }
+                if let warning = route.levelWarning {
+                    Text(warning).font(.subheadline).foregroundStyle(.secondary)
+                }
+            } else if route.outputReleased {
+                Text("Select Sonance EQ in Control Center and start playback to adjust the output.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("outputReleased")
+            }
             if route.waitingForOutput {
                 Text("Output muted. Reconnect your headphones or car, or choose the speaker.")
                     .font(.subheadline).foregroundStyle(.secondary)
@@ -38,7 +71,7 @@ private struct ReceiverOutputSection: View {
         } footer: {
             Text("Automatic follows the output iOS chooses, including Bluetooth or CarPlay. The speaker choice lasts until the route changes. Keep Sonance EQ selected in Control Center to keep applying EQ.")
         }
-        .disabled(route.state == .starting || route.state == .unavailable)
+        .disabled(!route.controlsOutput)
         .alert("Couldn’t switch output", isPresented: $failed) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -118,7 +151,7 @@ private struct EqualizerView: View {
                                 LiveAudioView(active: receiving,
                                               waitingMessage: routed ? "Choose Sonance EQ in Control Center and play audio in your source app." : "Play a file in the audio player to see its levels.",
                                               read: readSignal, readMetrics: { routed ? nil : player.readRenderMetrics() },
-                                              sourceLabel: routed ? (route?.meters.inputSelected == true ? "Route input" : "Before EQ") : "Post EQ",
+                                              sourceLabel: routed && route?.meters.inputSelected == true ? "Route input" : "Post EQ",
                                               onChooseAudio: { showsPlayer = true; pickingFile = true })
                             } else {
                                 editor
@@ -416,7 +449,7 @@ private struct ListeningGuideView: View {
                     Text("Choose More → Pop-out visualizer to float the meters. If Picture in Picture is unavailable, drag the smaller window inside Sonance EQ. Live levels shows the spectrum, waveform and peaks.")
                     if hasRoute {
                         Text("Select Sonance EQ in Control Center and start playback in your music app. Once Sonance shows Receiving audio, open the pop-out and switch back to your music. Tap the Picture in Picture icon on the small window to retry if needed.")
-                        Text("Live levels show routed audio before the main EQ and file playback after EQ.")
+                        Text("Live levels measure the signal after EQ, before system volume.")
                     }
                 }
                 Section("Listen to speech") {

@@ -17,6 +17,7 @@ private final class RouteSignal {
         }
         var scaled = tone
         SonanceApplyRouteGain(&scaled, 960, 2, volume, volume, muted)
+        sender.sonanceRoutePercent = muted ? 101 : Int32((volume * 100).rounded(.up))
         let packet = scaled
         source.setEventHandler { ETLinkSenderPushInterleaved(packet, 960, 2) }
         source.schedule(deadline: .now(), repeating: .milliseconds(20))
@@ -62,6 +63,9 @@ final class RouteLifecycleTests: XCTestCase {
         wait(status, ".*Select Sonance EQ.*", timeout: 22)
         app.buttons["quick-Flat"].tap()
         let signal = RouteSignal()
+        // XCTest can stop a test at the first failed assertion. Always
+        // release its sender before launching the next receiver.
+        addTeardownBlock { signal.stop() }
         connect(signal)
         signal.play()
         wait(status, ".*Receiving audio.*")
@@ -81,6 +85,17 @@ final class RouteLifecycleTests: XCTestCase {
         add(shot)
     }
 
+    private func expectLevel(_ target: Double, file: StaticString = #filePath, line: UInt = #line) {
+        let left = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Left output'")).firstMatch
+        let check = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard left.exists, let value = left.value as? String,
+                  let level = Double(value.prefix(while: { $0 != " " }).replacingOccurrences(of: "−", with: "-")) else { return false }
+            return abs(level - target) < 1
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [check], timeout: 7), .completed,
+                       "Expected \(target) dBFS. Got \(String(describing: left.value))", file: file, line: line)
+    }
+
     func testVolumeDownZeroMuteAndRestoreWhileReceiving() {
         let signal = launch()
         defer { signal.stop() }
@@ -88,21 +103,12 @@ final class RouteLifecycleTests: XCTestCase {
         app.buttons["liveLevels"].tap()
         let peak = app.staticTexts["spectrumPeak"]
         wait(peak, "7[2-8][0-9] Hz peak")
-        let left = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Left output'")).firstMatch
-        func expectLevel(_ target: Double, file: StaticString = #filePath, line: UInt = #line) {
-            let check = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-                guard left.exists, let value = left.value as? String,
-                      let level = Double(value.prefix(while: { $0 != " " }).replacingOccurrences(of: "−", with: "-")) else { return false }
-                return abs(level - target) < 1
-            }, object: nil)
-            XCTAssertEqual(XCTWaiter.wait(for: [check], timeout: 7), .completed,
-                           "Expected \(target) dBFS. Got \(String(describing: left.value))", file: file, line: line)
-        }
         expectLevel(-50.5)
         signal.play(volume: 0.25)
         expectLevel(-62.5)
         signal.play(volume: 0)
         expectLevel(-96)
+        wait(status, ".*Sonance volume is zero.*")
         XCTAssertTrue(peak.waitForNonExistence(timeout: 3))
         XCTAssertTrue(status.label.contains("Receiving audio"))
         capture("Silent frames with live connection")
@@ -110,11 +116,72 @@ final class RouteLifecycleTests: XCTestCase {
         expectLevel(-62.5)
         signal.play(volume: 0.25, muted: true)
         expectLevel(-96)
+        wait(status, ".*Sonance is muted.*")
         signal.play(volume: 0.25, muted: false)
         expectLevel(-62.5)
         signal.play()
         expectLevel(-50.5)
         wait(peak, "7[2-8][0-9] Hz peak")
+    }
+
+    func testQuietRoutePersistsThroughBypassAndReleasesOutputOnDisconnect() {
+        let signal = launch()
+        defer { signal.stop() }
+        signal.play(volume: 0.0625)
+        wait(status, ".*Sonance volume is low.*")
+        func toggleEQ() {
+            status.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        }
+        toggleEQ()
+        wait(status, ".*EQ off.*Sonance volume is low.*")
+        signal.play()
+        wait(status, ".*EQ off.*Audio is arriving.*")
+        toggleEQ()
+        wait(status, ".*Receiving audio.*Audio is arriving.*")
+        let picker = app.descendants(matching: .any)["sonanceRoutePicker"].firstMatch.buttons["AirPlay"]
+        picker.tap()
+        let speaker = app.buttons["speakerOutput"]
+        XCTAssertTrue(speaker.waitForExistence(timeout: 6))
+        XCTAssertTrue(speaker.isEnabled)
+        speaker.tap()
+        signal.stop()
+        let released = app.descendants(matching: .any)["outputReleased"].firstMatch
+        XCTAssertTrue(released.waitForExistence(timeout: 6))
+        XCTAssertFalse(speaker.isEnabled)
+        // Wait beyond both the engine retry interval and the old override retry.
+        Thread.sleep(forTimeInterval: 3.5)
+        XCTAssertTrue(released.exists)
+        XCTAssertFalse(speaker.isEnabled)
+        capture("Output released after deselection")
+        connect(signal)
+        XCTAssertFalse(speaker.isEnabled)
+        signal.play()
+        XCTAssertTrue(released.waitForNonExistence(timeout: 6))
+        XCTAssertTrue(speaker.isEnabled)
+        app.buttons["Done"].tap()
+        wait(status, ".*Receiving audio.*")
+    }
+
+    func testLiveOutputIncludesPreampAndBypass() async throws {
+        try await startLocalProSession()
+        let signal = launch()
+        defer { signal.stop() }
+        let preamp = app.sliders["eqPreamp"]
+        if !preamp.isHittable { app.swipeUp() }
+        XCTAssertTrue(preamp.isHittable)
+        preamp.adjust(toNormalizedSliderPosition: 0.25)
+        let value = try XCTUnwrap(preamp.value as? String).replacingOccurrences(of: "−", with: "-")
+        let cut = try XCTUnwrap(Double(value.prefix { $0 != " " }))
+        XCTAssertLessThan(cut, -8)
+        app.swipeDown()
+        app.buttons["playerMore"].tap()
+        app.buttons["liveLevels"].tap()
+        expectLevel(-50.5 + cut)
+        capture("Routed post-EQ signal")
+        status.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        expectLevel(-50.5)
+        app.buttons["backToEQ"].tap()
+        app.buttons["quick-Flat"].tap()
     }
 
     func testDeselectAndReselectRequiresFreshAudio() {

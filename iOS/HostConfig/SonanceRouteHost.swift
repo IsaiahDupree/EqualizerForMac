@@ -2,6 +2,41 @@ import Combine
 import SonanceEQPlayer
 import SwiftUI
 import AVKit
+import Accelerate
+import Synchronization
+
+// The AU outputs 48 kHz stereo even when the mixer feeds a mono speaker.
+// Accumulate only a peak for status. The ring copies audio only for live meters.
+enum SonanceRouteTap {
+    private static let peak = Atomic<UInt32>(0)
+
+    static func install(on unit: AVAudioUnit) throws {
+        peak.store(0, ordering: .relaxed)
+        try unit.installAudioTap(onBus: 0, bufferSize: 1024, format: nil) { buffer, _ in
+            let frames = buffer.frameLength
+            guard frames > 0, buffer.format.channelCount == 2, !buffer.format.isInterleaved,
+                  case .float(let l) = buffer.channelData(0), case .float(let r) = buffer.channelData(1)
+            else { return }
+            l.withUnsafeBufferPointer { left in
+                r.withUnsafeBufferPointer { right in
+                    guard let a = left.baseAddress, let b = right.baseAddress else { return }
+                    SonanceMeterWriteStereo(Int32(ET_METER_TAP_OUTPUT), a, b, UInt32(frames))
+                    var lMax: Float = 0, rMax: Float = 0
+                    vDSP_maxmgv(a, 1, &lMax, vDSP_Length(frames))
+                    vDSP_maxmgv(b, 1, &rMax, vDSP_Length(frames))
+                    // Zero denotes no callback. Positive float bits sort by magnitude.
+                    let value = max(lMax, rMax)
+                    if value.isFinite { _ = peak.max(value.bitPattern + 1, ordering: .relaxed) }
+                }
+            }
+        }
+    }
+
+    static func takePeak() -> Float? {
+        let value = peak.exchange(0, ordering: .relaxed)
+        return value == 0 ? nil : Float(bitPattern: value - 1)
+    }
+}
 
 @MainActor
 private final class RouteMeters: SonanceRouteMeters {
@@ -129,7 +164,10 @@ struct SonanceRouteHost: View {
         let io = AudioIO.shared
         if managesReceiver { io.tick() }
         let link = ETLinkReceiver.shared
-        route.monitor(running: io.running && io.sonanceEQ?.engine != nil && link.listening,
+        route.monitor(listening: link.listening && io.sonanceEQ != nil,
+                      running: io.running && io.sonanceEQ?.engine != nil,
+                      ownsOutput: io.ownsSonanceOutput, routePercent: Int(link.sonanceRoutePercent),
+                      peak: SonanceRouteTap.takePeak(),
                       connected: link.hasPeer, frames: link.sonancePeerFrames, loopback: io.loopback,
                       waitingForOutput: io.waitingForOutput)
     }

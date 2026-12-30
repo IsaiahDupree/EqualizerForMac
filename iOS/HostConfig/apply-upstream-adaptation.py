@@ -309,6 +309,74 @@ if 'sonanceCheckPeer' not in header:
                             '@interface ETLinkReceiver : NSObject\n@property (nonatomic, readonly) uint64_t sonancePeerFrames;')
     link_header.write_text(header)
 
+# One-way level reports travel between audio packets on the existing link.
+# The receiver can display the independent route gain, never change it. An
+# older sender simply leaves the value unknown. No work on the audio thread.
+def adapt_once(source, before, after):
+    if after in source:
+        return source
+    if source.count(before) != 1:
+        raise SystemExit(f"Cannot adapt Sonance at {before}")
+    return source.replace(before, after, 1)
+
+
+codec_header = root / "Sources/Shared/ETLinkCodec.h"
+codec = root / "Sources/Shared/ETLinkCodec.c"
+codec_header.write_text(adapt_once(codec_header.read_text(), '#define ET_LINK_MAGIC ',
+    '#define SONANCE_LEVEL_MAGIC 0x534f4e4c564c3031ull\n#define ET_LINK_MAGIC '))
+codec.write_text(adapt_once(codec.read_text(), '        if (magic != ET_LINK_MAGIC',
+    """        // Separate 12-byte control record. Audio packets always have count > 0.
+        if (magic == SONANCE_LEVEL_MAGIC && count <= 101) {
+            if (onChunk) onChunk(ctx, buf + off + 8, 0);
+            off += ET_LINK_HDR_BYTES;
+            continue;
+        }
+        if (magic != ET_LINK_MAGIC"""))
+header = adapt_once(link_header.read_text(), '- (void)sonanceCheckPeer;',
+    """- (void)sonanceCheckPeer;
+@property (atomic) int32_t sonanceRoutePercent; // 0...100, 101 muted""")
+header = adapt_once(header, '@property (nonatomic, readonly) uint64_t sonancePeerFrames;',
+    """@property (nonatomic, readonly) uint64_t sonancePeerFrames;
+@property (atomic, readonly) int32_t sonanceRoutePercent; // -1 when unknown""")
+link_header.write_text(header)
+source = link.read_text()
+for before, after in (
+    ('    uint32_t _txSamples;', '    uint32_t _txSamples;\n    int32_t _reportedLevel;'),
+    ('    _fd = fd;', '    _fd = fd;\n    _reportedLevel = -1;'),
+    ('    uint32_t n;\n    while ((n = ETLinkEncodeNext',
+     """    int32_t level = self.sonanceRoutePercent;
+    if (level >= 0 && level <= 101 && level != _reportedLevel) {
+        const uint64_t tag = SONANCE_LEVEL_MAGIC;
+        memcpy(_txBuf, &tag, sizeof(tag));
+        memcpy(_txBuf + 8, &level, sizeof(level));
+        _txOff = _txSamples = 0;
+        _txLen = ET_LINK_HDR_BYTES;
+        _reportedLevel = level;
+        if (![self flushPending]) return;
+    }
+    uint32_t n;
+    while ((n = ETLinkEncodeNext"""),
+    ('    _Atomic uint64_t _peerStartSample;',
+     '    _Atomic uint64_t _peerStartSample;\n    _Atomic int32_t _peerLevel;'),
+    ('    _peerStartSample = atomic_load(&_w);',
+     '    _peerLevel = -1;\n    _peerStartSample = atomic_load(&_w);'),
+    ('- (uint64_t)sonancePeerFrames {',
+     '- (int32_t)sonanceRoutePercent { return _peerFd < 0 ? -1 : _peerLevel; }\n- (uint64_t)sonancePeerFrames {'),
+    ('    [(__bridge ETLinkReceiver *)ctx writeSamples:payload count:count];',
+     """    ETLinkReceiver *receiver = (__bridge ETLinkReceiver *)ctx;
+    if (count == 0) {
+        int32_t level;
+        memcpy(&level, payload, sizeof(level));
+        receiver->_peerLevel = level;
+        return;
+    }
+    [receiver writeSamples:payload count:count];"""),
+    ('        _ring = calloc(ET_LINK_SEND_RING_SAMPLES, sizeof(float));',
+     '        _sonanceRoutePercent = -1;\n        _ring = calloc(ET_LINK_SEND_RING_SAMPLES, sizeof(float));'),
+):
+    source = adapt_once(source, before, after)
+link.write_text(source)
+
 ext_source = replace_section(ext_source, '            deviceType: .hifiSpeaker,', '            requiredNetworkEndpoints:', '''            deviceType: .hifiSpeaker,
             volumeControl: .absolute,
             canMute: true,
@@ -320,6 +388,7 @@ ext_source = replace_section(ext_source, '    func setVolume(', '    func startS
         EffeTuneDriver.shared.volume = level
         if level > 0 { EffeTuneDriver.shared.muted = false }
         UserDefaults.standard.set(level, forKey: Self.levelKey)
+        reportRouteLevel()
     }
 
     func volume(for device: MediaOutputDevice) -> Float {
@@ -333,6 +402,7 @@ ext_source = replace_section(ext_source, '    func setVolume(', '    func startS
     func muteDevice(_ device: MediaOutputDevice) {
         guard device.id == Self.deviceUUID else { return }
         EffeTuneDriver.shared.muted = true
+        reportRouteLevel()
     }
 
     func isDeviceMuted(_ device: MediaOutputDevice) -> Bool { EffeTuneDriver.shared.muted }
@@ -342,6 +412,11 @@ ext_source = replace_section(ext_source, '    func setVolume(', '    func startS
 ext_source = replace_section(ext_source, '    private static let quitGrace:', '    /// デバイスの id。',
     '''    private static let quitGrace: TimeInterval = 2
     private static let levelKey = "sonance.route.volume"
+    private func reportRouteLevel() {
+        let driver = EffeTuneDriver.shared
+        ETLinkSender.shared.sonanceRoutePercent = driver.muted ? 101 : Int32((driver.volume * 100).rounded(.up))
+    }
+
     private var receiverWatch: Task<Void, Never>?
     private var lifetime = RouteLifetime()
     private var shutdown: DispatchWorkItem?
@@ -404,6 +479,7 @@ ext_source = replace_section(ext_source, '    func activateDevice(', '    func c
         receiverWatch?.cancel()
         let ticket = lifetime.begin(session.id)
         EffeTuneDriver.shared.volume = volume(for: device)
+        reportRouteLevel()
         if !published {
             let result = EffeTuneDriver.shared.publish(withDeviceUID: Self.deviceUUID.uuidString)
             guard result == noErr else {
@@ -1576,10 +1652,128 @@ if 'SonanceOutput.connect(' not in audio_source:
         if audio_source.count(before) != 1:
             raise SystemExit(f"Cannot adapt Sonance physical output at {before}")
         audio_source = audio_source.replace(before, after, 1)
+# An idle listener must never compete with the source app for the speaker.
+# Stop on peer loss even when iOS delivers a configuration-change or a
+# delayed interruption-ended callback before the next display tick.
+if 'func releaseSonanceOutput()' not in audio_source:
+    audio_source = replace_section(audio_source, '    private func followPeer() {',
+        '        guard lifecycle.shouldStart(',
+        '''    private(set) var ownsSonanceOutput = false
+    private var sonanceTapInstalled = false
+    private var hasSonanceStream: Bool {
+        !sonancePlayerActive && ETLinkReceiver.shared.sonancePeerFrames > 0
+    }
+
+    private func releaseSonanceOutput() {
+        guard ownsSonanceOutput || running || engine.isRunning else { return }
+        stop(keepListening: true)
+        handoff.usePhone()
+        guard ownsSonanceOutput else { return }
+        do {
+            try AVAudioSession.sharedInstance().setActive(false)
+            ownsSonanceOutput = false
+        } catch {
+            log.error("Could not release Sonance audio session: \\(error.localizedDescription)")
+        }
+    }
+
+    private func followPeer() {
+        guard !sonancePlayerActive else { return }
+        let link = ETLinkReceiver.shared
+        if !link.listening { _ = link.start() }
+        guard hasSonanceStream else {
+            releaseSonanceOutput()
+            return
+        }
+''')
+    audio_source = replace_section(audio_source, '            try session.setActive(true)\n            pinInputToBuiltInMic(session)',
+        '            let outs = session.currentRoute.outputs',
+        '''            try session.setActive(true)
+            ownsSonanceOutput = true
+            guard hasSonanceStream else { releaseSonanceOutput(); return }
+            pinInputToBuiltInMic(session)
+            // Never clear the user's selected output during a graph rebuild.
+            // Resolve the handset receiver / self-loop before sampling the hardware.
+            escapeVirtualDevice(session, route: session.currentRoute)
+
+''')
+    for before, after in (
+        ('        if active { stop() }', '''        if active {
+            releaseSonanceOutput()
+            ETLinkReceiver.shared.stop()
+        }'''),
+        ('        guard !sonancePlayerActive else { return }\n        lifecycle.startAttempted',
+         '        guard hasSonanceStream else { releaseSonanceOutput(); return }\n        lifecycle.startAttempted'),
+        ('            try? AVAudioSession.sharedInstance().setActive(false)\n            ETLinkReceiver.shared.stop()',
+         '''            if ownsSonanceOutput {
+                try? AVAudioSession.sharedInstance().setActive(false)
+                ownsSonanceOutput = false
+            }
+            ETLinkReceiver.shared.stop()'''),
+        ('        if !sonancePlayerActive {\n            let wasWaiting',
+         '''        if !sonancePlayerActive && !hasSonanceStream { releaseSonanceOutput() }
+        if hasSonanceStream {
+            let wasWaiting'''),
+        ('        if running { escapeVirtualDevice(sess, route: cur) }',
+         '        if running && hasSonanceStream { escapeVirtualDevice(sess, route: cur) }'),
+        ('        if running { pinInputToBuiltInMic(sess, route: cur) }',
+         '        if running && hasSonanceStream { pinInputToBuiltInMic(sess, route: cur) }'),
+        ('        let src = AVAudioSourceNode {',
+         '''        // Legacy EffectDeck chains can contain a second volume or EQ.
+        // In Sonance the AU below is the only processor on the routed signal.
+        let directToSonance = sonanceEQ != nil
+        let src = AVAudioSourceNode {'''),
+        ('            if awake, let main = ETPipeline_MainBus() {',
+         '            if !directToSonance, awake, let main = ETPipeline_MainBus() {'),
+        ('            ETPreviewTone_Render(p, UInt32(n), UInt32(channels), state.sampleRate)',
+         '            if !directToSonance { ETPreviewTone_Render(p, UInt32(n), UInt32(channels), state.sampleRate) }'),
+        ('                ETMeterTap_Write(Int32(ET_METER_TAP_OUTPUT), nil, UInt32(channels), UInt32(n))',
+         '                if !directToSonance { ETMeterTap_Write(Int32(ET_METER_TAP_OUTPUT), nil, UInt32(channels), UInt32(n)) }'),
+        ('            ETMeterTap_Write(Int32(ET_METER_TAP_OUTPUT), p, UInt32(channels), UInt32(n))',
+         '            if !directToSonance { ETMeterTap_Write(Int32(ET_METER_TAP_OUTPUT), p, UInt32(channels), UInt32(n)) }'),
+        ('        SonanceOutput.connect(src, effect: sonanceEQ, to: engine)',
+         '''        SonanceOutput.connect(src, effect: sonanceEQ, to: engine)
+        if let unit = sonanceEQ {
+            do {
+                try SonanceRouteTap.install(on: unit)
+                sonanceTapInstalled = true
+            } catch {
+                log.error("Could not install Sonance meter: \\(error.localizedDescription)")
+            }
+        }'''),
+        ('        if let unit = sonanceEQ, unit.engine === engine { engine.detach(unit) }',
+         '''        if let unit = sonanceEQ, unit.engine === engine {
+            if sonanceTapInstalled { unit.removeTap(onBus: 0) }
+            sonanceTapInstalled = false
+            engine.detach(unit)
+        }'''),
+    ):
+        audio_source = adapt_once(audio_source, before, after)
+
+# AVAudioPCMBuffer exposes separate channel pointers. Avoid packing or
+# allocating audio in the callback and retain the single Mini Meters ring.
+meter_header = root / "Sources/Shared/ETMeterTap.h"
+meter = root / "Sources/Shared/ETMeterTap.c"
+meter_header.write_text(adapt_once(meter_header.read_text(), 'void ETMeterTap_Write(',
+    '''void SonanceMeterWriteStereo(int32_t point, const float *left, const float *right, uint32_t frames);
+void ETMeterTap_Write('''))
+meter_source = meter.read_text()
+if 'void SonanceMeterWriteStereo(' not in meter_source:
+    meter_source = replace_section(meter_source, '    if (point < 0', '    for (uint32_t i = 0;',
+    '''    if (channels == 0) return;
+    SonanceMeterWriteStereo(point, planar, planar && channels > 1 ? planar + frames : planar, frames);
+}
+
+void SonanceMeterWriteStereo(int32_t point, const float *left, const float *right, uint32_t frames)
+{
+    if (point < 0 || atomic_load_explicit(&gPoint, memory_order_relaxed) != point) return;
+    const uint64_t w = atomic_load_explicit(&gWrite, memory_order_relaxed);
+''')
+    meter.write_text(meter_source)
 for required in ('SonanceOutput.connect(src, effect: sonanceEQ, to: engine)', 'engine.detach(unit)',
                  'options: SonanceOutput.options', 'let built = hardwareRate', 'built: hardwareChannels,',
-                 'guard !sonancePlayerActive else { return }\n        lifecycle.startAttempted',
-                 'if active { stop() }'):
+                 'guard hasSonanceStream else { releaseSonanceOutput(); return }',
+                 'if running && hasSonanceStream', 'SonanceRouteTap.install(on: unit)'):
     if required not in audio_source:
         raise SystemExit(f"Missing Sonance audio handoff: {required}")
 audio_io.write_text(audio_source)
