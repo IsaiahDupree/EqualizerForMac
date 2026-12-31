@@ -128,6 +128,9 @@ struct SonanceRouteHost: View {
         .onReceive(clock) { _ in refresh() }
         .onChange(of: scenePhase) { _, phase in
             if prepared && managesReceiver && route.state != .file {
+                // A listener may have become defunct while suspended. Check
+                // immediately on return or Control Center, before the 5s probe.
+                if phase != .background { ETLinkReceiver.shared.sonanceCheckListener() }
                 AudioIO.shared.setBackground(phase == .background)
             }
         }

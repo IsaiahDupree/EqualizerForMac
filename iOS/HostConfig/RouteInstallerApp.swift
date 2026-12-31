@@ -17,13 +17,17 @@ private struct RouteInstallerView: View {
                 .foregroundStyle(.tint)
             Text("Sonance EQ Routing")
                 .font(.title2.weight(.semibold))
-            Text("Open Sonance EQ and wait for EQ ready. Choose Sonance EQ in Control Center, then resume playback in the source app.")
+            Text("Open the Sonance EQ editor and wait for EQ ready. With the editor on screen, choose Sonance EQ in Control Center, then press Play.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
-            Text("If iOS rejects the source, choose a different player. Some SoundCloud sessions switch back to iPhone Speaker.")
+            Text("If you see Unable to Connect, choose iPhone Speaker, pause playback and return to the editor before trying again.")
                 .font(.footnote)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
+            if let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
+                Text("Route build \(build) · Use the same build of Sonance EQ.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
         }
         .padding(32)
     }

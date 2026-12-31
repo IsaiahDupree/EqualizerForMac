@@ -46,7 +46,9 @@ private struct ReceiverOutputSection: View {
                     Text(warning).font(.subheadline).foregroundStyle(.secondary)
                 }
             } else if route.outputReleased {
-                Text("Select Sonance EQ in Control Center and start playback to adjust the output.")
+                Text(route.waitingForSource
+                     ? "The receiver is connected. Start playback in your music app."
+                     : "Select Sonance EQ in Control Center and start playback to adjust the output.")
                     .font(.subheadline).foregroundStyle(.secondary)
                     .accessibilityIdentifier("outputReleased")
             }
@@ -234,8 +236,13 @@ private struct EqualizerView: View {
                         Label("Choose Sonance EQ, then resume playback in your music app.", systemImage: "2.circle")
                         Label("Check for Receiving audio and the output name in Sonance EQ.", systemImage: "3.circle")
                     }
-                    Section("If playback stops") {
-                        Text("Reopen Sonance EQ and select it again in Control Center. If iOS reports an unsupported source, try another player or a file from the More menu.")
+                    Section("Unable to Connect") {
+                        Text("Choose iPhone Speaker and pause playback. Keep the Sonance EQ editor open, wait for EQ ready, then select Sonance EQ in Control Center and press Play.")
+                        Text("If iOS says the player is unsupported, use a different player or open a file from the More menu.")
+                        if let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
+                            Text("Sonance EQ build \(build) · Use the same build of Sonance EQ Route.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
                     }
                 }
                 .navigationTitle("Sonance EQ routing")

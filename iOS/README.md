@@ -53,6 +53,11 @@ or audio from other apps. **EQ off** keeps edits and bypasses the main EQ.
 A separate output correction can stay active.
 
 The combined host opens directly to the equalizer. The receiver starts here.
+For the iOS 27 experiment, install the host and Sonance EQ Route together
+at build 61. Open the editor and wait for **EQ ready**. From that screen,
+select **Sonance EQ** in Control Center and press Play. **Waiting for audio**
+means the app accepted the link. **Receiving audio** requires incoming frames
+and a running output. See [routing checks](ROUTING-EXPERIMENT.md) for recovery.
 Use **More → Live levels** or **More → Pop-out visualizer** to monitor audio
 without leaving the current playback session. Headphone correction stays in
 **More → Headphones**. The previous EffectDeck editor is no longer in More.

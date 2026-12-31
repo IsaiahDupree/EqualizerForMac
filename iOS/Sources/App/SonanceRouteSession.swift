@@ -31,6 +31,7 @@ public final class SonanceRouteSession {
     private(set) var waitingForOutput = false
     private(set) var controlsOutput = false
     private(set) var outputReleased = true
+    private(set) var waitingForSource = false
     private(set) var routePercent: Int?
     private(set) var systemPercent: Int?
     private(set) var silent = false
@@ -123,6 +124,7 @@ public final class SonanceRouteSession {
         waitingForOutput = false
         controlsOutput = false
         outputReleased = true
+        waitingForSource = false
         routePercent = nil
         systemPercent = nil
         silent = false
@@ -145,6 +147,8 @@ public final class SonanceRouteSession {
                         waitingForOutput: Bool) {
         guard state != .file else { return }
         let active = connected && frames > 0 && ownsOutput && running
+        let waiting = listening && connected && frames == 0
+        if waitingForSource != waiting { waitingForSource = waiting }
         if controlsOutput != active { controlsOutput = active }
         let released = !ownsOutput && !running
         if outputReleased != released { outputReleased = released }

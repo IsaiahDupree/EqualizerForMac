@@ -184,6 +184,24 @@ final class RouteLifecycleTests: XCTestCase {
         app.buttons["quick-Flat"].tap()
     }
 
+    func testConnectBeforePlaybackThenRetry() {
+        continueAfterFailure = false
+        app.launchArguments = ["-player.controls.visible", "NO"]
+        app.launch()
+        wait(status, ".*Select Sonance EQ.*", timeout: 22)
+        let signal = RouteSignal()
+        addTeardownBlock { signal.stop() }
+        connect(signal)
+        wait(status, ".*Waiting for audio.*Press Play.*")
+        XCTAssertFalse(status.label.contains("Receiving audio"))
+        signal.stop()
+        wait(status, ".*Select Sonance EQ.*")
+        connect(signal)
+        wait(status, ".*Waiting for audio.*")
+        signal.play()
+        wait(status, ".*Receiving audio.*")
+    }
+
     func testDeselectAndReselectRequiresFreshAudio() {
         let signal = launch()
         defer { signal.stop() }

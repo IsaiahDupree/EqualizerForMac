@@ -23,6 +23,10 @@ struct PlayerEQStatus: View {
             if route?.waitingForOutput == true {
                 return ("Output muted", "Reconnect your headphones or car to listen.", .orange)
             }
+            if route?.waitingForSource == true {
+                return (state == .interrupted ? "Audio stopped" : "Waiting for audio",
+                        "Press Play in your music app", EqualizerEditor.accent)
+            }
             switch state {
             case .starting: return ("Starting receiver", "Preparing Sonance EQ…", EqualizerEditor.accent)
             case .ready: return (enabled ? "EQ ready" : "EQ off", "Select Sonance EQ in Control Center", EqualizerEditor.accent)

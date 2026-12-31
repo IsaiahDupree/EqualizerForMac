@@ -1,5 +1,50 @@
 # iOS 27 routing experiment
 
+## Build 61 · Unable to Connect
+
+The picker briefly checked Sonance EQ and then returned to iPhone Speaker
+with **Unable to Connect**. This alert alone cannot distinguish a late
+driver, a missing receiver, or a source that stopped playback. No device
+trace accompanied the report. Keep Mobile 1.0 build 59 separate.
+
+### What changed
+
+- A TCP connection could wait behind the previous peer while the extension
+  told iOS the route was ready. The native test held the real receiver busy
+  for 1.05 seconds and reproduced that failure on the previous transport.
+  The host now sends one acknowledgement byte when it accepts this socket.
+  The sender checks it before reporting success or forwarding audio. A
+  timeout discards the pending socket. The overall activation limit is
+  three seconds. These are Sonance retry limits, independent of iOS timing.
+  This handshake checks responsiveness only. It does not authenticate a
+  peer. Use nonprivate test material and install both apps together.
+- Following [Apple’s real-time sample delivery guidance](https://developer.apple.com/documentation/mediadevice/creating-a-media-device-extension#Stream-real-time-samples),
+  the extension publishes its audio driver immediately when the system
+  starts sample delivery. A failed connection no longer publishes a driver.
+  Resuming delivery reuses the existing registration. A delayed sender stop
+  cannot cross a resume, reselect or new activation. The host also checks
+  its idle listener on return from the background and at Control Center.
+- The editor separates **Waiting for audio** from **Receiving audio**.
+  Zero-volume samples still count as audio. A connection by itself does
+  not activate the hardware or change the output.
+
+### Device check
+
+1. Verify build 61 in the editor’s routing help and in Sonance EQ Route.
+   Start on iPhone Speaker at low volume and pause the source. Open the
+   editor, stop any local file, and wait for **EQ ready**.
+2. Open Control Center over the editor, choose Sonance EQ, and press Play.
+   Record which source app was active. Check the destination, Live levels,
+   and audible EQ bypass on a nonprivate sample. Repeat from playing audio.
+3. Deselect and reselect quickly, then retry after force-closing and reopening
+   the editor. If the alert repeats, compare the extension log for a missing
+   acknowledgement, driver registration error, delivery start, or deactivation
+   before any samples. Compare with a second source on the same output.
+
+The simulator exercises the editor, audio unit and local link. It cannot
+establish physical picker behavior, Apple Music compatibility or sound on
+the iPhone.
+
 ## Build 60 · Quiet playback and output changes after deselection
 
 This is the iOS 27 routing experiment. Mobile 1.0 build 59 remains the

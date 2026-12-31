@@ -3,6 +3,28 @@
 struct RouteLifetime {
     private(set) var sessionID: String?
     private(set) var generation: UInt64 = 0
+    private(set) var delivering = false
+    private(set) var deliveryGeneration: UInt64 = 0
+
+    // TCP can connect to a suspended process's backlog. Wait for the
+    // receiver's acknowledgement, and never finish a superseded selection.
+    enum Activation { case wait, ready, expired, superseded }
+    func activation(_ ticket: UInt64, acknowledged: Bool, elapsed: Double) -> Activation {
+        guard ticket == generation, sessionID != nil else { return .superseded }
+        guard elapsed < 3 else { return .expired }
+        return acknowledged ? .ready : .wait
+    }
+
+    mutating func setDelivery(_ active: Bool, for id: String) -> Bool {
+        guard sessionID == id, delivering != active else { return false }
+        deliveryGeneration &+= 1
+        delivering = active
+        return true
+    }
+
+    func canStopSender(_ ticket: UInt64) -> Bool {
+        sessionID != nil && !delivering && ticket == deliveryGeneration
+    }
 
     private var disconnectedAt: Double?
 
@@ -20,6 +42,8 @@ struct RouteLifetime {
 
     mutating func begin(_ id: String) -> UInt64 {
         generation &+= 1
+        deliveryGeneration &+= 1
+        delivering = false
         disconnectedAt = nil
         sessionID = id
         return generation
@@ -29,6 +53,7 @@ struct RouteLifetime {
         guard sessionID == id else { return false }
         generation &+= 1
         sessionID = nil
+        delivering = false
         return true
     }
 

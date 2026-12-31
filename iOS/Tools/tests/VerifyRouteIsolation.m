@@ -31,6 +31,28 @@ int main(void) {
                 && listen(upstream, 1) == 0, "Could not reserve the upstream port");
         ETLinkReceiver *receiver = ETLinkReceiver.shared;
         ETLinkSender *sender = ETLinkSender.shared;
+        // A successful TCP connect can be queued behind a previous peer.
+        // Hold the real receiver busy past the old 800 ms activation limit.
+        require([receiver start], "Could not start receiver");
+        int previousPeer = socket(AF_INET, SOCK_STREAM, 0);
+        address.sin_port = htons(ET_LINK_PORT);
+        require(previousPeer >= 0 && connect(previousPeer, (struct sockaddr *)&address, sizeof(address)) == 0
+                && waitFor(^BOOL{ return receiver.hasPeer; }), "Could not hold previous peer");
+        [sender start];
+        const float queued[] = { 0.125f, -0.125f };
+        ETLinkSenderPushInterleaved(queued, 1, 2);
+        usleep(1050000);
+        require(!sender.connected, "TCP backlog reported as an active Sonance receiver");
+        require(sender.sentFrames == 0, "Audio sent to an unacknowledged receiver");
+        close(previousPeer);
+        require(waitFor(^BOOL{ return sender.connected && receiver.hasPeer; }),
+                "No acknowledgement after previous peer left");
+        require(receiver.receivedFrames == 0 && sender.sentFrames == 0,
+                "Activation replayed audio from before the acknowledgement");
+        [sender stop];
+        [receiver stop];
+        require(waitFor(^BOOL{ return !receiver.listening && !receiver.hasPeer; }),
+                "Receiver failed to shut down");
         [sender start];
         usleep(90000);
         require(!sender.connected, "Route connected without a receiver");

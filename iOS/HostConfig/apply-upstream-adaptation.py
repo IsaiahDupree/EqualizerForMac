@@ -338,6 +338,8 @@ header = adapt_once(link_header.read_text(), '- (void)sonanceCheckPeer;',
 header = adapt_once(header, '@property (nonatomic, readonly) uint64_t sonancePeerFrames;',
     """@property (nonatomic, readonly) uint64_t sonancePeerFrames;
 @property (atomic, readonly) int32_t sonanceRoutePercent; // -1 when unknown""")
+header = adapt_once(header, '@interface ETLinkReceiver : NSObject',
+                    '@interface ETLinkReceiver : NSObject\n- (void)sonanceCheckListener;')
 link_header.write_text(header)
 source = link.read_text()
 for before, after in (
@@ -373,8 +375,69 @@ for before, after in (
     [receiver writeSamples:payload count:count];"""),
     ('        _ring = calloc(ET_LINK_SEND_RING_SAMPLES, sizeof(float));',
      '        _sonanceRoutePercent = -1;\n        _ring = calloc(ET_LINK_SEND_RING_SAMPLES, sizeof(float));'),
+    # A successful connect() can sit in the kernel's backlog with no
+    # receiver running. Require a one-byte reply on this socket before
+    # reporting readiness or forwarding any audio. This is not authentication.
+    ('#define TX_WAIT_NS ', '#define SONANCE_READY 0x61\n#define TX_WAIT_NS '),
+    # An unserviced full listen queue must never block the serial sender
+    # queue: stop() drains that queue synchronously on deselection.
+    ('    if (connect(fd, (struct sockaddr *)&a, sizeof(a)) != 0) {',
+     '''    int flags = fcntl(fd, F_GETFL, 0);
+    if (flags < 0 || fcntl(fd, F_SETFL, flags | O_NONBLOCK) < 0 ||
+        (connect(fd, (struct sockaddr *)&a, sizeof(a)) != 0 && errno != EINPROGRESS)) {'''),
+    ('    int32_t _reportedLevel;', '    int32_t _reportedLevel;\n    uint64_t _ackDeadline;'),
+    ('    ETLinkTimerWait,', '    ETLinkTimerConfirm,\n    ETLinkTimerWait,'),
+    ('    ETLinkTimerMode mode = (_fd < 0) ? ETLinkTimerWait',
+     '''    ETLinkTimerMode mode = (_fd < 0) ? ETLinkTimerWait
+             : !_live ? ETLinkTimerConfirm'''),
+    ('    if (mode == ETLinkTimerLive) {',
+     '''    if (mode == ETLinkTimerConfirm) {
+        dispatch_source_set_timer(t, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_MSEC),
+                                  20 * NSEC_PER_MSEC, 2 * NSEC_PER_MSEC);
+    } else if (mode == ETLinkTimerLive) {'''),
+    ('        [self ensureConnected];\n        if (_fd < 0) return;',
+     '''        [self ensureConnected];
+        if (_fd < 0) return;
+        _ackDeadline = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) + NSEC_PER_SEC;
+    }
+    if (!_live) {
+        uint8_t reply;
+        ssize_t n = recv(_fd, &reply, sizeof(reply), MSG_DONTWAIT);
+        if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR || errno == ENOTCONN)
+            && clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) < _ackDeadline) {
+            [self retimePump];
+            return;
+        }
+        if (n != 1 || reply != SONANCE_READY) {
+            [self dropConnection];
+            return;
+        }
+        _r = atomic_load(&_w); // discard samples from before this acknowledgement'''),
+    ('    _peerLevel = -1;\n    _peerStartSample = atomic_load(&_w);',
+     '''    int suppressPipe = 1;
+    const uint8_t ready = SONANCE_READY;
+    if (setsockopt(c, SOL_SOCKET, SO_NOSIGPIPE, &suppressPipe, sizeof(suppressPipe)) != 0
+        || send(c, &ready, sizeof(ready), MSG_DONTWAIT) != sizeof(ready)) {
+        close(c);
+        if (_probeSrc) dispatch_source_set_timer(_probeSrc, dispatch_time(DISPATCH_TIME_NOW, RX_PROBE_NS),
+                                                 RX_PROBE_NS, RX_PROBE_LEEWAY_NS);
+        return;
+    }
+    _peerLevel = -1;
+    _peerStartSample = atomic_load(&_w);'''),
+    ('- (void)checkListener {', '''- (void)sonanceCheckListener {
+    dispatch_async(_q, ^{ [self checkListener]; });
+}
+
+- (void)checkListener {'''),
+    ('    int _listenFd;', '    _Atomic int _listenFd;'),
 ):
     source = adapt_once(source, before, after)
+source = replace_section(source, '- (BOOL)connected {', '- (void)start {',
+                         '- (BOOL)connected { return atomic_load_explicit(&_live, memory_order_acquire); }\n\n')
+source = source.replace('    int fl = fcntl(fd, F_GETFL, 0);\n    fcntl(fd, F_SETFL, fl | O_NONBLOCK);\n    _fd = fd;',
+                        '    _fd = fd;')
+source = source.replace('ET connect 成功 port=%d', 'Sonance awaiting receiver reply on port=%d')
 link.write_text(source)
 
 ext_source = replace_section(ext_source, '            deviceType: .hifiSpeaker,', '            requiredNetworkEndpoints:', '''            deviceType: .hifiSpeaker,
@@ -435,6 +498,7 @@ ext_source = replace_section(ext_source, '    private static let quitGrace:', ' 
                 sender.sonanceCheckPeer()
                 if self.lifetime.receiverExpired(connected: sender.connected,
                                                  now: ProcessInfo.processInfo.systemUptime) {
+                    log.error("Lost Sonance receiver during audio delivery")
                     self.retire(session)
                     self.routingManager.sessionFailed(session, error: MediaDeviceError(.connectionFailed))
                     return
@@ -443,8 +507,7 @@ ext_source = replace_section(ext_source, '    private static let quitGrace:', ' 
         }
     }
 
-    private func retire(_ session: MediaOutputSession) {
-        guard lifetime.end(session.id) else { return }
+    private func stopLink() {
         receiverWatch?.cancel()
         receiverWatch = nil
         activation?.cancel()
@@ -455,6 +518,11 @@ ext_source = replace_section(ext_source, '    private static let quitGrace:', ' 
         reportTimer = nil
         EffeTuneDriver.shared.stopCapture()
         ETLinkSender.shared.stop()
+    }
+
+    private func retire(_ session: MediaOutputSession) {
+        guard lifetime.end(session.id) else { return }
+        stopLink()
         if published { EffeTuneDriver.shared.unpublish() }
         published = false
         let ticket = lifetime.generation
@@ -473,62 +541,78 @@ ext_source = replace_section(ext_source, '    func activateDevice(', '    func c
                         for deviceFeatures: MediaOutputDevice.Capabilities) {
         shutdown?.cancel()
         shutdown = nil
-        activation?.cancel()
-        senderStopWork?.cancel()
-        senderStopWork = nil
-        receiverWatch?.cancel()
+        // An overlapping selection needs its own acknowledgement. A stopped
+        // session must not lend the next one its socket or pending audio.
+        if lifetime.sessionID != nil { stopLink() }
         let ticket = lifetime.begin(session.id)
         EffeTuneDriver.shared.volume = volume(for: device)
         reportRouteLevel()
-        if !published {
-            let result = EffeTuneDriver.shared.publish(withDeviceUID: Self.deviceUUID.uuidString)
-            guard result == noErr else {
-                log.error("Driver registration failed with status \\(result)")
-                retire(session)
-                routingManager.failedToActivateDevice(device, session: session,
-                                                       error: MediaDeviceError(.connectionFailed))
-                return
-            }
-            published = true
-        }
-        // Publishing is asynchronous in the audio server. Let it settle and
-        // establish the actual receiver connection before reporting readiness.
+        let start = ProcessInfo.processInfo.systemUptime
         ETLinkSender.shared.start()
         activation = Task { @MainActor [weak self] in
-            for _ in 0..<10 {
-                do { try await Task.sleep(for: .milliseconds(80)) } catch { return }
-                guard let self, self.lifetime.generation == ticket else { return }
-                if ETLinkSender.shared.connected {
-                    log.notice("Route receiver connected")
+            while let self, !Task.isCancelled {
+                let elapsed = ProcessInfo.processInfo.systemUptime - start
+                switch self.lifetime.activation(ticket, acknowledged: ETLinkSender.shared.connected,
+                                                elapsed: elapsed) {
+                case .superseded: return
+                case .wait:
+                    do { try await Task.sleep(for: .milliseconds(20)) } catch { return }
+                case .ready:
+                    log.notice("Sonance receiver acknowledged after \\(Int(elapsed * 1000)) ms")
                     self.routingManager.activatedDevice(device, session: session)
+                    return
+                case .expired:
+                    log.error("No Sonance receiver acknowledgement before timeout")
+                    self.retire(session)
+                    self.routingManager.failedToActivateDevice(device, session: session,
+                                                               error: MediaDeviceError(.connectionFailed))
                     return
                 }
             }
-            guard let self, self.lifetime.generation == ticket else { return }
-            log.error("Route receiver unavailable")
-            self.retire(session)
-            self.routingManager.failedToActivateDevice(device, session: session,
-                                                       error: MediaDeviceError(.connectionFailed))
         }
     }
 
 ''')
 ext_source = replace_section(ext_source, '    func deactivateDevice(', '    func setVolume(',
     '''    func deactivateDevice(_ device: MediaOutputDevice, session: MediaOutputSession) {
+        guard lifetime.sessionID == session.id else { return }
+        log.notice("Sonance deactivated. Driver published: \\(self.published), delivery active: \\(self.lifetime.delivering)")
         retire(session)
     }
 
 ''')
-for method in ("startRealtimeSampleDelivery", "stopRealtimeSampleDelivery"):
-    signature = f"    func {method}(session: MediaOutputSession) {{\n"
-    guarded = signature + '        guard lifetime.sessionID == session.id else { return }\n'
-    if guarded not in ext_source:
-        if signature not in ext_source:
-            raise SystemExit(f"Missing route delivery method: {method}")
-        ext_source = ext_source.replace(signature, guarded, 1)
-    action = '        watchReceiver(session)\n' if method.startswith("start") else '        receiverWatch?.cancel()\n'
-    if guarded + action not in ext_source:
-        ext_source = ext_source.replace(guarded, guarded + action, 1)
+ext_source = replace_section(ext_source, '    func startRealtimeSampleDelivery(',
+                             '        senderStopWork?.cancel()', '''    func startRealtimeSampleDelivery(session: MediaOutputSession) {
+        guard lifetime.setDelivery(true, for: session.id) else { return }
+        // Apple's real-time delivery callback is the driver publication
+        // point. Never register during a receiver timeout or twice on resume.
+        if !published {
+            let result = EffeTuneDriver.shared.publish(withDeviceUID: Self.deviceUUID.uuidString)
+            guard result == noErr else {
+                log.error("Driver registration failed with status \\(result)")
+                retire(session)
+                routingManager.sessionFailed(session, error: MediaDeviceError(.connectionFailed))
+                return
+            }
+            published = true
+        }
+        log.notice("Sonance realtime delivery started")
+        watchReceiver(session)
+''')
+ext_source = replace_section(ext_source, '    func stopRealtimeSampleDelivery(',
+                             '        senderStopWork = work', '''    func stopRealtimeSampleDelivery(session: MediaOutputSession) {
+        guard lifetime.setDelivery(false, for: session.id) else { return }
+        receiverWatch?.cancel()
+        reportTimer?.invalidate()
+        reportTimer = nil
+        EffeTuneDriver.shared.stopCapture()
+        senderStopWork?.cancel()
+        let ticket = lifetime.deliveryGeneration
+        let work = DispatchWorkItem { [weak self] in
+            guard self?.lifetime.canStopSender(ticket) == true else { return }
+            ETLinkSender.shared.stop()
+        }
+''')
 extension.write_text(ext_source)
 
 # Keep upstream logic tests aligned with the app's brand while preserving the
