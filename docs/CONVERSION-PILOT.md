@@ -72,7 +72,7 @@ Before enabling event delivery, verify the destination, retention settings, publ
 | Test | Control | Treatment | Decision |
 | --- | --- | --- | --- |
 | US store visual | Existing first curve screenshot | Actual Flat and Treble windows side by side, caption “Compare Flat and Treble” | Hold price, subtitle and later screenshots fixed. Compare Search first downloads per 1,000 Search impressions over matched windows. Track direct downloads separately. |
-| Germany listing | Current fallback product page | Reviewed German metadata in AppStore/experiments/de-DE.json | Hold the binary, price and visual concept fixed. Confirm in-app language and local purchase sheet. Review German first downloads and net Pro units, using the US as a directional comparison only. |
+| Germany listing | Current fallback product page | [German copy and three screenshots](EXPERIMENT-DE-LOCALIZATION.md) after 1.1.0 | Use a later version with equivalent behavior. Hold pricing and promotion fixed. Measure the listing package in matched German search windows. Use the US as a directional comparison only. |
 | Organic | Actual visible Flat/Treble comparison first | Exact-model lookup first | Same channel, duration, proof, call to action and matched posting time. Compare qualified store visits per 1,000 reached after 72 hours. No audio-improvement claim from a graph. |
 
 Use genuine audio at matched levels for any listening claim. Capture the signed app and visible model result, with no unrelated windows or account details. Require the existing research, rights and copy receipts before producing or publishing any new promotional media.

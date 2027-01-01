@@ -2,14 +2,34 @@
   "locale": "de-DE",
   "name": "Sonance EQ",
   "subtitle": "Systemweiter Equalizer",
-  "keywords": "kopfhörer,bass,höhen,klang,musik,lautstärke,filter,vorverstärker,stereo,autoeq",
-  "description": "Teste mit einem vertrauten Lied, wie sich die Höhen verändern. Wähle zuerst „Flat“, dann „Treble“. Mit „Bypass“ kannst du den Klang mit und ohne Equalizer vergleichen.\n\nSonance EQ verarbeitet unterstützte Audiosignale direkt auf deinem Gerät. Dazu benötigt die App die Berechtigung zur Aufnahme von Systemaudio. Kopiergeschützte Inhalte können den Equalizer umgehen.\n\nDie integrierten Voreinstellungen sind kostenlos. Mit dem einmaligen Kauf von Pro kannst du Korrekturen für dein Kopfhörermodell anwenden, den parametrischen Equalizer nutzen und die Lautstärke einzelner Apps anpassen. Es gibt kein Abo.",
+  "keywords": "kopfhörer,bass,höhen,klang,musik,lautstärke,filter,vorverstärker,stereo,mixer,audio",
+  "promotionalText": "Du kannst schon vor dem Kauf nach deinem Kopfhörermodell suchen und die Messquelle prüfen. Mit Pro wendest du die passende Korrektur an.",
+  "description": "Mit Sonance EQ regelst du Bässe und Höhen auf deinem Mac, etwa bei Videos im Browser oder beim Spielen. Wähle eine Voreinstellung und schalte mit „Bypass“ zwischen dem Originalton und dem Klang mit Equalizer um.\n\nKostenlos ausprobieren\n• Wähle „Bass Boost“ für mehr Bass oder „Treble“ für mehr Höhen. Mit „Flat“ kehrst du zur neutralen Einstellung zurück.\n• Öffne „Headphones“ und suche nach deinem Kopfhörermodell. Bei mehreren Treffern siehst du, von wem die jeweilige Messung stammt.\n\nSonance EQ Pro\n• Wähle eine Korrektur für deinen Kopfhörer. Im parametrischen Equalizer kannst du die Kurve weiter verfeinern.\n• Stelle für einzelne Apps die Lautstärke ein und wähle das Ausgabegerät.\n• Importiere und exportiere eigene Voreinstellungen.\n\nPro schaltest du mit einem einmaligen In-App-Kauf frei. Es gibt kein Abo.\n\nSystemaudio und Sprache\nSonance EQ verarbeitet den Ton direkt auf deinem Mac. Dazu benötigt die App die Berechtigung, Systemaudio aufzunehmen. Du brauchst keinen zusätzlichen Treiber. Bei manchen kopiergeschützten Inhalten bleibt der Equalizer ohne Wirkung.\n\nDie App ist unter anderem auf Englisch verfügbar. Eine deutsche Benutzeroberfläche gibt es derzeit nicht.",
+  "whatsNew": "Die Beschreibung und die Bildschirmfotos im App Store sind jetzt auch auf Deutsch verfügbar. Die Sprachen der App bleiben unverändert.",
   "status": "draft_not_uploaded",
   "native_speaker_review": "pending",
-  "screenshot_locale_review": "pending",
+  "screenshot_locale_review": "german_captions_checked_english_ui_native_review_pending",
   "dashboard_paywall_locale_review": "pending",
   "prices": "provided_by_storekit_no_change",
-  "storefronts": [
-    "DE"
+  "storefronts": ["DE"],
+  "screenshots": [
+    {
+      "filename": "01-sonance-de-hoehen.png",
+      "headline": "Höhen mit „Treble“ anheben",
+      "subline": "Mit „Bypass“ wechselst du zwischen EQ und Originalton.",
+      "captureSHA256": "32e937181d34581c2273b33e0f4f8767cdce200bd8c37c52edc4d4cf1261fe0b"
+    },
+    {
+      "filename": "02-sonance-de-suche.png",
+      "headline": "Dein Kopfhörermodell finden",
+      "subline": "Prüfe kostenlos, welche Messungen es für dein Modell gibt.",
+      "captureSHA256": "7a0e3f395ad0aa0ee4fafc48903ec225bdf7339577b205cd6ead13501eeed827"
+    },
+    {
+      "filename": "03-sonance-de-korrektur.png",
+      "headline": "Kopfhörerprofil mit Pro anwenden",
+      "subline": "Ziehe die Punkte, um einzelne Frequenzen anzupassen.",
+      "captureSHA256": "dad697e471e67a6b698ae70db968164a0537e5ae65a07257c3f4010b5b4d77fa"
+    }
   ]
 }
